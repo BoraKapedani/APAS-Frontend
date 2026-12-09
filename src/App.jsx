@@ -297,7 +297,7 @@ export default function App() {
     <style>
       *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#24364b;margin:0;background:#f3f6fa;padding:34px}
       .sheet{max-width:1180px;margin:auto;background:#fff;padding:38px 42px;border:1px solid #e3eaf2}
-      .brand{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #285b91;padding-bottom:20px}
+      .brand{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #285b91;padding-bottom:20px}.brand-identity{display:flex;align-items:center;gap:18px}.university-logo{width:76px;height:76px;object-fit:contain;display:block}.brandmark small{display:block;margin-top:5px;font-size:9px;letter-spacing:.5px;font-weight:600;color:#71839a}
       .brandmark{font-size:25px;font-weight:800;letter-spacing:2px;color:#234f7d}.brandmark span{color:#4a9b83}
       .doc-tag{font-size:10px;letter-spacing:1.5px;color:#7890a8;text-align:right;font-weight:bold}
       h1{font-size:25px;margin:26px 0 6px;color:#1c3552}.subtitle{color:#71839a;font-size:13px;margin:0}
@@ -319,7 +319,7 @@ export default function App() {
       .footer{display:flex;justify-content:space-between;border-top:1px solid #e3eaf1;margin-top:30px;padding-top:13px;color:#94a1b0;font-size:9px}
       @media print{body{background:#fff;padding:0}.sheet{max-width:none;border:0;padding:10mm}.no-print{display:none!important}@page{size:landscape;margin:12mm}}
     </style></head><body><main class="sheet">
-      <header class="brand"><div class="brandmark">APAS<span>.</span></div><div class="doc-tag">ACADEMIC PERFORMANCE<br>ANALYTICS SYSTEM</div></header>
+      <header class="brand"><div class="brand-identity"><img class="university-logo" src="/apas-logo.png" alt="Logoja zyrtare e universitetit"><div class="brandmark">APAS<span>.</span><small>Academic Performance Analytics System</small></div></div><div class="doc-tag">RAPORT ZYRTAR<br>PERFORMANCA AKADEMIKE</div></header>
       <h1>Raport i Performancës Akademike</h1><p class="subtitle">Përmbledhje analitike e rezultateve akademike në nivel departamenti.</p>
       <section class="meta"><div><label>Departamenti</label><strong>${esc(report.department_name)}</strong></div>
         <div><label>Viti akademik</label><strong>${esc(selectedYear)}</strong></div>
@@ -797,7 +797,7 @@ export default function App() {
       </div>}
       {isDirector && activePage === "Analiza Departamentale" && <section className="academic-analysis">
         <article className="panel director-filter-panel">
-          <div className="admin-enrollment-heading"><div><h2>Filtrat e analizës</h2><p>Përzgjidh periudhën dhe programin brenda departamentit tënd.</p></div><div className="director-report-actions"><button className="secondary-action" onClick={exportDirectorReport} disabled={!directorDashboard}>Eksporto Excel (CSV)</button><button className="secondary-action" onClick={openDirectorReport} disabled={!directorDashboard}>Printo / Ruaj PDF</button><button className="secondary-action" onClick={()=>{const reset={academic_year_id:"all",semester_id:"all",program_id:"all"};setDirectorFilters(reset);loadDirectorDashboard(reset);}} disabled={loadingData}>Pastro filtrat</button></div></div>
+          <div className="admin-enrollment-heading"><div><h2>Filtrat e analizës</h2><p>Përzgjidh periudhën dhe programin brenda departamentit tënd.</p></div><div className="director-report-actions"><button className="secondary-action" onClick={exportDirectorReport} disabled={!directorDashboard}>Eksporto Excel (.xls)</button><button className="secondary-action" onClick={openDirectorReport} disabled={!directorDashboard}>Printo / Ruaj PDF</button><button className="secondary-action" onClick={()=>{const reset={academic_year_id:"all",semester_id:"all",program_id:"all"};setDirectorFilters(reset);loadDirectorDashboard(reset);}} disabled={loadingData}>Pastro filtrat</button></div></div>
           <div className="admin-enrollment-filters">
             <select value={directorFilters.academic_year_id} onChange={e=>setDirectorFilters(v=>({...v,academic_year_id:e.target.value,semester_id:"all"}))} aria-label="Viti akademik"><option value="all">Të gjitha vitet akademike</option>{(directorDashboard?.filters?.academic_years||[]).map(y=><option key={y.id} value={String(y.id)}>{y.label}{y.is_current?" · Aktual":""}</option>)}</select>
             <select value={directorFilters.semester_id} onChange={e=>setDirectorFilters(v=>({...v,semester_id:e.target.value}))} aria-label="Semestri"><option value="all">Të gjithë semestrat</option>{(directorDashboard?.filters?.semesters||[]).filter(s=>directorFilters.academic_year_id==="all"||String(s.academic_year_id)===directorFilters.academic_year_id).map(s=><option key={s.id} value={String(s.id)}>{s.academic_year} · Semestri {s.number}</option>)}</select>

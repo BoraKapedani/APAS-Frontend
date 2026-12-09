@@ -135,3 +135,32 @@
   .admin-enrollment-table{min-width:0!important;width:100%!important;font-size:8px!important}
   .admin-enrollment-table th,.admin-enrollment-table td{padding:5px 4px!important}
 }
+
+
+/* Student program progress panel */
+.bottom{grid-template-columns:1fr 1fr}
+.program-progress-panel{grid-column:1/-1;padding:20px 22px}
+.program-progress-panel .panel-title{margin-bottom:10px}
+.program-progress-panel .progress{justify-content:flex-start;min-height:112px;gap:22px}
+.program-progress-panel .progress>div:last-child{max-width:420px}
+.program-progress-panel .progress>div:last-child b{font-size:16px}
+.program-progress-panel .progress p{font-size:11px;line-height:1.55;margin:6px 0 0}
+.progress-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+.progress-stats span{display:flex;align-items:center;gap:7px;background:#f6f8fb;border:1px solid #e9eef4;border-radius:8px;padding:9px 11px;color:#718198;font-size:10px}
+.progress-stats b{font-size:14px;color:#244f78}
+.program-progress-panel .table-scroll{margin-top:8px}
+.program-progress-panel table{min-width:560px}
+.program-progress-panel th{font-size:9px;padding:10px}
+.program-progress-panel td{font-size:10px;padding:10px}
+.program-progress-panel td b{font-size:10px}
+.progress-note{font-size:9px!important;line-height:1.5!important;color:#8b98a9!important;margin:12px 0 0!important}
+.show-more-button{margin-top:12px;border:1px solid #dce6f1;background:#f7faff;color:#285b91;border-radius:7px;padding:8px 12px;font-size:10px;font-weight:700;cursor:pointer}
+.show-more-button:hover{background:#edf4fc;border-color:#c8d9ec}
+@media(max-width:760px){
+ .bottom{grid-template-columns:1fr}
+ .program-progress-panel{grid-column:auto;padding:16px 14px}
+ .program-progress-panel .progress{justify-content:flex-start;min-height:100px;gap:14px}
+ .program-progress-panel .ring{width:86px;height:86px;font-size:19px}
+ .progress-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .progress-stats span{font-size:9px;padding:8px}
+}

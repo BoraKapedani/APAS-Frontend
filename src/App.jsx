@@ -361,6 +361,21 @@ export default function App() {
           </form>
         </section>
       </div>}
+      {deleteEnrollment && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setDeleteEnrollment(null);}}>
+        <section className="enrollment-modal delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-enrollment-title" aria-describedby="delete-enrollment-description">
+          <div className="delete-modal-icon"><span>!</span></div>
+          <div className="delete-modal-copy">
+            <span className="eyebrow">KONFIRMIMI I VEPRIMIT</span>
+            <h2 id="delete-enrollment-title">Fshi regjistrimin?</h2>
+            <p id="delete-enrollment-description">Je duke fshirë regjistrimin e <strong>{deleteEnrollment.student_name}</strong> në lëndën <strong>{deleteEnrollment.course_name}</strong>. Ky veprim nuk mund të zhbëhet.</p>
+          </div>
+          {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
+          <div className="modal-actions">
+            <button type="button" className="secondary-action" onClick={()=>{setDeleteEnrollment(null);setEnrollmentError("");}} disabled={enrollmentBusy}>Anulo</button>
+            <button type="button" className="delete-confirm-button" onClick={removeEnrollment} disabled={enrollmentBusy}>{enrollmentBusy?"Duke fshirë...":"Po, fshi regjistrimin"}</button>
+          </div>
+        </section>
+      </div>}
       {activePage === "Analiza Akademike" && <section className="academic-analysis">
         <div className="analysis-metrics">
           <Metric icon={TrendingUp} label="Mesatarja e notave" value={analytics.gradeAverage ?? "—"} detail="Mesatare aritmetike e notave të regjistruara" tone="navy"/>

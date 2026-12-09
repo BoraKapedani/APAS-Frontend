@@ -58,3 +58,36 @@
 @media(max-width:1100px){.analysis-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.analysis-metrics{gap:9px}.analysis-grid{gap:12px}.analysis-bar-chart{height:195px}}
 @media(max-width:390px){.analysis-metrics{grid-template-columns:1fr}}
+
+
+.admin-enrollments-panel{margin-top:4px}
+.admin-enrollment-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.admin-enrollment-heading h2{font-size:15px;color:#1b3453;margin:0 0 5px}
+.admin-enrollment-heading p{font-size:10px;color:#8996a8;margin:0}
+.primary-action{border:0;border-radius:8px;background:#245a98;color:#fff;padding:10px 14px;font-size:10px;font-weight:700;cursor:pointer}
+.primary-action:hover{background:#194a83}
+.primary-action:disabled{opacity:.6;cursor:wait}
+.admin-enrollment-filters{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.admin-enrollment-filters input,.admin-enrollment-filters select,.enrollment-modal input,.enrollment-modal select{height:39px;min-width:0;border:1px solid #dfe7f0;border-radius:8px;padding:0 11px;background:white;color:#405873;font:inherit;font-size:10px;outline:none}
+.admin-enrollment-filters input:focus,.admin-enrollment-filters select:focus,.enrollment-modal input:focus,.enrollment-modal select:focus{border-color:#3478d4;box-shadow:0 0 0 3px #3478d415}
+.admin-enrollment-table{min-width:950px}
+.admin-enrollment-table th,.admin-enrollment-table td{padding:11px 9px}
+.row-actions{display:flex;gap:6px}
+.row-actions button{border:1px solid #dfe7f0;background:#fff;color:#315b88;border-radius:6px;padding:6px 8px;font-size:9px;cursor:pointer}
+.row-actions button:disabled{opacity:.4;cursor:not-allowed}
+.row-actions .danger-action{color:#b34e4e;border-color:#f0d8d8}
+.admin-table-note,.modal-hint{font-size:9px;color:#8996a8;line-height:1.5;margin:12px 0 0}
+.success-message,.form-error{border-radius:8px;padding:10px 12px;font-size:10px;margin-bottom:12px}
+.success-message{background:#eaf7f0;border:1px solid #ccebd9;color:#247b55}
+.form-error{background:#fff3f3;border:1px solid #f0d0d0;color:#a43e3e}
+.modal-backdrop{position:fixed;inset:0;z-index:20;background:#10233f75;display:grid;place-items:center;padding:18px}
+.enrollment-modal{width:min(100%,440px);background:#fff;border-radius:15px;padding:23px;box-shadow:0 20px 70px #10233f35}
+.modal-heading{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.modal-heading h2{font-size:18px;color:#1b3453;margin:6px 0 0}
+.modal-close{border:0;background:#f2f5f9;color:#61738a;width:30px;height:30px;border-radius:8px;font-size:21px;cursor:pointer}
+.enrollment-modal form{display:grid;gap:13px}
+.enrollment-modal label{display:grid;gap:7px;color:#304762;font-size:10px;font-weight:700}
+.enrollment-modal input,.enrollment-modal select{width:100%;height:42px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.secondary-action{border:1px solid #dfe7f0;background:white;color:#52677f;border-radius:8px;padding:10px 14px;font-size:10px;font-weight:700;cursor:pointer}
+@media(max-width:760px){.admin-enrollment-heading{align-items:flex-start;flex-direction:column}.admin-enrollment-filters{grid-template-columns:1fr}.enrollment-modal{padding:19px}}

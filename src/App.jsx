@@ -201,7 +201,7 @@ export default function App() {
           {enrollments.length===0&&<tr><td colSpan="7" className="empty-cell">Nuk ka regjistrime për t'u shfaqur.</td></tr>}</tbody></table></div>
       </section>}
       {activePage === "Dashboard" && <>
-
+      <section className="metrics">
         <Metric icon={GraduationCap} label="Mesatarja e ponderuar" value={summary?.weighted_average ?? "—"} detail="Llogaritur sipas krediteve ECTS" tone="navy"/>
         <Metric icon={Star} label="ECTS të fituara" value={summary?.earned_credits ?? "—"} detail="Kredite nga lëndët e kaluara" tone="purple"/>
         <Metric icon={BookOpen} label="Lëndë me notë" value={summary?.graded_courses ?? "—"} detail="Lëndë të vlerësuara" tone="green"/>

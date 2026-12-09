@@ -78,6 +78,9 @@ export default function App() {
   const [grades, setGrades] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [studentProfile, setStudentProfile] = useState(null);
+  const [professorAssignments, setProfessorAssignments] = useState([]);
+  const [professorCourseFilter, setProfessorCourseFilter] = useState("all");
+  const [gradeForm, setGradeForm] = useState({ enrollment_id: "", value: "10", grade_id: null });
   const [adminEnrollments, setAdminEnrollments] = useState([]);
   const [adminUsers, setAdminUsers] = useState([]);
   const [adminStudents, setAdminStudents] = useState([]);
@@ -114,6 +117,9 @@ export default function App() {
     setGrades([]);
     setEnrollments([]);
     setStudentProfile(null);
+    setProfessorAssignments([]);
+    setProfessorCourseFilter("all");
+    setGradeForm({ enrollment_id: "", value: "10", grade_id: null });
     setAdminEnrollments([]);
     setAdminUsers([]);
     setAdminStudents([]);
@@ -175,6 +181,15 @@ export default function App() {
         setGrades(gradeData || []);
         setEnrollments(enrollmentData.enrollments || []);
         setStudentProfile(profileData);
+      } else if (roleName === "Professor") {
+        setActivePage("Lëndët e Mia");
+        const assignments = await apiRequest("/grades/professors/me/assignments", activeToken);
+        setProfessorAssignments(assignments || []);
+        setSummary(null);
+        setPerformance([]);
+        setGrades([]);
+        setEnrollments([]);
+        setStudentProfile(null);
       } else {
         setSummary(null);
         setPerformance([]);
@@ -216,6 +231,40 @@ export default function App() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function saveProfessorGrade(event) {
+    event.preventDefault();
+    setEnrollmentBusy(true);
+    setEnrollmentError("");
+    setEnrollmentMessage("");
+    try {
+      const editing = Boolean(gradeForm.grade_id);
+      await apiRequest(editing ? "/grades/" + gradeForm.grade_id : "/grades", token, {
+        method: editing ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editing
+          ? { value: Number(gradeForm.value), reason: "Përditësim nga paneli i profesorit" }
+          : { enrollment_id: Number(gradeForm.enrollment_id), value: Number(gradeForm.value) })
+      });
+      setGradeForm({ enrollment_id: "", value: "10", grade_id: null });
+      setEnrollmentMessage(editing ? "Nota u përditësua me sukses." : "Nota u regjistrua me sukses.");
+      await loadDashboard(token);
+    } catch (err) {
+      setEnrollmentError(err.message || "Nota nuk u ruajt.");
+    } finally {
+      setEnrollmentBusy(false);
+    }
+  }
+
+  function openProfessorGrade(student) {
+    setGradeForm({
+      enrollment_id: String(student.enrollment_id),
+      value: String(student.grade ?? 10),
+      grade_id: student.grade_id
+    });
+    setEnrollmentError("");
+    setEnrollmentMessage("");
   }
 
   async function saveEnrollment(event) {
@@ -442,6 +491,9 @@ export default function App() {
   const initials = fullName.split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
   const currentYear = performance.length ? performance[performance.length - 1].academic_year : "2026–2027";
   const isAdmin = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Administrator";
+  const isProfessor = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Professor";
+  const professorStudents = professorAssignments.flatMap(course => course.students.map(student => ({ ...student, course_id: course.course_id, course_name: course.course_name, course_code: course.course_code, semester_number: course.semester_number, academic_year: course.academic_year, credits: course.credits })));
+  const filteredProfessorCourses = professorAssignments.filter(course => professorCourseFilter === "all" || String(course.assignment_id) === professorCourseFilter);
   const selectedEnrollmentStudent = adminStudents.find(item => String(item.id) === String(enrollmentForm.student_id));
   const selectedEnrollmentCourse = adminCourses.find(item => String(item.id) === String(enrollmentForm.course_id));
   const availableEnrollmentCourses = adminCourses.filter(item => {
@@ -465,7 +517,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">MENUJA</div>
-      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
+      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <a className="nav-item" href="#" onClick={e=>e.preventDefault()}><Settings size={18}/>Cilësimet</a>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>Dil</button>
@@ -474,7 +526,7 @@ export default function App() {
     </aside>
     <main className="main-content">
       <header className="topbar"><div><span className="eyebrow">APAS / STUDENT</span><strong>Paneli akademik</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet"><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":"Përmbledhja e performancës dhe progresit tënd akademik."}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
+      <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":"Përmbledhja e performancës dhe progresit tënd akademik."}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
         <div className="admin-enrollment-heading"><div><h2>Llogaritë e përdoruesve</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>+ Përdorues i ri</button></div>
@@ -567,6 +619,25 @@ export default function App() {
           </div>
         </section>
       </div>}
+      {isProfessor && activePage === "Lëndët e Mia" && <section className="panel professor-panel">
+        <div className="admin-enrollment-heading"><div><h2>Lëndët e caktuara</h2><p>{professorAssignments.length} lëndë · {professorStudents.length} regjistrime studentore</p></div><select value={professorCourseFilter} onChange={e=>setProfessorCourseFilter(e.target.value)} aria-label="Filtro lëndët"><option value="all">Të gjitha lëndët</option>{professorAssignments.map(course=><option key={course.assignment_id} value={String(course.assignment_id)}>{course.course_code} · {course.course_name}</option>)}</select></div>
+        {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
+        {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
+        {filteredProfessorCourses.map(course=><article className="professor-course-card" key={course.assignment_id}>
+          <div className="professor-course-heading"><div><span className="eyebrow">{course.course_code} · {course.credits} ECTS</span><h3>{course.course_name}</h3><p>Viti {course.academic_year} · Semestri {course.semester_number}</p></div><span className="status-pill pending">{course.students.length} studentë</span></div>
+          <div className="table-scroll"><table className="admin-enrollment-table professor-student-table"><thead><tr><th>Studenti</th><th>Numri</th><th>Nota</th><th>Veprimi</th></tr></thead><tbody>
+            {course.students.map(student=><tr key={student.enrollment_id}><td><b>{student.student_name}</b></td><td>{student.student_number}</td><td>{student.grade ?? "Pa notë"}</td><td><button className="row-action-button" onClick={()=>openProfessorGrade(student)}>{student.grade_id ? "Ndrysho notën" : "Regjistro notën"}</button></td></tr>)}
+            {!course.students.length && <tr><td colSpan="4" className="empty-cell">Nuk ka studentë të regjistruar në këtë lëndë.</td></tr>}
+          </tbody></table></div>
+        </article>)}
+        {!filteredProfessorCourses.length && <div className="empty-cell">Nuk ka lëndë të caktuara për t’u shfaqur.</div>}
+        {gradeForm.enrollment_id && <form className="professor-grade-form" onSubmit={saveProfessorGrade}>
+          <div><span className="eyebrow">VLERËSIMI AKADEMIK</span><h3>{gradeForm.grade_id ? "Përditëso notën" : "Regjistro notë"}</h3></div>
+          <label>Nota<select value={gradeForm.value} onChange={e=>setGradeForm(v=>({...v,value:e.target.value}))}>{[4,5,6,7,8,9,10].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
+          <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setGradeForm({enrollment_id:"",value:"10",grade_id:null})}>Anulo</button><button className="primary-action" type="submit" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":"Ruaj notën"}</button></div>
+        </form>}
+        <p className="admin-table-note">Notat lejohen vetëm për studentët e regjistruar në lëndët dhe semestrat që të janë caktuar.</p>
+      </section>}
       {activePage === "Analiza Akademike" && <section className="academic-analysis">
         <div className="analysis-metrics">
           <Metric icon={TrendingUp} label="Mesatarja e notave" value={analytics.gradeAverage ?? "—"} detail="Mesatare aritmetike e notave të regjistruara" tone="navy"/>

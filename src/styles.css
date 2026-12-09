@@ -17,3 +17,17 @@
 .sidebar-logout{width:100%;border:0;background:transparent;text-align:left;cursor:pointer;font:inherit}
 .empty-chart{height:100%;min-height:150px;display:grid;place-items:center;text-align:center;padding:20px;color:#98a5b4;font-size:11px;line-height:1.5}.empty-cell{text-align:center;color:#98a5b4;padding:22px}
 @media(max-width:760px){.login-card{padding:25px 21px}.login-brand{margin-bottom:32px}.refresh-button{align-self:flex-start}}
+
+
+.enrollments-panel{margin-top:4px;min-height:260px}
+.enrollment-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.enrollment-toolbar h2{font-size:14px;color:#1b3453;margin:0 0 5px}
+.enrollment-toolbar p{font-size:10px;color:#8996a8;margin:0}
+.enrollment-toolbar select{border:1px solid #dfe7f0;background:#fff;color:#405873;border-radius:8px;padding:9px 12px;font:inherit;font-size:10px;outline:none}
+.enrollment-table{min-width:720px}
+.enrollment-table th,.enrollment-table td{padding:12px 10px}
+.status-pill{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:700;white-space:nowrap}
+.status-pill.passed{background:#e8f6ef;color:#25835e}
+.status-pill.failed{background:#fff0f0;color:#b34e4e}
+.status-pill.pending{background:#fff6e8;color:#a4772d}
+@media(max-width:760px){.enrollment-toolbar{align-items:flex-start;flex-direction:column}.enrollment-toolbar select{width:100%}}

@@ -631,13 +631,18 @@ export default function App() {
           </tbody></table></div>
         </article>)}
         {!filteredProfessorCourses.length && <div className="empty-cell">Nuk ka lëndë të caktuara për t’u shfaqur.</div>}
-        {gradeForm.enrollment_id && <form className="professor-grade-form" onSubmit={saveProfessorGrade}>
-          <div><span className="eyebrow">VLERËSIMI AKADEMIK</span><h3>{gradeForm.grade_id ? "Përditëso notën" : "Regjistro notë"}</h3></div>
-          <label>Nota<select value={gradeForm.value} onChange={e=>setGradeForm(v=>({...v,value:e.target.value}))}>{[4,5,6,7,8,9,10].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-          <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setGradeForm({enrollment_id:"",value:"10",grade_id:null})}>Anulo</button><button className="primary-action" type="submit" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":"Ruaj notën"}</button></div>
-        </form>}
         <p className="admin-table-note">Notat lejohen vetëm për studentët e regjistruar në lëndët dhe semestrat që të janë caktuar.</p>
       </section>}
+      {isProfessor && gradeForm.enrollment_id && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setGradeForm({enrollment_id:"",value:"10",grade_id:null});}}>
+        <section className="enrollment-modal professor-grade-modal" role="dialog" aria-modal="true" aria-labelledby="professor-grade-title">
+          <div className="modal-heading"><div><span className="eyebrow">VLERËSIMI AKADEMIK</span><h2 id="professor-grade-title">{gradeForm.grade_id ? "Përditëso notën" : "Regjistro notë"}</h2><p className="modal-hint">{professorStudents.find(student=>String(student.enrollment_id)===gradeForm.enrollment_id)?.student_name || "Studenti"} · {professorStudents.find(student=>String(student.enrollment_id)===gradeForm.enrollment_id)?.course_name || "Lënda"}</p></div><button type="button" className="modal-close" onClick={()=>setGradeForm({enrollment_id:"",value:"10",grade_id:null})} disabled={enrollmentBusy} aria-label="Mbyll">×</button></div>
+          {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
+          <form onSubmit={saveProfessorGrade}>
+            <label>Nota<select autoFocus value={gradeForm.value} onChange={e=>setGradeForm(v=>({...v,value:e.target.value}))}>{[4,5,6,7,8,9,10].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
+            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setGradeForm({enrollment_id:"",value:"10",grade_id:null})} disabled={enrollmentBusy}>Anulo</button><button className="primary-action" type="submit" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":"Ruaj notën"}</button></div>
+          </form>
+        </section>
+      </div>}
       {activePage === "Analiza Akademike" && <section className="academic-analysis">
         <div className="analysis-metrics">
           <Metric icon={TrendingUp} label="Mesatarja e notave" value={analytics.gradeAverage ?? "—"} detail="Mesatare aritmetike e notave të regjistruara" tone="navy"/>

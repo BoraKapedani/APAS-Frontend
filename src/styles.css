@@ -329,3 +329,111 @@ footer{color:#9aa8b7}
   .panel{border-radius:13px;padding:16px 14px}
   .program-progress-panel{padding:16px 14px}
 }
+
+
+/* APAS Dark Analytics Design System */
+:root{
+  color-scheme:dark;
+  color:#E6EDF7;
+  background:#0B1120;
+  --apas-bg:#0B1120;
+  --apas-sidebar:#0E1728;
+  --apas-surface:#121E31;
+  --apas-surface-raised:#17263C;
+  --apas-border:#263750;
+  --apas-blue:#3B82F6;
+  --apas-blue-bright:#60A5FA;
+  --apas-text:#E6EDF7;
+  --apas-muted:#91A3BA;
+}
+html,body,#root{min-height:100%;background:var(--apas-bg);color:var(--apas-text)}
+body,.app-shell,.main-content{background:var(--apas-bg);color:var(--apas-text)}
+.sidebar{background:var(--apas-sidebar);border-right:1px solid #1E2D43;box-shadow:8px 0 30px #0003}
+.brand-logo,.login-brand .brand-logo{background:linear-gradient(145deg,#2563EB,#3B82F6);box-shadow:0 7px 22px #2563eb35}
+.nav-caption,.eyebrow{color:#7892B5}
+.nav-item{color:#A8B8CD}
+.nav-item:hover{background:#1A2A42;color:#F8FAFC}
+.nav-item.active{background:linear-gradient(100deg,#1D4ED8,#2563EB);color:#fff;box-shadow:0 7px 20px #1D4ED833}
+.sidebar-bottom,.sidebar-user{border-color:#263750}
+.avatar{background:#1E3A5F;color:#BFDBFE}
+.main-content{max-width:1800px}
+.topbar{border-color:#263750}
+.topbar>div:first-child strong,.profile b{color:#E6EDF7}
+.academic-year,.bell,.refresh-button,.enrollment-toolbar select{
+ background:#121E31;border-color:#2A3D58;color:#B7C6D9
+}
+.academic-year b{color:#E6EDF7}
+.bell:hover,.refresh-button:hover{background:#1A2B43;border-color:#3B82F6;color:#BFDBFE}
+.profile small,.page-heading p{color:#91A3BA}
+.page-heading h1{color:#F1F5FB}
+.demo{background:#332817;border-color:#6B4D1D;color:#F5C66B}
+.metric-card,.panel,.login-card{
+ background:var(--apas-surface);border:1px solid var(--apas-border);
+ box-shadow:0 8px 26px #00000020;color:var(--apas-text)
+}
+.metric-card:hover{background:#16253A;border-color:#365276;box-shadow:0 12px 30px #0003}
+.metric-card span,.metric-card small{color:#91A3BA}
+.metric-card strong{color:#F1F5FB}
+.metric-icon.navy{background:#1B3557;color:#60A5FA}
+.metric-icon.purple{background:#302B55;color:#B6A6FF}
+.metric-icon.green{background:#153D39;color:#5EEAD4}
+.metric-icon.orange{background:#49331F;color:#FDBA74}
+.panel-title,.panel-title>svg{color:#60A5FA}
+.panel-title h2{color:#E6EDF7}
+.panel-title p,.note{color:#91A3BA}
+.area-chart{color:#A8B8CD}
+.distribution{color:#D5E0EE}
+.donut>b{color:#F1F5FB}
+.donut small,.legend span{color:#A8B8CD}
+.progress .ring{background:#14243A;border-color:#263B57;border-top-color:#3B82F6;border-right-color:#3B82F6;color:#DBEAFE}
+.progress>div:last-child b,.facts>p b{color:#E6EDF7}
+.progress p,.facts>p{color:#A8B8CD}
+.facts>p{border-color:#263750}
+.program-progress-panel{border-top:3px solid #3B82F6}
+.program-progress-panel .ring{background:#14243A;border-color:#263B57;border-top-color:#3B82F6;border-right-color:#3B82F6;color:#DBEAFE}
+.progress-stats span{background:#17263C;border-color:#2A3D58;color:#A8B8CD}
+.progress-stats b{color:#93C5FD}
+.show-more-button{background:#172B48;border-color:#31527A;color:#93C5FD}
+.show-more-button:hover{background:#1D3A61;border-color:#3B82F6}
+.table-scroll{border:1px solid #263750;border-radius:10px}
+table{background:transparent}
+th{background:#17263C;color:#A8B8CD}
+td{color:#B7C6D9;border-color:#263750}
+td b{color:#E6EDF7}
+td small{color:#8195AF}
+tbody tr:hover{background:#192A42}
+td em{background:#153D39;color:#5EEAD4}
+.status-pill.passed{background:#153D39;color:#5EEAD4}
+.status-pill.failed{background:#48272D;color:#FDA4AF}
+.status-pill.pending{background:#49391F;color:#FCD34D}
+.empty-chart,.empty-cell,footer{color:#8295AF}
+.primary-action,.login-submit{background:linear-gradient(100deg,#1D4ED8,#3B82F6);color:white}
+.primary-action:hover,.login-submit:hover{background:linear-gradient(100deg,#1E40AF,#2563EB)}
+.secondary-action{background:#17263C;border-color:#304764;color:#C7D5E7}
+.data-error,.login-error{background:#3A2029;border-color:#713743;color:#FDA4AF}
+.login-page{
+ background:radial-gradient(circle at 12% 12%,#17345A 0,transparent 34%),
+ radial-gradient(circle at 90% 85%,#102B42 0,transparent 30%),#0B1120
+}
+.login-card{background:#121E31;border-color:#2A3D58;box-shadow:0 24px 75px #0006}
+.login-brand b,.login-heading h1{color:#F1F5FB}
+.login-brand small,.login-heading p,.login-foot{color:#91A3BA}
+.login-form label{color:#C7D5E7}
+.login-input{background:#0E192A;border-color:#30445F;color:#91A3BA}
+.login-input:focus-within{border-color:#3B82F6;box-shadow:0 0 0 3px #3B82F622}
+.login-input input{color:#F1F5FB}
+.password-toggle{color:#60A5FA}
+.enrollment-toolbar h2{color:#E6EDF7}
+.enrollment-toolbar p{color:#91A3BA}
+.profile-card-heading{border-color:#263750}
+.profile-card-heading h2{color:#E6EDF7}
+.profile-card-heading p,.profile-details span,.program-highlight span{color:#91A3BA}
+.profile-large-avatar{background:#1B3557;color:#93C5FD}
+.profile-details strong{color:#D5E0EE}
+.profile-details,.program-highlight{border-color:#263750}
+button{transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #60A5FA;outline-offset:2px}
+@media(max-width:760px){
+ .sidebar{background:var(--apas-sidebar);border-bottom:1px solid #263750}
+ .main-content{background:var(--apas-bg)}
+}

@@ -74,6 +74,9 @@ export default function App() {
   const [summary, setSummary] = useState(null);
   const [performance, setPerformance] = useState([]);
   const [grades, setGrades] = useState([]);
+  const [enrollments, setEnrollments] = useState([]);
+  const [activePage, setActivePage] = useState("Dashboard");
+  const [semesterFilter, setSemesterFilter] = useState("all");
   const [busy, setBusy] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [error, setError] = useState("");
@@ -86,6 +89,8 @@ export default function App() {
     setSummary(null);
     setPerformance([]);
     setGrades([]);
+    setEnrollments([]);
+    setActivePage("Dashboard");
     setError("");
     setDataError("");
   }, []);
@@ -94,16 +99,18 @@ export default function App() {
     setLoadingData(true);
     setDataError("");
     try {
-      const [me, academicSummary, semesterData, gradeData] = await Promise.all([
+      const [me, academicSummary, semesterData, gradeData, enrollmentData] = await Promise.all([
         apiRequest("/auth/me", activeToken),
         apiRequest("/students/me/academic-summary", activeToken),
         apiRequest("/students/me/semester-performance", activeToken),
-        apiRequest("/grades", activeToken)
+        apiRequest("/grades", activeToken),
+        apiRequest("/students/me/enrollments", activeToken)
       ]);
       setUser(me);
       setSummary(academicSummary);
       setPerformance(semesterData.semesters || []);
       setGrades(gradeData || []);
+      setEnrollments(enrollmentData.enrollments || []);
     } catch (err) {
       if (/401|unauthorized|token/i.test(err.message)) logout();
       setDataError(err.message || "Nuk u arrit marrja e të dhënave.");
@@ -167,7 +174,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">MENUJA</div>
-      <nav>{nav.map(([label, Icon], i)=><a key={label} className={i===0?"nav-item active":"nav-item"} href="#" onClick={e=>e.preventDefault()}><Icon size={18}/><span>{label}</span></a>)}</nav>
+      <nav>{nav.map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); if(label==="Dashboard"||label==="Notat e Mia") setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <a className="nav-item" href="#" onClick={e=>e.preventDefault()}><Settings size={18}/>Cilësimet</a>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>Dil</button>
@@ -176,9 +183,25 @@ export default function App() {
     </aside>
     <main className="main-content">
       <header className="topbar"><div><span className="eyebrow">APAS / STUDENT</span><strong>Paneli akademik</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet"><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      <section className="page-heading"><div><span className="eyebrow">PËRSHËNDETJE</span><h1>Dashboard</h1><p>Përmbledhja e performancës dhe progresit tënd akademik.</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
+      <section className="page-heading"><div><span className="eyebrow">PËRSHËNDETJE</span><h1>{activePage}</h1><p>{activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":"Përmbledhja e performancës dhe progresit tënd akademik."}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
-      <section className="metrics">
+      {activePage === "Notat e Mia" && <section className="panel enrollments-panel">
+        <div className="enrollment-toolbar">
+          <div><h2>Lëndët e regjistruara</h2><p>{enrollments.length} lëndë gjithsej</p></div>
+          <select value={semesterFilter} onChange={e=>setSemesterFilter(e.target.value)} aria-label="Filtro sipas semestrit">
+            <option value="all">Të gjitha semestrat</option>
+            {[...new Set(enrollments.map(item=>item.semester_number))].sort((a,b)=>a-b).map(n=><option key={n} value={String(n)}>Semestri {n}</option>)}
+          </select>
+        </div>
+        <div className="table-scroll"><table className="enrollment-table"><thead><tr><th>Kodi</th><th>Lënda</th><th>ECTS</th><th>Viti akademik</th><th>Semestri</th><th>Nota</th><th>Statusi</th></tr></thead>
+          <tbody>{enrollments.filter(item=>semesterFilter==="all"||String(item.semester_number)===semesterFilter).map(item=><tr key={item.enrollment_id}>
+            <td>{item.course_code}</td><td><b>{item.course_name}</b></td><td>{item.credits}</td><td>{item.academic_year}</td><td>{item.semester_number}</td>
+            <td>{item.grade ?? "—"}</td><td><span className={"status-pill "+(item.status==="Kaluar"?"passed":item.status==="Pa kaluar"?"failed":"pending")}>{item.status}</span></td>
+          </tr>)}
+          {enrollments.length===0&&<tr><td colSpan="7" className="empty-cell">Nuk ka regjistrime për t'u shfaqur.</td></tr>}</tbody></table></div>
+      </section>}
+      {activePage === "Dashboard" && <>
+
         <Metric icon={GraduationCap} label="Mesatarja e ponderuar" value={summary?.weighted_average ?? "—"} detail="Llogaritur sipas krediteve ECTS" tone="navy"/>
         <Metric icon={Star} label="ECTS të fituara" value={summary?.earned_credits ?? "—"} detail="Kredite nga lëndët e kaluara" tone="purple"/>
         <Metric icon={BookOpen} label="Lëndë me notë" value={summary?.graded_courses ?? "—"} detail="Lëndë të vlerësuara" tone="green"/>
@@ -197,6 +220,7 @@ export default function App() {
         <article className="panel facts"><div className="panel-title"><ClipboardList/><div><h2>Të dhënat kryesore</h2><p>Gjendja akademike</p></div></div><p>Regjistrime totale <b>{summary?.total_enrollments ?? "—"}</b></p><p>Kredite të vlerësuara <b>{summary?.graded_credits ?? "—"}</b></p><p>Numri i studentit <b>{summary?.student_number ?? "—"}</b></p></article>
         <article className="panel grades"><div className="panel-title"><Star/><div><h2>Notat e mia</h2><p>Rezultatet e regjistruara</p></div></div><div className="table-scroll"><table><thead><tr><th>Lënda</th><th>Notë</th><th>Semestri</th></tr></thead><tbody>{recentGrades.length ? recentGrades.slice(0,6).map(g=><tr key={g.id}><td><b>{g.course_name}</b><small>{g.course_code}</small></td><td><em>{g.value}</em></td><td>{g.semester_number}</td></tr>):<tr><td colSpan="3" className="empty-cell">Nuk ka ende nota të regjistruara.</td></tr>}</tbody></table></div></article>
       </section>
+      </>}
       <footer>APAS · Academic Performance Analytics System <span>Të dhëna të marra nga APAS API</span></footer>
     </main>
   </div>;

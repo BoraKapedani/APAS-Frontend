@@ -79,6 +79,7 @@ export default function App() {
   const [enrollments, setEnrollments] = useState([]);
   const [studentProfile, setStudentProfile] = useState(null);
   const [adminEnrollments, setAdminEnrollments] = useState([]);
+  const [adminUsers, setAdminUsers] = useState([]);
   const [adminStudents, setAdminStudents] = useState([]);
   const [adminCourses, setAdminCourses] = useState([]);
   const [adminSemesters, setAdminSemesters] = useState([]);
@@ -108,6 +109,7 @@ export default function App() {
     setEnrollments([]);
     setStudentProfile(null);
     setAdminEnrollments([]);
+    setAdminUsers([]);
     setAdminStudents([]);
     setAdminCourses([]);
     setAdminSemesters([]);
@@ -125,11 +127,12 @@ export default function App() {
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
         setActivePage("Regjistrimet");
-        const [allEnrollments, students, courses, semesters] = await Promise.all([
+        const [allEnrollments, students, courses, semesters, users] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           apiRequest("/students?limit=100", activeToken),
           apiRequest("/courses", activeToken),
-          apiRequest("/semesters", activeToken)
+          apiRequest("/semesters", activeToken),
+          apiRequest("/users?limit=100", activeToken)
         ]);
         setAdminEnrollments(allEnrollments || []);
         setAdminStudents(students || []);
@@ -224,6 +227,21 @@ export default function App() {
     }
   }
 
+  async function toggleUserStatus(item) {
+    try {
+      await apiRequest("/users/" + item.id + "/status", token, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_active: !item.is_active })
+      });
+      setEnrollmentMessage(item.is_active ? "Llogaria u çaktivizua." : "Llogaria u aktivizua.");
+      setEnrollmentError("");
+      await loadDashboard(token);
+    } catch (err) {
+      setEnrollmentError(err.message || "Nuk u ndryshua statusi i llogarisë.");
+    }
+  }
+
   async function removeEnrollment() {
     if (!deleteEnrollment) return;
     const item = deleteEnrollment;
@@ -304,7 +322,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">MENUJA</div>
-      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
+      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <a className="nav-item" href="#" onClick={e=>e.preventDefault()}><Settings size={18}/>Cilësimet</a>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>Dil</button>
@@ -315,6 +333,16 @@ export default function App() {
       <header className="topbar"><div><span className="eyebrow">APAS / STUDENT</span><strong>Paneli akademik</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet"><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
       <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":"Përmbledhja e performancës dhe progresit tënd akademik."}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
+      {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
+        <div className="admin-enrollment-heading"><div><h2>Llogaritë e përdoruesve</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div></div>
+        {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
+        {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
+        <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>Emri</th><th>Email</th><th>Roli</th><th>Statusi</th><th>Veprime</th></tr></thead><tbody>
+          {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv"}</span></td><td><div className="row-actions"><button className={item.is_active?"danger-action":""} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id}>{item.is_active?"Çaktivizo":"Aktivizo"}</button></div></td></tr>)}
+          {!adminUsers.length && <tr><td colSpan="5" className="empty-cell">Nuk ka përdorues për t’u shfaqur.</td></tr>}
+        </tbody></table></div>
+        <p className="admin-table-note">Llogaria jote nuk mund të çaktivizohet nga ky panel. Çaktivizimi nuk fshin të dhënat akademike të përdoruesit.</p>
+      </section>}
       {isAdmin && activePage === "Regjistrimet" && <section className="panel admin-enrollments-panel">
         <div className="admin-enrollment-heading">
           <div><h2>Regjistrimet e studentëve</h2><p>{adminFilteredEnrollments.length} nga {adminEnrollments.length} regjistrime</p></div>

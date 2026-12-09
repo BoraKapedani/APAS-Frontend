@@ -272,75 +272,48 @@ export default function App() {
   function buildDirectorReportHtml() {
     const report = directorDashboard;
     if (!report) return "";
-    const esc = value => String(value ?? "—").replace(/[&<>"']/g, char => ({
-      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-    }[char]));
+    const esc = value => Str{page-break-inside:avoid}[char]));
     const selectedYear = directorFilters.academic_year_id === "all"
       ? "Të gjitha vitet"
-      : report.filters.academic_years.find(item => String(item.id) === directorFilters.academic_year_id)?.label || "—";
-    const selectedSemester = directorFilters.semester_id === "all"
-      ? "Të gjithë semestrat"
-      : report.filters.semesters.find(item => String(item.id) === directorFilters.semester_id)?.number || "—";
-    const selectedProgram = directorFilters.program_id === "all"
-      ? "Të gjitha programet"
-      : report.filters.programs.find(item => String(item.id) === directorFilters.program_id)?.name || "—";
-    const students = report.students || [];
-    const tableRows = students.map((item,index) => `<tr>
-      <td>${index+1}</td><td><strong>${esc(item.full_name)}</strong><small>${esc(item.student_number)}</small></td>
+      : report.filters.academic_years.find(item => Str{page-break-inside:avoid}</td><td><str{page-break-inside:avoid}</str{page-break-inside:avoid}</small></td>
       <td>${esc(item.program_name)}</td><td class="num">${item.total_courses}</td>
       <td class="num">${item.graded_courses}</td><td class="num">${item.passed_courses}</td>
       <td class="num">${item.failed_courses}</td><td class="num">${item.earned_credits}</td>
-      <td class="num strong">${esc(item.weighted_average)}</td>
+      <td class="num str{page-break-inside:avoid}</td>
       <td class="num">${item.pass_rate == null ? "—" : item.pass_rate + "%"}</td>
-    </tr>`).join("");
-    return `<!doctype html><html lang="sq"><head><meta charset="utf-8"><title>Raport APAS - ${esc(report.department_name)}</title>
+    </tr{page-break-inside:avoid}</title>
     <style>
-      *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#24364b;margin:0;background:#f3f6fa;padding:34px}
-      .sheet{max-width:1180px;margin:auto;background:#fff;padding:38px 42px;border:1px solid #e3eaf2}
+      *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#24364b;margin:0;background:#fff;padding:0;font-size:10pt;line-height:1.45}
+      .sheet{max-width:210mm;margin:auto;background:#fff;padding:16mm 14mm 20mm;border:0}
       .brand{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #285b91;padding-bottom:20px}.brandmark small{display:block;margin-top:5px;font-size:9px;letter-spacing:.5px;font-weight:600;color:#71839a}
       .brandmark{font-size:25px;font-weight:800;letter-spacing:2px;color:#234f7d}.brandmark span{color:#4a9b83}
       .doc-tag{font-size:10px;letter-spacing:1.5px;color:#7890a8;text-align:right;font-weight:bold}
       h1{font-size:25px;margin:26px 0 6px;color:#1c3552}.subtitle{color:#71839a;font-size:13px;margin:0}
       .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:25px 0}
       .meta div{background:#f4f7fb;border:1px solid #e5ebf2;padding:12px 14px;border-radius:7px}
-      .meta label{display:block;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#8292a5;margin-bottom:6px}
-      .meta strong{font-size:12px;color:#304b68}
-      .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 30px}
-      .metric{border:1px solid #e4eaf1;border-top:3px solid #3974ad;border-radius:7px;padding:14px}
-      .metric:nth-child(2){border-top-color:#419b83}.metric:nth-child(3){border-top-color:#8b79bd}.metric:nth-child(4){border-top-color:#d39a4e}
-      .metric label{display:block;color:#78899d;font-size:10px;margin-bottom:8px}.metric strong{font-size:23px;color:#203b59}
+      .meta label{display:block;font-size:9px;text-tr{page-break-inside:avoid}
+      .meta str{page-break-inside:avoid}
+      .metr{page-break-inside:avoid}
+      .metr{page-break-inside:avoid}
+      .metr{page-break-inside:avoid}.metr{page-break-inside:avoid}.metr{page-break-inside:avoid}
+      .metr{page-break-inside:avoid}.metr{page-break-inside:avoid}
       h2{font-size:15px;color:#234665;margin:28px 0 12px}
-      table{width:100%;border-collapse:collapse;font-size:10px}
-      thead{display:table-header-group}th{background:#244f78;color:#fff;text-align:left;padding:11px 8px;font-size:9px}
-      td{padding:10px 8px;border-bottom:1px solid #e8edf3;vertical-align:middle}
-      tbody tr:nth-child(even){background:#f6f8fb}td small{display:block;color:#8795a6;margin-top:4px;font-size:9px}
-      .num{text-align:center;white-space:nowrap}.strong{font-weight:bold;color:#245d91}
+      table{width:100%;border-collapse:collapse;font-size:8px;table-layout:fixed;page-break-inside:auto}
+      thead{display:table-header-group}th{background:#244f78;color:#fff;text-align:left;padding:7px 5px;font-size:7px}
+      td{padding:6px 5px;border-bottom:1px solid #e8edf3;vertical-align:top;overflow-wrap:anywhere}
+      tbody tr{page-break-inside:avoid}td small{display:block;color:#8795a6;margin-top:4px;font-size:9px}
+      .num{text-align:center;white-space:nowrap}.str{page-break-inside:avoid}
       .note{margin-top:22px;padding:12px 14px;background:#f1f6fa;border-left:3px solid #4b8baf;color:#637990;font-size:10px;line-height:1.6}
       .footer{display:flex;justify-content:space-between;border-top:1px solid #e3eaf1;margin-top:30px;padding-top:13px;color:#94a1b0;font-size:9px}
-      @media print{body{background:#fff;padding:0}.sheet{max-width:none;border:0;padding:10mm}.no-print{display:none!important}@page{size:landscape;margin:12mm}}
+      @page{size:A4 landscape;margin:10mm}@media print{body{background:#fff;padding:0}.sheet{max-width:none;border:0;padding:0}.no-print{display:none!important}thead{display:table-header-group}tr{page-break-inside:avoid}}
     </style></head><body><main class="sheet">
       <header class="brand"><div class="brandmark">APAS<span>.</span><small>Academic Performance Analytics System</small></div><div class="doc-tag">RAPORT ZYRTAR<br>PERFORMANCA AKADEMIKE</div></header>
       <h1>Raport i Performancës Akademike</h1><p class="subtitle">Përmbledhje analitike e rezultateve akademike në nivel departamenti.</p>
-      <section class="meta"><div><label>Departamenti</label><strong>${esc(report.department_name)}</strong></div>
-        <div><label>Viti akademik</label><strong>${esc(selectedYear)}</strong></div>
-        <div><label>Semestri / Programi</label><strong>${esc(selectedSemester)} · ${esc(selectedProgram)}</strong></div></section>
-      <section class="metrics">
-        <div class="metric"><label>Studentë të analizuar</label><strong>${report.student_count}</strong></div>
-        <div class="metric"><label>Mesatarja e ponderuar</label><strong>${esc(report.department_average)}</strong></div>
-        <div class="metric"><label>Norma e kalueshmërisë</label><strong>${report.pass_rate == null ? "—" : report.pass_rate + "%"}</strong></div>
-        <div class="metric"><label>Regjistrime akademike</label><strong>${report.enrollment_count}</strong></div>
-      </section>
-      <h2>Performanca sipas programeve të studimit</h2>
-      <table><thead><tr><th>Programi</th><th>Niveli</th><th>Studentë</th><th>Regjistrime</th><th>Të vlerësuara</th><th>Të kaluara</th><th>Të pakaluara</th><th>Mesatarja</th><th>Kalueshmëria</th></tr></thead>
-      <tbody>\${(report.program_performance || []).map(item => \`<tr><td>\${esc(item.program_name)}</td><td>\${esc(item.degree_level)}</td><td class="num">\${item.student_count}</td><td class="num">\${item.enrollment_count}</td><td class="num">\${item.graded_courses}</td><td class="num">\${item.passed_courses}</td><td class="num">\${item.failed_courses}</td><td class="num">\${esc(item.weighted_average)}</td><td class="num">\${item.pass_rate == null ? "—" : item.pass_rate + "%"}</td></tr>\`).join("") || '<tr><td colspan="9">Nuk ka të dhëna.</td></tr>'}</tbody></table>
-      <h2>Krahasimi sipas semestrave dhe programeve</h2>
-      <table><thead><tr><th>Viti akademik</th><th>Semestri</th><th>Programi</th><th>Regjistrime</th><th>Të vlerësuara</th><th>Të kaluara</th><th>Të pakaluara</th><th>Mesatarja</th><th>Kalueshmëria</th></tr></thead>
-      <tbody>\${(report.semester_program_performance || []).map(item => \`<tr><td>\${esc(item.academic_year)}</td><td class="num">\${item.semester_number}</td><td>\${esc(item.program_name)}</td><td class="num">\${item.enrollment_count}</td><td class="num">\${item.graded_courses}</td><td class="num">\${item.passed_courses}</td><td class="num">\${item.failed_courses}</td><td class="num">\${esc(item.weighted_average)}</td><td class="num">\${item.pass_rate == null ? "—" : item.pass_rate + "%"}</td></tr>\`).join("") || '<tr><td colspan="9">Nuk ka të dhëna.</td></tr>'}</tbody></table>
+      <section class="meta"><div><label>Departamenti</label><str{page-break-inside:avoid}</str{page-break-inside:avoid}</str{page-break-inside:avoid} · ${esc(selectedProgram)}</str{page-break-inside:avoid}</str{page-break-inside:avoid}</str{page-break-inside:avoid}</str{page-break-inside:avoid}</str{page-break-inside:avoid}</td><td>\${esc(item.degree_level)}</td><td class="num">\${item.student_count}</td><td class="num">\${item.enrollment_count}</td><td class="num">\${item.graded_courses}</td><td class="num">\${item.passed_courses}</td><td class="num">\${item.failed_courses}</td><td class="num">\${esc(item.weighted_average)}</td><td class="num">\${item.pass_rate == null ? "—" : item.pass_rate + "%"}</td></tr{page-break-inside:avoid}</tbody></table>
+      <h2>Krahasimi sipas semestr{page-break-inside:avoid}</td><td class="num">\${item.semester_number}</td><td>\${esc(item.program_name)}</td><td class="num">\${item.enrollment_count}</td><td class="num">\${item.graded_courses}</td><td class="num">\${item.passed_courses}</td><td class="num">\${item.failed_courses}</td><td class="num">\${esc(item.weighted_average)}</td><td class="num">\${item.pass_rate == null ? "—" : item.pass_rate + "%"}</td></tr{page-break-inside:avoid}</tbody></table>
       <h2>Detajet e performancës sipas studentëve</h2>
-      <table><thead><tr><th>#</th><th>Studenti</th><th>Programi</th><th>Regj.</th><th>Vlerës.</th><th>Kaluar</th><th>Pa kaluar</th><th>ECTS</th><th>Mes.</th><th>Kalueshmëria</th></tr></thead>
-      <tbody>\${tableRows || '<tr><td colspan="10" style="text-align:center;padding:24px">Nuk ka të dhëna për këtë përzgjedhje.</td></tr>'}</tbody></table>
-      <div class="note">Ky raport përmban të dhënat e disponueshme në APAS për departamentin e caktuar. Mesatarja llogaritet e ponderuar sipas krediteve ECTS; kalueshmëria bazohet në notat e regjistruara (nota kaluese ≥ 5).</div>
-      <footer class="footer"><span>APAS · Raport i gjeneruar nga sistemi</span><span>Dokument informues · ${new Date().toLocaleDateString("sq-AL")}</span></footer>
+      <table><thead><tr{page-break-inside:avoid}</tbody></table>
+      <div class="note">Ky raport përmban të dhënat e disponueshme në APAS për departamentin e caktuar. Mesatarja llogaritet e ponderuar sipas krediteve ECTS; kalueshmëria bazohet në notat e regjistr{page-break-inside:avoid}</span></footer>
     </main></body></html>`;
   }
 

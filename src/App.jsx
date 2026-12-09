@@ -228,6 +228,7 @@ export default function App() {
   }
 
   async function toggleUserStatus(item) {
+    setEnrollmentBusy(true);
     try {
       await apiRequest("/users/" + item.id + "/status", token, {
         method: "PATCH",
@@ -239,6 +240,8 @@ export default function App() {
       await loadDashboard(token);
     } catch (err) {
       setEnrollmentError(err.message || "Nuk u ndryshua statusi i llogarisë.");
+    } finally {
+      setEnrollmentBusy(false);
     }
   }
 

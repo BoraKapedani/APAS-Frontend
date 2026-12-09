@@ -31,3 +31,19 @@
 .status-pill.failed{background:#fff0f0;color:#b34e4e}
 .status-pill.pending{background:#fff6e8;color:#a4772d}
 @media(max-width:760px){.enrollment-toolbar{align-items:flex-start;flex-direction:column}.enrollment-toolbar select{width:100%}}
+
+
+.profile-page-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.student-profile-card,.study-program-card{min-height:270px}
+.profile-card-heading{display:flex;align-items:center;gap:16px;padding:8px 0 22px;border-bottom:1px solid #edf1f6}
+.profile-large-avatar{width:62px;height:62px;border-radius:18px;background:#eaf1fb;color:#245a98;display:grid;place-items:center;font-size:19px;font-weight:800}
+.profile-card-heading h2{font-size:18px;color:#1b3453;margin:7px 0 4px}
+.profile-card-heading p{font-size:10px;color:#8996a8;margin:0}
+.profile-details{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;padding-top:20px}
+.profile-details div{min-width:0}
+.profile-details span,.program-highlight span{display:block;color:#8996a8;font-size:9px;margin-bottom:7px}
+.profile-details strong{display:block;color:#304762;font-size:11px;overflow-wrap:anywhere}
+.program-highlight{padding:22px 0 18px;border-bottom:1px solid #edf1f6}
+.program-highlight h3{font-size:19px;line-height:1.35;color:#1b3453;margin:8px 0 0}
+.profile-details.stacked{grid-template-columns:1fr}
+@media(max-width:900px){.profile-page-grid{grid-template-columns:1fr}}

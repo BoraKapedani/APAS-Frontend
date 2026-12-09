@@ -119,6 +119,7 @@ export default function App() {
       setUser(me);
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
+        setActivePage("Regjistrimet");
         const [allEnrollments, students] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           apiRequest("/students?limit=100", activeToken)
@@ -131,6 +132,7 @@ export default function App() {
         setEnrollments([]);
         setStudentProfile(null);
       } else if (roleName === "Student") {
+        setActivePage("Dashboard");
         const [academicSummary, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/semester-performance", activeToken),

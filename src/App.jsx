@@ -75,6 +75,7 @@ export default function App() {
   const [performance, setPerformance] = useState([]);
   const [grades, setGrades] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
+  const [studentProfile, setStudentProfile] = useState(null);
   const [activePage, setActivePage] = useState("Dashboard");
   const [semesterFilter, setSemesterFilter] = useState("all");
   const [busy, setBusy] = useState(false);
@@ -90,6 +91,7 @@ export default function App() {
     setPerformance([]);
     setGrades([]);
     setEnrollments([]);
+    setStudentProfile(null);
     setActivePage("Dashboard");
     setError("");
     setDataError("");
@@ -99,18 +101,20 @@ export default function App() {
     setLoadingData(true);
     setDataError("");
     try {
-      const [me, academicSummary, semesterData, gradeData, enrollmentData] = await Promise.all([
+      const [me, academicSummary, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
         apiRequest("/auth/me", activeToken),
         apiRequest("/students/me/academic-summary", activeToken),
         apiRequest("/students/me/semester-performance", activeToken),
         apiRequest("/grades", activeToken),
-        apiRequest("/students/me/enrollments", activeToken)
+        apiRequest("/students/me/enrollments", activeToken),
+        apiRequest("/students/me/profile", activeToken)
       ]);
       setUser(me);
       setSummary(academicSummary);
       setPerformance(semesterData.semesters || []);
       setGrades(gradeData || []);
       setEnrollments(enrollmentData.enrollments || []);
+      setStudentProfile(profileData);
     } catch (err) {
       if (/401|unauthorized|token/i.test(err.message)) logout();
       setDataError(err.message || "Nuk u arrit marrja e të dhënave.");
@@ -174,7 +178,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">MENUJA</div>
-      <nav>{nav.map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); if(label==="Dashboard"||label==="Notat e Mia") setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
+      <nav>{nav.map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); if(["Dashboard","Notat e Mia","Profili Im"].includes(label)) setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <a className="nav-item" href="#" onClick={e=>e.preventDefault()}><Settings size={18}/>Cilësimet</a>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>Dil</button>
@@ -183,8 +187,27 @@ export default function App() {
     </aside>
     <main className="main-content">
       <header className="topbar"><div><span className="eyebrow">APAS / STUDENT</span><strong>Paneli akademik</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet"><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      <section className="page-heading"><div><span className="eyebrow">PËRSHËNDETJE</span><h1>{activePage}</h1><p>{activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":"Përmbledhja e performancës dhe progresit tënd akademik."}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
+      <section className="page-heading"><div><span className="eyebrow">PËRSHËNDETJE</span><h1>{activePage}</h1><p>{activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":"Përmbledhja e performancës dhe progresit tënd akademik."}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
+      {activePage === "Profili Im" && <section className="profile-page-grid">
+        <article className="panel student-profile-card">
+          <div className="profile-card-heading"><div className="profile-large-avatar">{(studentProfile?.full_name||fullName).split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</div><div><span className="eyebrow">PROFILI STUDENTOR</span><h2>{studentProfile?.full_name || fullName}</h2><p>{studentProfile?.student_number || "—"}</p></div></div>
+          <div className="profile-details">
+            <div><span>Email</span><strong>{studentProfile?.email || "—"}</strong></div>
+            <div><span>Numri i studentit</span><strong>{studentProfile?.student_number || "—"}</strong></div>
+            <div><span>Viti i regjistrimit</span><strong>{studentProfile?.enrollment_year || "—"}</strong></div>
+            <div><span>Niveli i studimit</span><strong>{studentProfile?.degree_level || "—"}</strong></div>
+          </div>
+        </article>
+        <article className="panel study-program-card">
+          <div className="panel-title"><GraduationCap/><div><h2>Programi i studimit</h2><p>Informacioni akademik</p></div></div>
+          <div className="program-highlight"><span>PROGRAMI</span><h3>{studentProfile?.program_name || "—"}</h3></div>
+          <div className="profile-details stacked">
+            <div><span>Fakulteti</span><strong>{studentProfile?.faculty_name || "—"}</strong></div>
+            <div><span>Departamenti</span><strong>{studentProfile?.department_name || "—"}</strong></div>
+          </div>
+        </article>
+      </section>}
       {activePage === "Notat e Mia" && <section className="panel enrollments-panel">
         <div className="enrollment-toolbar">
           <div><h2>Lëndët e regjistruara</h2><p>{enrollments.length} lëndë gjithsej</p></div>

@@ -1,18 +1,203 @@
-import { Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, CircleUserRound, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Settings, Star, Target, TrendingUp } from "lucide-react";
-import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown,
+  CircleUserRound, ClipboardList, GraduationCap, LayoutDashboard, LogOut,
+  Settings, Star, Target, TrendingUp, LockKeyhole, Mail, RefreshCw
+} from "lucide-react";
+import {
+  Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
+  Tooltip, XAxis, YAxis
+} from "recharts";
 
-const semesters=[{semester:"Sem. 1",average:8.5},{semester:"Sem. 2",average:8.9},{semester:"Sem. 1",average:9.1}];
-const grades=[{name:"Nota 10",value:2,color:"#3478d4"},{name:"Nota 9",value:1,color:"#76a9ed"},{name:"Nota 8",value:1,color:"#31a879"}];
-const recent=[{course:"Sisteme të Bazave të të Dhënave",code:"IE203",grade:10,credits:6,term:"Sem. 1"},{course:"Algoritmikë",code:"IE204",grade:9,credits:6,term:"Sem. 1"},{course:"Inovacion",code:"IE205",grade:8,credits:5,term:"Sem. 1"}];
-const nav=[["Dashboard",LayoutDashboard],["Notat e Mia",BookOpen],["Profili Im",CircleUserRound],["Analiza Akademike",ChartNoAxesCombined],["Regjistrimet",ClipboardList],["Raportet",Activity]];
-function Metric({icon:Icon,label,detail,tone}){return <article className="metric-card"><div className={`metric-icon ${tone}`}><Icon size={21}/></div><div><span>{label}</span><strong>—</strong><small>{detail}</small></div></article>}
-export default function App(){return <div className="app-shell">
-<aside className="sidebar"><div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div><div className="nav-caption">MENUJA</div><nav>{nav.map(([label,Icon],i)=><a key={label} className={i===0?"nav-item active":"nav-item"} href="#"><Icon size={18}/><span>{label}</span></a>)}</nav><div className="sidebar-bottom"><a className="nav-item" href="#"><Settings size={18}/>Cilësimet</a><a className="nav-item" href="#"><LogOut size={18}/>Dil</a><div className="sidebar-user"><div className="avatar">ST</div><div><strong>Student Test APAS</strong><small>Student</small></div></div></div></aside>
-<main className="main-content"><header className="topbar"><div><span className="eyebrow">APAS / STUDENT</span><strong>Paneli akademik</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>2026–2027</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet"><Bell size={19}/></button><div className="profile"><div className="avatar">ST</div><div><b>Student Test APAS</b><small>Student</small></div></div></div></header>
-<section className="page-heading"><div><span className="eyebrow">PËRSHËNDETJE</span><h1>Dashboard</h1><p>Përmbledhja e performancës dhe progresit tënd akademik.</p></div><span className="demo">Pamje demonstrative</span></section>
-<section className="metrics"><Metric icon={GraduationCap} label="Mesatarja e ponderuar" detail="Llogaritet nga notat e regjistruara" tone="navy"/><Metric icon={Star} label="ECTS të fituara" detail="Kredite nga lëndët e kaluara" tone="purple"/><Metric icon={BookOpen} label="Lëndë të përfunduara" detail="Lëndë me notë të regjistruar" tone="green"/><Metric icon={ClipboardList} label="Lëndë pa notë" detail="Në pritje të vlerësimit" tone="orange"/></section>
-<section className="charts"><article className="panel"><div className="panel-title"><TrendingUp/><div><h2>Ecuria akademike</h2><p>Mesatarja sipas semestrave</p></div></div><div className="area-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={semesters}><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3478d4" stopOpacity={.25}/><stop offset="100%" stopColor="#3478d4" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#eaf0f6" strokeDasharray="3 3"/><XAxis dataKey="semester"/><YAxis domain={[4,10]}/><Tooltip/><Area type="monotone" dataKey="average" name="Mesatarja" stroke="#3478d4" strokeWidth={3} fill="url(#fill)"/></AreaChart></ResponsiveContainer></div><small className="note">Grafiku do të lidhet me rezultatet reale.</small></article>
-<article className="panel"><div className="panel-title"><ChartNoAxesCombined/><div><h2>Shpërndarja e notave</h2><p>Numri i notave sipas vlerës</p></div></div><div className="distribution"><div className="donut"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={grades} dataKey="value" innerRadius="62%" outerRadius="88%" paddingAngle={3}>{grades.map(g=><Cell key={g.name} fill={g.color}/>)}</Pie><Tooltip/></PieChart></ResponsiveContainer><b>—<small>Nota</small></b></div><div className="legend">{grades.map(g=><span key={g.name}><i style={{background:g.color}}/>{g.name}</span>)}</div></div><small className="note">Të dhëna ilustrative – jo rezultate reale.</small></article></section>
-<section className="bottom"><article className="panel"><div className="panel-title"><Target/><div><h2>Progresi akademik</h2><p>Përmbledhje e krediteve</p></div></div><div className="progress"><div className="ring">—<small>%</small></div><div><b>ECTS</b><p>Progresi do të llogaritet nga regjistrimet dhe notat.</p></div></div></article>
-<article className="panel facts"><div className="panel-title"><ClipboardList/><div><h2>Të dhënat kryesore</h2><p>Gjendja akademike</p></div></div><p>Regjistrime totale <b>—</b></p><p>ECTS të programit <b>—</b></p><p>Viti i regjistrimit <b>2026</b></p></article>
-<article className="panel grades"><div className="panel-title"><Star/><div><h2>Notat e fundit</h2><p>Rezultatet e regjistruara së fundmi</p></div></div><div className="table-scroll"><table><thead><tr><th>Lënda</th><th>Notë</th><th>ECTS</th><th>Semestri</th></tr></thead><tbody>{recent.map(r=><tr key={r.code}><td><b>{r.course}</b><small>{r.code}</small></td><td><em>{r.grade}</em></td><td>{r.credits}</td><td>{r.term}</td></tr>)}</tbody></table></div><small className="note">Shembuj ilustrues për paraqitjen e tabelës.</small></article></section><footer>APAS · Academic Performance Analytics System <span>Ndërfaqe demonstrative</span></footer></main></div>}
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
+const nav = [
+  ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen],
+  ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined],
+  ["Regjistrimet", ClipboardList], ["Raportet", Activity]
+];
+const gradeColors = ["#3478d4", "#76a9ed", "#31a879", "#e7a34b", "#9879d5", "#e47777", "#78909c"];
+
+async function apiRequest(path, token, options = {}) {
+  const response = await fetch(API_BASE + path, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      ...(token ? { Authorization: "Bearer " + token } : {})
+    }
+  });
+  if (!response.ok) {
+    let message = "Kërkesa dështoi (" + response.status + ").";
+    try {
+      const body = await response.json();
+      message = body.detail || message;
+    } catch {}
+    throw new Error(message);
+  }
+  return response.json();
+}
+
+function Metric({ icon: Icon, label, value, detail, tone }) {
+  return <article className="metric-card">
+    <div className={"metric-icon " + tone}><Icon size={21} /></div>
+    <div><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>
+  </article>;
+}
+
+function Login({ onLogin, busy, error }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  function submit(event) {
+    event.preventDefault();
+    onLogin(email, password);
+  }
+  return <main className="login-page">
+    <section className="login-card">
+      <div className="login-brand"><div className="brand-logo"><GraduationCap size={29} /></div><div><b>APAS</b><small>Academic Performance Analytics System</small></div></div>
+      <div className="login-heading"><span className="eyebrow">MIRË SE ERDHËT</span><h1>Hyr në llogarinë tënde</h1><p>Menaxho dhe ndiq performancën tënde akademike.</p></div>
+      <form onSubmit={submit} className="login-form">
+        <label htmlFor="email">Email</label>
+        <div className="login-input"><Mail size={17}/><input id="email" type="email" autoComplete="username" placeholder="email@universiteti.edu.al" value={email} onChange={e=>setEmail(e.target.value)} required /></div>
+        <label htmlFor="password">Fjalëkalimi</label>
+        <div className="login-input"><LockKeyhole size={17}/><input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Shkruaj fjalëkalimin" value={password} onChange={e=>setPassword(e.target.value)} required/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)}>{showPassword ? "Fshih" : "Shfaq"}</button></div>
+        {error && <div className="login-error" role="alert">{error}</div>}
+        <button className="login-submit" type="submit" disabled={busy}>{busy ? "Duke u lidhur..." : "Hyr në sistem"}</button>
+      </form>
+      <p className="login-foot">Të dhënat e hyrjes verifikohen në mënyrë të sigurt nga APAS API.</p>
+    </section>
+  </main>;
+}
+
+export default function App() {
+  const [token, setToken] = useState(() => sessionStorage.getItem("apas_access_token") || "");
+  const [user, setUser] = useState(null);
+  const [summary, setSummary] = useState(null);
+  const [performance, setPerformance] = useState([]);
+  const [grades, setGrades] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [loadingData, setLoadingData] = useState(false);
+  const [error, setError] = useState("");
+  const [dataError, setDataError] = useState("");
+
+  const logout = useCallback(() => {
+    sessionStorage.removeItem("apas_access_token");
+    setToken("");
+    setUser(null);
+    setSummary(null);
+    setPerformance([]);
+    setGrades([]);
+    setError("");
+    setDataError("");
+  }, []);
+
+  const loadDashboard = useCallback(async (activeToken) => {
+    setLoadingData(true);
+    setDataError("");
+    try {
+      const [me, academicSummary, semesterData, gradeData] = await Promise.all([
+        apiRequest("/auth/me", activeToken),
+        apiRequest("/students/me/academic-summary", activeToken),
+        apiRequest("/students/me/semester-performance", activeToken),
+        apiRequest("/grades", activeToken)
+      ]);
+      setUser(me);
+      setSummary(academicSummary);
+      setPerformance(semesterData.semesters || []);
+      setGrades(gradeData || []);
+    } catch (err) {
+      if (/401|unauthorized|token/i.test(err.message)) logout();
+      setDataError(err.message || "Nuk u arrit marrja e të dhënave.");
+    } finally {
+      setLoadingData(false);
+    }
+  }, [logout]);
+
+  useEffect(() => {
+    if (token) loadDashboard(token);
+  }, [token, loadDashboard]);
+
+  async function handleLogin(email, password) {
+    setBusy(true);
+    setError("");
+    try {
+      const form = new URLSearchParams();
+      form.set("username", email);
+      form.set("password", password);
+      const response = await fetch(API_BASE + "/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: form.toString()
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.detail || "Email ose fjalëkalim i pasaktë.");
+      sessionStorage.setItem("apas_access_token", body.access_token);
+      setToken(body.access_token);
+      setUser(body.user);
+    } catch (err) {
+      setError(err.message || "Nuk u arrit lidhja me serverin.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const chartSemesters = useMemo(() => performance.map(item => ({
+    semester: item.academic_year + " · Sem. " + item.semester_number,
+    average: item.weighted_average
+  })).filter(item => item.average !== null && item.average !== undefined), [performance]);
+
+  const gradeDistribution = useMemo(() => {
+    const counts = grades.reduce((acc, item) => {
+      acc[item.value] = (acc[item.value] || 0) + 1;
+      return acc;
+    }, {});
+    return Object.keys(counts).sort((a,b)=>Number(b)-Number(a)).map((grade, index) => ({
+      name: "Nota " + grade, value: counts[grade], color: gradeColors[index % gradeColors.length]
+    }));
+  }, [grades]);
+
+  const recentGrades = useMemo(() => [...grades].sort((a,b) => new Date(b.recorded_at) - new Date(a.recorded_at)), [grades]);
+
+  if (!token) return <Login onLogin={handleLogin} busy={busy} error={error} />;
+
+  const fullName = user?.full_name || "Student";
+  const initials = fullName.split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
+  const currentYear = performance.length ? performance[performance.length - 1].academic_year : "—";
+
+  return <div className="app-shell">
+    <aside className="sidebar">
+      <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
+      <div className="nav-caption">MENUJA</div>
+      <nav>{nav.map(([label, Icon], i)=><a key={label} className={i===0?"nav-item active":"nav-item"} href="#" onClick={e=>e.preventDefault()}><Icon size={18}/><span>{label}</span></a>)}</nav>
+      <div className="sidebar-bottom">
+        <a className="nav-item" href="#" onClick={e=>e.preventDefault()}><Settings size={18}/>Cilësimet</a>
+        <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>Dil</button>
+        <div className="sidebar-user"><div className="avatar">{initials}</div><div><strong>{fullName}</strong><small>{user?.role || "Student"}</small></div></div>
+      </div>
+    </aside>
+    <main className="main-content">
+      <header className="topbar"><div><span className="eyebrow">APAS / STUDENT</span><strong>Paneli akademik</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet"><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
+      <section className="page-heading"><div><span className="eyebrow">PËRSHËNDETJE</span><h1>Dashboard</h1><p>Përmbledhja e performancës dhe progresit tënd akademik.</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
+      {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
+      <section className="metrics">
+        <Metric icon={GraduationCap} label="Mesatarja e ponderuar" value={summary?.weighted_average ?? "—"} detail="Llogaritur sipas krediteve ECTS" tone="navy"/>
+        <Metric icon={Star} label="ECTS të fituara" value={summary?.earned_credits ?? "—"} detail="Kredite nga lëndët e kaluara" tone="purple"/>
+        <Metric icon={BookOpen} label="Lëndë me notë" value={summary?.graded_courses ?? "—"} detail="Lëndë të vlerësuara" tone="green"/>
+        <Metric icon={ClipboardList} label="Lëndë pa notë" value={summary?.ungraded_courses ?? "—"} detail="Në pritje të vlerësimit" tone="orange"/>
+      </section>
+      <section className="charts">
+        <article className="panel"><div className="panel-title"><TrendingUp/><div><h2>Ecuria akademike</h2><p>Mesatarja sipas semestrave</p></div></div>
+          <div className="area-chart">{chartSemesters.length ? <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartSemesters}><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3478d4" stopOpacity={.25}/><stop offset="100%" stopColor="#3478d4" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#eaf0f6" strokeDasharray="3 3"/><XAxis dataKey="semester"/><YAxis domain={[4,10]}/><Tooltip/><Area type="monotone" dataKey="average" name="Mesatarja" stroke="#3478d4" strokeWidth={3} fill="url(#fill)"/></AreaChart></ResponsiveContainer>:<div className="empty-chart">Nuk ka ende nota të mjaftueshme për të paraqitur ecurinë.</div>}</div>
+        </article>
+        <article className="panel"><div className="panel-title"><ChartNoAxesCombined/><div><h2>Shpërndarja e notave</h2><p>Numri i notave sipas vlerës</p></div></div>
+          <div className="distribution">{gradeDistribution.length ? <><div className="donut"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={gradeDistribution} dataKey="value" innerRadius="62%" outerRadius="88%" paddingAngle={3}>{gradeDistribution.map(g=><Cell key={g.name} fill={g.color}/>)}</Pie><Tooltip/></PieChart></ResponsiveContainer><b>{grades.length}<small>Nota</small></b></div><div className="legend">{gradeDistribution.map(g=><span key={g.name}><i style={{background:g.color}}/>{g.name} · {g.value}</span>)}</div></>:<div className="empty-chart">Notat do të shfaqen këtu pasi të regjistrohen.</div>}</div>
+        </article>
+      </section>
+      <section className="bottom">
+        <article className="panel"><div className="panel-title"><Target/><div><h2>Progresi akademik</h2><p>Kredite të vlerësuara dhe të fituara</p></div></div><div className="progress"><div className="ring">{summary?.graded_credits ? Math.round((summary.earned_credits/summary.graded_credits)*100) : 0}<small>%</small></div><div><b>{summary?.earned_credits ?? 0} / {summary?.graded_credits ?? 0} ECTS</b><p>Përqindja e krediteve të fituara nga kreditet e vlerësuara.</p></div></div></article>
+        <article className="panel facts"><div className="panel-title"><ClipboardList/><div><h2>Të dhënat kryesore</h2><p>Gjendja akademike</p></div></div><p>Regjistrime totale <b>{summary?.total_enrollments ?? "—"}</b></p><p>Kredite të vlerësuara <b>{summary?.graded_credits ?? "—"}</b></p><p>Numri i studentit <b>{summary?.student_number ?? "—"}</b></p></article>
+        <article className="panel grades"><div className="panel-title"><Star/><div><h2>Notat e mia</h2><p>Rezultatet e regjistruara</p></div></div><div className="table-scroll"><table><thead><tr><th>Lënda</th><th>Notë</th><th>Semestri</th></tr></thead><tbody>{recentGrades.length ? recentGrades.slice(0,6).map(g=><tr key={g.id}><td><b>{g.course_name}</b><small>{g.course_code}</small></td><td><em>{g.value}</em></td><td>{g.semester_number}</td></tr>):<tr><td colSpan="3" className="empty-cell">Nuk ka ende nota të regjistruara.</td></tr>}</tbody></table></div></article>
+      </section>
+      <footer>APAS · Academic Performance Analytics System <span>Të dhëna të marra nga APAS API</span></footer>
+    </main>
+  </div>;
+}

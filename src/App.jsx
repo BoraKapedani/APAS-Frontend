@@ -135,6 +135,7 @@ export default function App() {
           apiRequest("/users?limit=100", activeToken)
         ]);
         setAdminEnrollments(allEnrollments || []);
+        setAdminUsers(users || []);
         setAdminStudents(students || []);
         setAdminCourses(courses || []);
         setAdminSemesters(semesters || []);

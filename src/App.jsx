@@ -79,6 +79,7 @@ export default function App() {
   const [enrollments, setEnrollments] = useState([]);
   const [studentProfile, setStudentProfile] = useState(null);
   const [professorAssignments, setProfessorAssignments] = useState([]);
+  const [directorDashboard, setDirectorDashboard] = useState(null);
   const [professorCourseFilter, setProfessorCourseFilter] = useState("all");
   const [gradeForm, setGradeForm] = useState({ enrollment_id: "", value: "10", grade_id: null });
   const [adminEnrollments, setAdminEnrollments] = useState([]);
@@ -119,6 +120,7 @@ export default function App() {
     setEnrollments([]);
     setStudentProfile(null);
     setProfessorAssignments([]);
+    setDirectorDashboard(null);
     setProfessorCourseFilter("all");
     setGradeForm({ enrollment_id: "", value: "10", grade_id: null });
     setAdminEnrollments([]);
@@ -194,6 +196,16 @@ export default function App() {
         setGrades([]);
         setEnrollments([]);
         setStudentProfile(null);
+      } else if (roleName === "AcademicDirector") {
+        setActivePage("Analiza Departamentale");
+        const dashboard = await apiRequest("/academic-director/dashboard", activeToken);
+        setDirectorDashboard(dashboard);
+        setSummary(null);
+        setPerformance([]);
+        setGrades([]);
+        setEnrollments([]);
+        setStudentProfile(null);
+        setProfessorAssignments([]);
       } else {
         setSummary(null);
         setPerformance([]);
@@ -514,6 +526,7 @@ export default function App() {
   const currentYear = performance.length ? performance[performance.length - 1].academic_year : "2026–2027";
   const isAdmin = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Administrator";
   const isProfessor = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Professor";
+  const isDirector = (typeof user?.role === "string" ? user.role : user?.role?.name) === "AcademicDirector";
   const professorStudents = professorAssignments.flatMap(course => course.students.map(student => ({ ...student, course_id: course.course_id, course_name: course.course_name, course_code: course.course_code, semester_number: course.semester_number, academic_year: course.academic_year, credits: course.credits })));
   const filteredProfessorCourses = professorAssignments.filter(course => professorCourseFilter === "all" || String(course.assignment_id) === professorCourseFilter);
   const selectedEnrollmentStudent = adminStudents.find(item => String(item.id) === String(enrollmentForm.student_id));
@@ -539,7 +552,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">MENUJA</div>
-      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
+      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <a className="nav-item" href="#" onClick={e=>e.preventDefault()}><Settings size={18}/>Cilësimet</a>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>Dil</button>
@@ -547,8 +560,8 @@ export default function App() {
       </div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">APAS / STUDENT</span><strong>Paneli akademik</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet"><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":"Përmbledhja e performancës dhe progresit tënd akademik."}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
+      <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{isDirector ? "Paneli i departamentit" : "Paneli akademik"}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet"><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
+      <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isDirector ? "Treguesit e performancës akademike për departamentin tënd." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":"Përmbledhja e performancës dhe progresit tënd akademik."}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
         <div className="admin-enrollment-heading"><div><h2>Llogaritë e përdoruesve</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>+ Përdorues i ri</button></div>
@@ -665,6 +678,27 @@ export default function App() {
           </form>
         </section>
       </div>}
+      {isDirector && activePage === "Analiza Departamentale" && <section className="academic-analysis">
+        <div className="analysis-metrics">
+          <Metric icon={GraduationCap} label="Studentë në departament" value={directorDashboard?.student_count ?? "—"} detail={directorDashboard?.department_name || "Departamenti"} tone="navy"/>
+          <Metric icon={ClipboardList} label="Regjistrime gjithsej" value={directorDashboard?.enrollment_count ?? "—"} detail="Lëndë të regjistruara nga studentët" tone="purple"/>
+          <Metric icon={TrendingUp} label="Mesatarja e departamentit" value={directorDashboard?.department_average ?? "—"} detail="Mesatare e ponderuar sipas ECTS" tone="green"/>
+          <Metric icon={Target} label="Norma e kalueshmërisë" value={directorDashboard?.pass_rate == null ? "—" : directorDashboard.pass_rate + "%"} detail={`${directorDashboard?.passed_courses ?? 0} lëndë të kaluara`} tone="orange"/>
+        </div>
+        <div className="analysis-metrics">
+          <Metric icon={BookOpen} label="Lëndë të vlerësuara" value={directorDashboard?.graded_courses ?? "—"} detail="Nota të regjistruara" tone="navy"/>
+          <Metric icon={Activity} label="Lëndë të kaluara" value={directorDashboard?.passed_courses ?? "—"} detail="Nota 5–10" tone="green"/>
+          <Metric icon={Activity} label="Lëndë të pakaluara" value={directorDashboard?.failed_courses ?? "—"} detail="Nota nën 5" tone="orange"/>
+          <Metric icon={GraduationCap} label="Studentë të analizuar" value={directorDashboard?.students?.length ?? "—"} detail="Sipas programit të departamentit" tone="purple"/>
+        </div>
+        <article className="panel semester-analysis"><div className="panel-title"><GraduationCap/><div><h2>Performanca sipas studentëve</h2><p>{directorDashboard?.department_name || "Departamenti"} · mesatare e ponderuar dhe kredite</p></div></div>
+          <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>Studenti</th><th>Numri</th><th>Programi</th><th>Regjistrime</th><th>Të vlerësuara</th><th>Të kaluara</th><th>Të pakaluara</th><th>ECTS të fituara</th><th>Mesatarja</th><th>Kalueshmëria</th></tr></thead><tbody>
+            {(directorDashboard?.students || []).map(item=><tr key={item.student_id}><td><b>{item.full_name}</b></td><td>{item.student_number}</td><td>{item.program_name}</td><td>{item.total_courses}</td><td>{item.graded_courses}</td><td>{item.passed_courses}</td><td>{item.failed_courses}</td><td>{item.earned_credits}</td><td>{item.weighted_average ?? "—"}</td><td>{item.pass_rate == null ? "—" : item.pass_rate + "%"}</td></tr>)}
+            {!directorDashboard?.students?.length && <tr><td colSpan="10" className="empty-cell">Nuk ka ende të dhëna studentore për këtë departament.</td></tr>}
+          </tbody></table></div>
+          <p className="admin-table-note">Të dhënat kufizohen nga Backend-i te departamenti i caktuar në profilin e Drejtorit Akademik.</p>
+        </article>
+      </section>}
       {activePage === "Analiza Akademike" && <section className="academic-analysis">
         <div className="analysis-metrics">
           <Metric icon={TrendingUp} label="Mesatarja e notave" value={analytics.gradeAverage ?? "—"} detail="Mesatare aritmetike e notave të regjistruara" tone="navy"/>

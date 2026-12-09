@@ -90,7 +90,7 @@ function Login({ onLogin, busy, error }) {
 export default function App() {
   const [token, setToken] = useState(() => sessionStorage.getItem("apas_access_token") || "");
   const [user, setUser] = useState(null);
-  const [summary, setSummary] = useState(null);
+  const [summary, setSummary] = useState(null);\n  const [programProgress, setProgramProgress] = useState(null);
   const [performance, setPerformance] = useState([]);
   const [grades, setGrades] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
@@ -193,14 +193,14 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "Student") {
         setActivePage("Dashboard");
-        const [academicSummary, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
-          apiRequest("/students/me/academic-summary", activeToken),
+        const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
+          apiRequest("/students/me/academic-summary", activeToken),\n          apiRequest("/students/me/progress", activeToken),
           apiRequest("/students/me/semester-performance", activeToken),
           fetchAllStudentGrades(activeToken),
           apiRequest("/students/me/enrollments", activeToken),
           apiRequest("/students/me/profile", activeToken)
         ]);
-        setSummary(academicSummary);
+        setSummary(academicSummary);\n        setProgramProgress(progressData);
         setPerformance(semesterData.semesters || []);
         setGrades(gradeData || []);
         setEnrollments(enrollmentData.enrollments || []);
@@ -974,7 +974,12 @@ export default function App() {
         </article>
       </section>
       <section className="bottom">
-        <article className="panel"><div className="panel-title"><Target/><div><h2>Progresi akademik</h2><p>Kredite të vlerësuara dhe të fituara</p></div></div><div className="progress"><div className="ring">{summary?.graded_credits ? Math.round((summary.earned_credits/summary.graded_credits)*100) : 0}<small>%</small></div><div><b>{summary?.earned_credits ?? 0} / {summary?.graded_credits ?? 0} ECTS</b><p>Përqindja e krediteve të fituara nga kreditet e vlerësuara.</p></div></div></article>
+        <article className="panel"><div className="panel-title"><Target/><div><h2>Progresi drejt përfundimit</h2><p>{programProgress?.program_name || "Programi i studimit"} · {programProgress?.degree_level || ""}</p></div></div>
+          <div className="progress"><div className="ring">{programProgress?.completion_percent ?? 0}<small>%</small></div><div><b>{programProgress?.earned_credits ?? 0} / {programProgress?.total_program_credits ?? 0} ECTS</b><p>{programProgress?.remaining_credits ?? 0} ECTS të mbetura për t'u përfunduar sipas katalogut aktual të programit.</p></div></div>
+          <div className="progress-stats"><span><b>{programProgress?.completed_courses ?? 0}</b> Lëndë të përfunduara</span><span><b>{programProgress?.failed_courses ?? 0}</b> Pa kaluar</span><span><b>{programProgress?.pending_courses ?? 0}</b> Në pritje</span><span><b>{programProgress?.not_enrolled_courses ?? 0}</b> Pa regjistrim</span></div>
+          <div className="table-scroll"><table><thead><tr><th>Kodi</th><th>Lënda</th><th>ECTS</th><th>Semestri</th><th>Statusi</th></tr></thead><tbody>{(programProgress?.courses || []).map(course=><tr key={course.course_id}><td>{course.course_code}</td><td><b>{course.course_name}</b></td><td>{course.credits}</td><td>{course.semester_number}</td><td><span className={"status-pill "+(course.status==="Përfunduar"?"passed":course.status==="Pa kaluar"?"failed":"pending")}>{course.status}</span></td></tr>)}{!programProgress?.courses?.length&&<tr><td colSpan="5" className="empty-cell">Nuk ka lëndë të regjistruara në katalogun e këtij programi.</td></tr>}</tbody></table></div>
+          <p className="progress-note">Llogaritja bazohet në katalogun e lëndëve të regjistruara në APAS. Përqindja pasqyron kreditet e kaluara kundrejt totalit të krediteve të katalogut.</p>
+        </article>
         <article className="panel facts"><div className="panel-title"><ClipboardList/><div><h2>Të dhënat kryesore</h2><p>Gjendja akademike</p></div></div><p>Regjistrime totale <b>{summary?.total_enrollments ?? "—"}</b></p><p>Kredite të vlerësuara <b>{summary?.graded_credits ?? "—"}</b></p><p>Numri i studentit <b>{summary?.student_number ?? "—"}</b></p></article>
         <article className="panel grades"><div className="panel-title"><Star/><div><h2>Notat e mia</h2><p>Rezultatet e regjistruara</p></div></div><div className="table-scroll"><table><thead><tr><th>Lënda</th><th>Notë</th><th>Semestri</th></tr></thead><tbody>{recentGrades.length ? recentGrades.slice(0,6).map(g=><tr key={g.id}><td><b>{g.course_name}</b><small>{g.course_code}</small></td><td><em>{g.value}</em></td><td>{g.semester_number}</td></tr>):<tr><td colSpan="3" className="empty-cell">Nuk ka ende nota të regjistruara.</td></tr>}</tbody></table></div></article>
       </section>

@@ -86,6 +86,7 @@ export default function App() {
   const [adminSemester, setAdminSemester] = useState("all");
   const [adminProgram, setAdminProgram] = useState("all");
   const [enrollmentModal, setEnrollmentModal] = useState(null);
+  const [deleteEnrollment, setDeleteEnrollment] = useState(null);
   const [enrollmentForm, setEnrollmentForm] = useState({ student_id: "", course_id: "", semester_id: "" });
   const [enrollmentBusy, setEnrollmentBusy] = useState(false);
   const [enrollmentMessage, setEnrollmentMessage] = useState("");
@@ -223,14 +224,15 @@ export default function App() {
     }
   }
 
-  async function removeEnrollment(item) {
-    const confirmed = window.confirm("A je i sigurt që dëshiron të fshish regjistrimin e " + item.student_name + " në " + item.course_name + "?");
-    if (!confirmed) return;
+  async function removeEnrollment() {
+    if (!deleteEnrollment) return;
+    const item = deleteEnrollment;
     setEnrollmentBusy(true);
     setEnrollmentError("");
     setEnrollmentMessage("");
     try {
       await apiRequest("/enrollments/" + item.id, token, { method: "DELETE" });
+      setDeleteEnrollment(null);
       setEnrollmentMessage("Regjistrimi u fshi me sukses.");
       await loadDashboard(token);
     } catch (err) {
@@ -326,11 +328,26 @@ export default function App() {
           <select value={adminSemester} onChange={e=>setAdminSemester(e.target.value)} aria-label="Filtro sipas semestrit"><option value="all">Të gjithë semestrat</option>{[...new Map(adminEnrollments.map(x=>[x.semester_id, "Semestri "+x.semester_number+" · "+x.academic_year])).entries()].map(([id,name])=><option key={id} value={String(id)}>{name}</option>)}</select>
         </div>
         <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>Studenti</th><th>Programi</th><th>Kodi</th><th>Lënda</th><th>ECTS</th><th>Semestri</th><th>Nota</th><th>Veprime</th></tr></thead><tbody>
-          {adminFilteredEnrollments.map(item=><tr key={item.id}><td><b>{item.student_name}</b><small>{item.student_number}</small></td><td>{item.program_name}</td><td>{item.course_code}</td><td>{item.course_name}</td><td>{item.credits}</td><td>{item.semester_number}</td><td>{item.grade ?? "—"}</td><td><div className="row-actions"><button onClick={()=>{setEnrollmentForm({student_id:String(item.student_id),course_id:String(item.course_id),semester_id:String(item.semester_id)});setEnrollmentError("");setEnrollmentModal({mode:"edit",id:item.id});}}>Ndrysho</button><button className="danger-action" onClick={()=>removeEnrollment(item)} disabled={enrollmentBusy || item.grade !== null}>Fshi</button></div></td></tr>)}
+          {adminFilteredEnrollments.map(item=><tr key={item.id}><td><b>{item.student_name}</b><small>{item.student_number}</small></td><td>{item.program_name}</td><td>{item.course_code}</td><td>{item.course_name}</td><td>{item.credits}</td><td>{item.semester_number}</td><td>{item.grade ?? "—"}</td><td><div className="row-actions"><button onClick={()=>{setEnrollmentForm({student_id:String(item.student_id),course_id:String(item.course_id),semester_id:String(item.semester_id)});setEnrollmentError("");setEnrollmentModal({mode:"edit",id:item.id});}}>Ndrysho</button><button className="danger-action" onClick={()=>{setDeleteEnrollment(item);setEnrollmentError("");}} disabled={enrollmentBusy || item.grade !== null}>Fshi</button></div></td></tr>)}
           {!adminFilteredEnrollments.length && <tr><td colSpan="8" className="empty-cell">Nuk u gjetën regjistrime.</td></tr>}
         </tbody></table></div>
         <p className="admin-table-note">Regjistrimet me notë të regjistruar nuk mund të ndryshohen ose fshihen. Kurse dhe semestra kontrollohen nga Backend-i.</p>
       </section>}
+      {deleteEnrollment && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setDeleteEnrollment(null);}}>
+        <section className="enrollment-modal delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-description">
+          <div className="delete-modal-icon"><span>!</span></div>
+          <div className="delete-modal-copy">
+            <span className="eyebrow">KONFIRMIMI I VEPRIMIT</span>
+            <h2 id="delete-modal-title">Fshi regjistrimin?</h2>
+            <p id="delete-modal-description">Je duke fshirë regjistrimin e <strong>{deleteEnrollment.student_name}</strong> në lëndën <strong>{deleteEnrollment.course_name}</strong>. Ky veprim nuk mund të zhbëhet.</p>
+          </div>
+          {enrollmentError && <div className="form-error">{enrollmentError}</div>}
+          <div className="modal-actions">
+            <button type="button" className="secondary-action" onClick={()=>setDeleteEnrollment(null)} disabled={enrollmentBusy}>Anulo</button>
+            <button type="button" className="delete-confirm-button" onClick={removeEnrollment} disabled={enrollmentBusy}>{enrollmentBusy?"Duke fshirë...":"Po, fshije regjistrimin"}</button>
+          </div>
+        </section>
+      </div>}
       {enrollmentModal && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setEnrollmentModal(null);}}>
         <section className="enrollment-modal" role="dialog" aria-modal="true" aria-labelledby="enrollment-modal-title">
           <div className="modal-heading"><div><span className="eyebrow">ADMINISTRIMI</span><h2 id="enrollment-modal-title">{enrollmentModal.mode==="edit"?"Ndrysho regjistrimin":"Krijo regjistrim të ri"}</h2></div><button className="modal-close" onClick={()=>setEnrollmentModal(null)} aria-label="Mbyll">×</button></div>

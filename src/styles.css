@@ -103,3 +103,20 @@
 .delete-confirm-button{border:0;border-radius:8px;background:#b94747;color:white;padding:10px 14px;font-size:10px;font-weight:700;cursor:pointer}
 .delete-confirm-button:hover{background:#a33b3b}
 .delete-confirm-button:disabled,.secondary-action:disabled{opacity:.6;cursor:wait}
+
+
+.professor-panel{display:grid;gap:16px}
+.professor-panel>.admin-enrollment-heading select{height:38px;min-width:220px;border:1px solid #dfe7f0;border-radius:8px;padding:0 11px;background:#fff;color:#405873;font:inherit;font-size:10px}
+.professor-course-card{border:1px solid #e7edf4;border-radius:12px;padding:16px;background:#fff}
+.professor-course-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.professor-course-heading h3{font-size:14px;color:#1b3453;margin:6px 0}
+.professor-course-heading p{font-size:10px;color:#8996a8;margin:0}
+.professor-student-table{min-width:580px}
+.row-action-button{border:1px solid #d6e3f2;background:#f5f9ff;color:#245a98;border-radius:6px;padding:7px 9px;font-size:9px;font-weight:700;cursor:pointer}
+.professor-grade-form{display:flex;align-items:end;gap:14px;flex-wrap:wrap;border:1px solid #dce8f5;background:#f7faff;border-radius:12px;padding:16px}
+.professor-grade-form>div:first-child{margin-right:auto}
+.professor-grade-form h3{font-size:14px;color:#1b3453;margin:5px 0 0}
+.professor-grade-form label{display:grid;gap:7px;color:#304762;font-size:10px;font-weight:700}
+.professor-grade-form select{height:38px;min-width:110px;border:1px solid #dfe7f0;border-radius:8px;padding:0 10px;background:#fff;color:#405873}
+.professor-grade-form .modal-actions{margin:0}
+@media(max-width:760px){.professor-panel>.admin-enrollment-heading select{width:100%}.professor-course-heading{align-items:flex-start;flex-direction:column}.professor-grade-form{align-items:stretch;flex-direction:column}.professor-grade-form>div:first-child{margin-right:0}.professor-grade-form .modal-actions{justify-content:flex-end}}

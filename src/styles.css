@@ -120,3 +120,18 @@
 .professor-grade-form select{height:38px;min-width:110px;border:1px solid #dfe7f0;border-radius:8px;padding:0 10px;background:#fff;color:#405873}
 .professor-grade-form .modal-actions{margin:0}
 @media(max-width:760px){.professor-panel>.admin-enrollment-heading select{width:100%}.professor-course-heading{align-items:flex-start;flex-direction:column}.professor-grade-form{align-items:stretch;flex-direction:column}.professor-grade-form>div:first-child{margin-right:0}.professor-grade-form .modal-actions{justify-content:flex-end}}
+
+
+.director-report-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media print{
+  body{background:#fff!important}
+  .sidebar,.topbar,.director-filter-panel,.bell,.sidebar-bottom,footer{display:none!important}
+  .main-content{margin:0!important;padding:0!important;width:100%!important}
+  .page-heading{margin:0 0 18px!important}
+  .academic-analysis{display:block!important}
+  .panel,.metric-card{break-inside:avoid;box-shadow:none!important}
+  .analysis-metrics{grid-template-columns:repeat(4,1fr)!important}
+  .table-scroll{overflow:visible!important}
+  .admin-enrollment-table{min-width:0!important;width:100%!important;font-size:8px!important}
+  .admin-enrollment-table th,.admin-enrollment-table td{padding:5px 4px!important}
+}

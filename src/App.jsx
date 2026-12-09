@@ -269,6 +269,40 @@ export default function App() {
     }
   }
 
+  function exportDirectorReport() {
+    if (!directorDashboard) return;
+    const rows = [
+      ["Departamenti", directorDashboard.department_name],
+      ["Studentë", directorDashboard.student_count],
+      ["Regjistrime", directorDashboard.enrollment_count],
+      ["Mesatarja e ponderuar", directorDashboard.department_average ?? ""],
+      ["Norma e kalueshmërisë (%)", directorDashboard.pass_rate ?? ""],
+      [],
+      ["Studenti", "Numri i studentit", "Programi", "Regjistrime", "Të vlerësuara", "Të kaluara", "Të pakaluara", "ECTS të fituara", "Mesatarja", "Kalueshmëria (%)"],
+      ...(directorDashboard.students || []).map(item => [
+        item.full_name, item.student_number, item.program_name, item.total_courses,
+        item.graded_courses, item.passed_courses, item.failed_courses,
+        item.earned_credits, item.weighted_average ?? "", item.pass_rate ?? ""
+      ])
+    ];
+    const csv = "\\uFEFF" + rows.map(row => row.map(value =>
+      '"' + String(value ?? "").replace(/"/g, '""') + '"'
+    ).join(";")).join("\\r\\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "APAS_Raport_" + (directorDashboard.department_name || "Departamenti").replace(/[^a-z0-9]+/gi, "_") + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function printDirectorReport() {
+    if (directorDashboard) window.print();
+  }
+
   async function saveProfessorGrade(event) {
     event.preventDefault();
     setEnrollmentBusy(true);
@@ -700,7 +734,7 @@ export default function App() {
       </div>}
       {isDirector && activePage === "Analiza Departamentale" && <section className="academic-analysis">
         <article className="panel director-filter-panel">
-          <div className="admin-enrollment-heading"><div><h2>Filtrat e analizës</h2><p>Përzgjidh periudhën dhe programin brenda departamentit tënd.</p></div><button className="secondary-action" onClick={()=>{const reset={academic_year_id:"all",semester_id:"all",program_id:"all"};setDirectorFilters(reset);loadDirectorDashboard(reset);}} disabled={loadingData}>Pastro filtrat</button></div>
+          <div className="admin-enrollment-heading"><div><h2>Filtrat e analizës</h2><p>Përzgjidh periudhën dhe programin brenda departamentit tënd.</p></div><div className="director-report-actions"><button className="secondary-action" onClick={exportDirectorReport} disabled={!directorDashboard}>Eksporto Excel (CSV)</button><button className="secondary-action" onClick={printDirectorReport} disabled={!directorDashboard}>Printo / Ruaj PDF</button><button className="secondary-action" onClick={()=>{const reset={academic_year_id:"all",semester_id:"all",program_id:"all"};setDirectorFilters(reset);loadDirectorDashboard(reset);}} disabled={loadingData}>Pastro filtrat</button></div></div>
           <div className="admin-enrollment-filters">
             <select value={directorFilters.academic_year_id} onChange={e=>setDirectorFilters(v=>({...v,academic_year_id:e.target.value,semester_id:"all"}))} aria-label="Viti akademik"><option value="all">Të gjitha vitet akademike</option>{(directorDashboard?.filters?.academic_years||[]).map(y=><option key={y.id} value={String(y.id)}>{y.label}{y.is_current?" · Aktual":""}</option>)}</select>
             <select value={directorFilters.semester_id} onChange={e=>setDirectorFilters(v=>({...v,semester_id:e.target.value}))} aria-label="Semestri"><option value="all">Të gjithë semestrat</option>{(directorDashboard?.filters?.semesters||[]).filter(s=>directorFilters.academic_year_id==="all"||String(s.academic_year_id)===directorFilters.academic_year_id).map(s=><option key={s.id} value={String(s.id)}>{s.academic_year} · Semestri {s.number}</option>)}</select>

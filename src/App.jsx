@@ -38,6 +38,23 @@ async function apiRequest(path, token, options = {}) {
   return contentType.includes("application/json") ? response.json() : null;
 }
 
+async function fetchAllStudentGrades(token) {
+  const pageSize = 100;
+  const allGrades = [];
+  let skip = 0;
+
+  while (true) {
+    const page = await apiRequest("/grades?skip=" + skip + "&limit=" + pageSize, token);
+    const rows = Array.isArray(page) ? page : [];
+    allGrades.push(...rows);
+
+    if (rows.length < pageSize) break;
+    skip += pageSize;
+  }
+
+  return allGrades;
+}
+
 function Metric({ icon: Icon, label, value, detail, tone }) {
   return <article className="metric-card">
     <div className={"metric-icon " + tone}><Icon size={21} /></div>
@@ -179,7 +196,7 @@ export default function App() {
         const [academicSummary, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/semester-performance", activeToken),
-          apiRequest("/grades", activeToken),
+          fetchAllStudentGrades(activeToken),
           apiRequest("/students/me/enrollments", activeToken),
           apiRequest("/students/me/profile", activeToken)
         ]);

@@ -1,31 +1,18 @@
-import { Activity, BookOpen, GraduationCap, LayoutDashboard, Users } from "lucide-react";
+import { Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, CircleUserRound, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Settings, Star, Target, TrendingUp } from "lucide-react";
+import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const navItems = [
-  { label: "Dashboard", icon: LayoutDashboard, active: true },
-  { label: "Studentët", icon: GraduationCap },
-  { label: "Pedagogët", icon: Users },
-  { label: "Lëndët", icon: BookOpen },
-  { label: "Analitika", icon: Activity },
-];
-
-export default function App() {
-  return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand"><span className="brand-mark">A</span><div><strong>APAS</strong><small>Academic Analytics</small></div></div>
-        <div className="nav-caption">MENU KRYESORE</div>
-        <nav>{navItems.map(({ label, icon: Icon, active }) => <a className={active ? "nav-item active" : "nav-item"} href="#" key={label}><Icon size={18}/><span>{label}</span></a>)}</nav>
-        <div className="sidebar-footer"><span className="avatar">AD</span><div><strong>Administrator</strong><small>Administrator</small></div></div>
-      </aside>
-      <main className="main-content">
-        <header className="topbar"><div><span className="eyebrow">UNIVERSITETI</span><strong>Academic Performance Analytics</strong></div><span className="status"><i/> Sistemi aktiv</span></header>
-        <section className="page-heading"><div><span className="eyebrow">PËRMBLEDHJE</span><h1>Dashboard</h1><p>Mirë se vini në sistemin e analizimit të performancës akademike.</p></div><div className="academic-year">Viti akademik <strong>2026–2027</strong></div></section>
-        <section className="welcome-panel"><div><span className="panel-kicker">APAS · ANALITIKA AKADEMIKE</span><h2>Vendimet më të mira fillojnë me të dhëna të qarta.</h2><p>Një platformë e centralizuar për menaxhimin dhe analizimin e performancës akademike.</p></div><div className="panel-symbol"><GraduationCap size={76}/></div></section>
-        <section className="stat-grid">
-          {[["Studentë të regjistruar","—","Të dhënat do të lidhen me API"],["Pedagogë","—","Të dhënat do të lidhen me API"],["Lëndë aktive","—","Të dhënat do të lidhen me API"],["Mesatarja e përgjithshme","—","Llogaritje nga databaza"]].map(([label,value,note])=><article className="stat-card" key={label}><span>{label}</span><strong>{value}</strong><small>{note}</small></article>)}
-        </section>
-        <section className="content-card"><div><span className="eyebrow">STATUSI I ZHVILLIMIT</span><h3>Ndërfaqja fillestare u krijua</h3><p>Ky është versioni bazë i frontend-it. Modulet, tabelat, grafiqet dhe të dhënat reale do të shtohen pasi të përfundojnë API-të dhe databaza.</p></div><span className="version-tag">Versioni 0.1.0</span></section>
-      </main>
-    </div>
-  );
-}
+const semesters=[{semester:"Sem. 1",average:8.5},{semester:"Sem. 2",average:8.9},{semester:"Sem. 1",average:9.1}];
+const grades=[{name:"Nota 10",value:2,color:"#3478d4"},{name:"Nota 9",value:1,color:"#76a9ed"},{name:"Nota 8",value:1,color:"#31a879"}];
+const recent=[{course:"Sisteme të Bazave të të Dhënave",code:"IE203",grade:10,credits:6,term:"Sem. 1"},{course:"Algoritmikë",code:"IE204",grade:9,credits:6,term:"Sem. 1"},{course:"Inovacion",code:"IE205",grade:8,credits:5,term:"Sem. 1"}];
+const nav=[["Dashboard",LayoutDashboard],["Notat e Mia",BookOpen],["Profili Im",CircleUserRound],["Analiza Akademike",ChartNoAxesCombined],["Regjistrimet",ClipboardList],["Raportet",Activity]];
+function Metric({icon:Icon,label,detail,tone}){return <article className="metric-card"><div className={`metric-icon ${tone}`}><Icon size={21}/></div><div><span>{label}</span><strong>—</strong><small>{detail}</small></div></article>}
+export default function App(){return <div className="app-shell">
+<aside className="sidebar"><div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div><div className="nav-caption">MENUJA</div><nav>{nav.map(([label,Icon],i)=><a key={label} className={i===0?"nav-item active":"nav-item"} href="#"><Icon size={18}/><span>{label}</span></a>)}</nav><div className="sidebar-bottom"><a className="nav-item" href="#"><Settings size={18}/>Cilësimet</a><a className="nav-item" href="#"><LogOut size={18}/>Dil</a><div className="sidebar-user"><div className="avatar">ST</div><div><strong>Student Test APAS</strong><small>Student</small></div></div></div></aside>
+<main className="main-content"><header className="topbar"><div><span className="eyebrow">APAS / STUDENT</span><strong>Paneli akademik</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>2026–2027</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet"><Bell size={19}/></button><div className="profile"><div className="avatar">ST</div><div><b>Student Test APAS</b><small>Student</small></div></div></div></header>
+<section className="page-heading"><div><span className="eyebrow">PËRSHËNDETJE</span><h1>Dashboard</h1><p>Përmbledhja e performancës dhe progresit tënd akademik.</p></div><span className="demo">Pamje demonstrative</span></section>
+<section className="metrics"><Metric icon={GraduationCap} label="Mesatarja e ponderuar" detail="Llogaritet nga notat e regjistruara" tone="navy"/><Metric icon={Star} label="ECTS të fituara" detail="Kredite nga lëndët e kaluara" tone="purple"/><Metric icon={BookOpen} label="Lëndë të përfunduara" detail="Lëndë me notë të regjistruar" tone="green"/><Metric icon={ClipboardList} label="Lëndë pa notë" detail="Në pritje të vlerësimit" tone="orange"/></section>
+<section className="charts"><article className="panel"><div className="panel-title"><TrendingUp/><div><h2>Ecuria akademike</h2><p>Mesatarja sipas semestrave</p></div></div><div className="area-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={semesters}><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3478d4" stopOpacity={.25}/><stop offset="100%" stopColor="#3478d4" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#eaf0f6" strokeDasharray="3 3"/><XAxis dataKey="semester"/><YAxis domain={[4,10]}/><Tooltip/><Area type="monotone" dataKey="average" name="Mesatarja" stroke="#3478d4" strokeWidth={3} fill="url(#fill)"/></AreaChart></ResponsiveContainer></div><small className="note">Grafiku do të lidhet me rezultatet reale.</small></article>
+<article className="panel"><div className="panel-title"><ChartNoAxesCombined/><div><h2>Shpërndarja e notave</h2><p>Numri i notave sipas vlerës</p></div></div><div className="distribution"><div className="donut"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={grades} dataKey="value" innerRadius="62%" outerRadius="88%" paddingAngle={3}>{grades.map(g=><Cell key={g.name} fill={g.color}/>)}</Pie><Tooltip/></PieChart></ResponsiveContainer><b>—<small>Nota</small></b></div><div className="legend">{grades.map(g=><span key={g.name}><i style={{background:g.color}}/>{g.name}</span>)}</div></div><small className="note">Të dhëna ilustrative – jo rezultate reale.</small></article></section>
+<section className="bottom"><article className="panel"><div className="panel-title"><Target/><div><h2>Progresi akademik</h2><p>Përmbledhje e krediteve</p></div></div><div className="progress"><div className="ring">—<small>%</small></div><div><b>ECTS</b><p>Progresi do të llogaritet nga regjistrimet dhe notat.</p></div></div></article>
+<article className="panel facts"><div className="panel-title"><ClipboardList/><div><h2>Të dhënat kryesore</h2><p>Gjendja akademike</p></div></div><p>Regjistrime totale <b>—</b></p><p>ECTS të programit <b>—</b></p><p>Viti i regjistrimit <b>2026</b></p></article>
+<article className="panel grades"><div className="panel-title"><Star/><div><h2>Notat e fundit</h2><p>Rezultatet e regjistruara së fundmi</p></div></div><div className="table-scroll"><table><thead><tr><th>Lënda</th><th>Notë</th><th>ECTS</th><th>Semestri</th></tr></thead><tbody>{recent.map(r=><tr key={r.code}><td><b>{r.course}</b><small>{r.code}</small></td><td><em>{r.grade}</em></td><td>{r.credits}</td><td>{r.term}</td></tr>)}</tbody></table></div><small className="note">Shembuj ilustrues për paraqitjen e tabelës.</small></article></section><footer>APAS · Academic Performance Analytics System <span>Ndërfaqe demonstrative</span></footer></main></div>}

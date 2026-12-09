@@ -83,6 +83,10 @@ export default function App() {
   const [adminStudents, setAdminStudents] = useState([]);
   const [adminCourses, setAdminCourses] = useState([]);
   const [adminSemesters, setAdminSemesters] = useState([]);
+  const [adminPrograms, setAdminPrograms] = useState([]);
+  const [adminDepartments, setAdminDepartments] = useState([]);
+  const [userModalOpen, setUserModalOpen] = useState(false);
+  const [userForm, setUserForm] = useState({ full_name: "", email: "", password: "", role_name: "Student", program_id: "", department_id: "", student_number: "", enrollment_year: "2026" });
   const [adminSearch, setAdminSearch] = useState("");
   const [adminSemester, setAdminSemester] = useState("all");
   const [adminProgram, setAdminProgram] = useState("all");
@@ -113,6 +117,9 @@ export default function App() {
     setAdminStudents([]);
     setAdminCourses([]);
     setAdminSemesters([]);
+    setAdminPrograms([]);
+    setAdminDepartments([]);
+    setUserModalOpen(false);
     setActivePage("Dashboard");
     setError("");
     setDataError("");
@@ -127,18 +134,22 @@ export default function App() {
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
         setActivePage("Regjistrimet");
-        const [allEnrollments, students, courses, semesters, users] = await Promise.all([
+        const [allEnrollments, students, courses, semesters, users, programs, departments] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           apiRequest("/students?limit=100", activeToken),
           apiRequest("/courses", activeToken),
           apiRequest("/semesters", activeToken),
-          apiRequest("/users?limit=100", activeToken)
+          apiRequest("/users?limit=100", activeToken),
+          apiRequest("/programs", activeToken),
+          apiRequest("/departments", activeToken)
         ]);
         setAdminEnrollments(allEnrollments || []);
         setAdminUsers(users || []);
         setAdminStudents(students || []);
         setAdminCourses(courses || []);
         setAdminSemesters(semesters || []);
+        setAdminPrograms(programs || []);
+        setAdminDepartments(departments || []);
         setSummary(null);
         setPerformance([]);
         setGrades([]);
@@ -223,6 +234,62 @@ export default function App() {
       await loadDashboard(token);
     } catch (err) {
       setEnrollmentError(err.message);
+    } finally {
+      setEnrollmentBusy(false);
+    }
+  }
+
+  async function createUser(event) {
+    event.preventDefault();
+    setEnrollmentBusy(true);
+    setEnrollmentError("");
+    setEnrollmentMessage("");
+    const role = userForm.role_name;
+    try {
+      const created = await apiRequest("/users", token, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: userForm.full_name,
+          email: userForm.email,
+          password: userForm.password,
+          role_name: role
+        })
+      });
+      try {
+        if (role === "Student") {
+          await apiRequest("/students", token, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: created.id,
+              program_id: Number(userForm.program_id),
+              student_number: userForm.student_number,
+              enrollment_year: Number(userForm.enrollment_year)
+            })
+          });
+        } else if (role === "Professor") {
+          await apiRequest("/professors", token, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: created.id,
+              department_id: Number(userForm.department_id)
+            })
+          });
+        }
+      } catch (profileError) {
+        setUserModalOpen(false);
+        setEnrollmentError("Llogaria u krijua (ID " + created.id + "), por profili akademik nuk u krijua: " + profileError.message + " . Rifresko listën dhe plotëso profilin për këtë përdorues.");
+        await loadDashboard(token);
+        return;
+      }
+      setUserModalOpen(false);
+      setUserForm({ full_name: "", email: "", password: "", role_name: "Student", program_id: "", department_id: "", student_number: "", enrollment_year: "2026" });
+      setEnrollmentMessage("Përdoruesi dhe profili përkatës u krijuan me sukses.");
+      await loadDashboard(token);
+    } catch (err) {
+      setEnrollmentError(err.message || "Nuk u krijua përdoruesi.");
     } finally {
       setEnrollmentBusy(false);
     }
@@ -338,7 +405,7 @@ export default function App() {
       <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":"Përmbledhja e performancës dhe progresit tënd akademik."}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
-        <div className="admin-enrollment-heading"><div><h2>Llogaritë e përdoruesve</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div></div>
+        <div className="admin-enrollment-heading"><div><h2>Llogaritë e përdoruesve</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>+ Përdorues i ri</button></div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
         <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>Emri</th><th>Email</th><th>Roli</th><th>Statusi</th><th>Veprime</th></tr></thead><tbody>
@@ -347,6 +414,26 @@ export default function App() {
         </tbody></table></div>
         <p className="admin-table-note">Llogaria jote nuk mund të çaktivizohet nga ky panel. Çaktivizimi nuk fshin të dhënat akademike të përdoruesit.</p>
       </section>}
+      {userModalOpen && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setUserModalOpen(false);}}>
+        <section className="enrollment-modal" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+          <div className="modal-heading"><div><span className="eyebrow">ADMINISTRIMI</span><h2 id="user-modal-title">Krijo përdorues të ri</h2></div><button className="modal-close" onClick={()=>setUserModalOpen(false)} aria-label="Mbyll">×</button></div>
+          <form onSubmit={createUser}>
+            <label>Emri i plotë<input required minLength="2" maxLength="120" value={userForm.full_name} onChange={e=>setUserForm(v=>({...v,full_name:e.target.value}))} placeholder="Emër Mbiemër"/></label>
+            <label>Email<input required type="email" value={userForm.email} onChange={e=>setUserForm(v=>({...v,email:e.target.value}))} placeholder="email@universiteti.edu.al"/></label>
+            <label>Fjalëkalimi fillestar<input required type="password" minLength="12" maxLength="72" value={userForm.password} onChange={e=>setUserForm(v=>({...v,password:e.target.value}))} placeholder="Të paktën 12 karaktere"/></label>
+            <label>Roli<select value={userForm.role_name} onChange={e=>setUserForm(v=>({...v,role_name:e.target.value}))}><option value="Student">Student</option><option value="Professor">Professor</option><option value="AcademicDirector">Drejtor Akademik</option><option value="Administrator">Administrator</option></select></label>
+            {userForm.role_name==="Student" && <>
+              <label>Programi i studimit<select required value={userForm.program_id} onChange={e=>setUserForm(v=>({...v,program_id:e.target.value}))}><option value="">Zgjidh programin</option>{adminPrograms.map(p=><option key={p.id} value={p.id}>{p.name} · {p.degree_level}</option>)}</select></label>
+              <label>Numri i studentit<input required maxLength="30" value={userForm.student_number} onChange={e=>setUserForm(v=>({...v,student_number:e.target.value}))} placeholder="p.sh. 2026-001"/></label>
+              <label>Viti i regjistrimit<input required type="number" min="1900" max="2100" value={userForm.enrollment_year} onChange={e=>setUserForm(v=>({...v,enrollment_year:e.target.value}))}/></label>
+            </>}
+            {userForm.role_name==="Professor" && <label>Departamenti<select required value={userForm.department_id} onChange={e=>setUserForm(v=>({...v,department_id:e.target.value}))}><option value="">Zgjidh departamentin</option>{adminDepartments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
+            <p className="modal-hint">Për Student dhe Professor krijohet edhe profili akademik. Fjalëkalimi duhet të ketë të paktën 12 karaktere.</p>
+            {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
+            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setUserModalOpen(false)} disabled={enrollmentBusy}>Anulo</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke krijuar...":"Krijo përdoruesin"}</button></div>
+          </form>
+        </section>
+      </div>}
       {isAdmin && activePage === "Regjistrimet" && <section className="panel admin-enrollments-panel">
         <div className="admin-enrollment-heading">
           <div><h2>Regjistrimet e studentëve</h2><p>{adminFilteredEnrollments.length} nga {adminEnrollments.length} regjistrime</p></div>

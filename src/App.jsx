@@ -91,7 +91,7 @@ export default function App() {
   const [token, setToken] = useState(() => sessionStorage.getItem("apas_access_token") || "");
   const [user, setUser] = useState(null);
   const [summary, setSummary] = useState(null);
-  const [programProgress, setProgramProgress] = useState(null);
+  const [programProgress, setProgramProgress] = useState(null);\n  const [showAllProgramCourses, setShowAllProgramCourses] = useState(false);
   const [performance, setPerformance] = useState([]);
   const [grades, setGrades] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
@@ -977,10 +977,10 @@ export default function App() {
         </article>
       </section>
       <section className="bottom">
-        <article className="panel"><div className="panel-title"><Target/><div><h2>Progresi drejt përfundimit</h2><p>{programProgress?.program_name || "Programi i studimit"} · {programProgress?.degree_level || ""}</p></div></div>
+        <article className="panel program-progress-panel"><div className="panel-title"><Target/><div><h2>Progresi drejt përfundimit</h2><p>{programProgress?.program_name || "Programi i studimit"} · {programProgress?.degree_level || ""}</p></div></div>
           <div className="progress"><div className="ring">{programProgress?.completion_percent ?? 0}<small>%</small></div><div><b>{programProgress?.earned_credits ?? 0} / {programProgress?.total_program_credits ?? 0} ECTS</b><p>{programProgress?.remaining_credits ?? 0} ECTS të mbetura për t'u përfunduar sipas katalogut aktual të programit.</p></div></div>
           <div className="progress-stats"><span><b>{programProgress?.completed_courses ?? 0}</b> Lëndë të përfunduara</span><span><b>{programProgress?.failed_courses ?? 0}</b> Pa kaluar</span><span><b>{programProgress?.pending_courses ?? 0}</b> Në pritje</span><span><b>{programProgress?.not_enrolled_courses ?? 0}</b> Pa regjistrim</span></div>
-          <div className="table-scroll"><table><thead><tr><th>Kodi</th><th>Lënda</th><th>ECTS</th><th>Semestri</th><th>Statusi</th></tr></thead><tbody>{(programProgress?.courses || []).map(course=><tr key={course.course_id}><td>{course.course_code}</td><td><b>{course.course_name}</b></td><td>{course.credits}</td><td>{course.semester_number}</td><td><span className={"status-pill "+(course.status==="Përfunduar"?"passed":course.status==="Pa kaluar"?"failed":"pending")}>{course.status}</span></td></tr>)}{!programProgress?.courses?.length&&<tr><td colSpan="5" className="empty-cell">Nuk ka lëndë të regjistruara në katalogun e këtij programi.</td></tr>}</tbody></table></div>
+          <div className="table-scroll"><table><thead><tr><th>Kodi</th><th>Lënda</th><th>ECTS</th><th>Semestri</th><th>Statusi</th></tr></thead><tbody>{(programProgress?.courses || []).slice(0, showAllProgramCourses ? undefined : 6).map(course=><tr key={course.course_id}><td>{course.course_code}</td><td><b>{course.course_name}</b></td><td>{course.credits}</td><td>{course.semester_number}</td><td><span className={"status-pill "+(course.status==="Përfunduar"?"passed":course.status==="Pa kaluar"?"failed":"pending")}>{course.status}</span></td></tr>)}{!programProgress?.courses?.length&&<tr><td colSpan="5" className="empty-cell">Nuk ka lëndë të regjistruara në katalogun e këtij programi.</td></tr>}</tbody></table></div>{(programProgress?.courses?.length || 0)>6&&<button type="button" className="show-more-button" onClick={()=>setShowAllProgramCourses(value=>!value)}>{showAllProgramCourses ? "Shfaq më pak" : "Shfaq të gjitha lëndët ("+programProgress.courses.length+")"}</button>}
           <p className="progress-note">Llogaritja bazohet në katalogun e lëndëve të regjistruara në APAS. Përqindja pasqyron kreditet e kaluara kundrejt totalit të krediteve të katalogut.</p>
         </article>
         <article className="panel facts"><div className="panel-title"><ClipboardList/><div><h2>Të dhënat kryesore</h2><p>Gjendja akademike</p></div></div><p>Regjistrime totale <b>{summary?.total_enrollments ?? "—"}</b></p><p>Kredite të vlerësuara <b>{summary?.graded_credits ?? "—"}</b></p><p>Numri i studentit <b>{summary?.student_number ?? "—"}</b></p></article>

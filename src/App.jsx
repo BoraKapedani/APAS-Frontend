@@ -90,7 +90,8 @@ function Login({ onLogin, busy, error }) {
 export default function App() {
   const [token, setToken] = useState(() => sessionStorage.getItem("apas_access_token") || "");
   const [user, setUser] = useState(null);
-  const [summary, setSummary] = useState(null);\n  const [programProgress, setProgramProgress] = useState(null);
+  const [summary, setSummary] = useState(null);
+  const [programProgress, setProgramProgress] = useState(null);
   const [performance, setPerformance] = useState([]);
   const [grades, setGrades] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
@@ -194,13 +195,15 @@ export default function App() {
       } else if (roleName === "Student") {
         setActivePage("Dashboard");
         const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
-          apiRequest("/students/me/academic-summary", activeToken),\n          apiRequest("/students/me/progress", activeToken),
+          apiRequest("/students/me/academic-summary", activeToken),
+          apiRequest("/students/me/progress", activeToken),
           apiRequest("/students/me/semester-performance", activeToken),
           fetchAllStudentGrades(activeToken),
           apiRequest("/students/me/enrollments", activeToken),
           apiRequest("/students/me/profile", activeToken)
         ]);
-        setSummary(academicSummary);\n        setProgramProgress(progressData);
+        setSummary(academicSummary);
+        setProgramProgress(progressData);
         setPerformance(semesterData.semesters || []);
         setGrades(gradeData || []);
         setEnrollments(enrollmentData.enrollments || []);

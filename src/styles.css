@@ -47,3 +47,14 @@
 .program-highlight h3{font-size:19px;line-height:1.35;color:#1b3453;margin:8px 0 0}
 .profile-details.stacked{grid-template-columns:1fr}
 @media(max-width:900px){.profile-page-grid{grid-template-columns:1fr}}
+
+
+.academic-analysis{display:grid;gap:15px}
+.analysis-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.analysis-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:15px}
+.analysis-bar-chart{height:220px;margin-top:13px}
+.semester-analysis{min-width:0}
+.analysis-note{font-size:10px;color:#8492a5;line-height:1.6;margin:0 2px}
+@media(max-width:1100px){.analysis-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.analysis-metrics{gap:9px}.analysis-grid{gap:12px}.analysis-bar-chart{height:195px}}
+@media(max-width:390px){.analysis-metrics{grid-template-columns:1fr}}

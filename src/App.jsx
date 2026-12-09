@@ -80,6 +80,8 @@ export default function App() {
   const [studentProfile, setStudentProfile] = useState(null);
   const [adminEnrollments, setAdminEnrollments] = useState([]);
   const [adminStudents, setAdminStudents] = useState([]);
+  const [adminCourses, setAdminCourses] = useState([]);
+  const [adminSemesters, setAdminSemesters] = useState([]);
   const [adminSearch, setAdminSearch] = useState("");
   const [adminSemester, setAdminSemester] = useState("all");
   const [adminProgram, setAdminProgram] = useState("all");
@@ -106,6 +108,8 @@ export default function App() {
     setStudentProfile(null);
     setAdminEnrollments([]);
     setAdminStudents([]);
+    setAdminCourses([]);
+    setAdminSemesters([]);
     setActivePage("Dashboard");
     setError("");
     setDataError("");
@@ -120,12 +124,16 @@ export default function App() {
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
         setActivePage("Regjistrimet");
-        const [allEnrollments, students] = await Promise.all([
+        const [allEnrollments, students, courses, semesters] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
-          apiRequest("/students?limit=100", activeToken)
+          apiRequest("/students?limit=100", activeToken),
+          apiRequest("/courses", activeToken),
+          apiRequest("/semesters", activeToken)
         ]);
         setAdminEnrollments(allEnrollments || []);
         setAdminStudents(students || []);
+        setAdminCourses(courses || []);
+        setAdminSemesters(semesters || []);
         setSummary(null);
         setPerformance([]);
         setGrades([]);
@@ -271,6 +279,17 @@ export default function App() {
   const initials = fullName.split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
   const currentYear = performance.length ? performance[performance.length - 1].academic_year : "2026–2027";
   const isAdmin = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Administrator";
+  const selectedEnrollmentStudent = adminStudents.find(item => String(item.id) === String(enrollmentForm.student_id));
+  const selectedEnrollmentCourse = adminCourses.find(item => String(item.id) === String(enrollmentForm.course_id));
+  const availableEnrollmentCourses = adminCourses.filter(item => {
+    const targetProgram = enrollmentModal?.mode === "edit"
+      ? adminEnrollments.find(row => row.id === enrollmentModal.id)?.program_id
+      : selectedEnrollmentStudent?.program_id;
+    return !targetProgram || item.program_id === targetProgram;
+  });
+  const availableEnrollmentSemesters = adminSemesters.filter(item =>
+    !selectedEnrollmentCourse || item.number === selectedEnrollmentCourse.semester_number
+  );
   const adminFilteredEnrollments = adminEnrollments.filter(item => {
     const q = adminSearch.trim().toLowerCase();
     const matchesSearch = !q || [item.student_name, item.student_number, item.course_name, item.course_code].some(value => String(value || "").toLowerCase().includes(q));
@@ -317,8 +336,8 @@ export default function App() {
           <div className="modal-heading"><div><span className="eyebrow">ADMINISTRIMI</span><h2 id="enrollment-modal-title">{enrollmentModal.mode==="edit"?"Ndrysho regjistrimin":"Krijo regjistrim të ri"}</h2></div><button className="modal-close" onClick={()=>setEnrollmentModal(null)} aria-label="Mbyll">×</button></div>
           <form onSubmit={saveEnrollment}>
             {enrollmentModal.mode==="create" && <label>Studenti<select required value={enrollmentForm.student_id} onChange={e=>setEnrollmentForm(v=>({...v,student_id:e.target.value}))}><option value="">Zgjidh studentin</option>{adminStudents.map(s=><option key={s.id} value={s.id}>{s.full_name} · {s.student_number}</option>)}</select></label>}
-            <label>ID e lëndës<input type="number" min="1" required value={enrollmentForm.course_id} onChange={e=>setEnrollmentForm(v=>({...v,course_id:e.target.value}))} placeholder="p.sh. 7"/></label>
-            <label>ID e semestrit<input type="number" min="1" required value={enrollmentForm.semester_id} onChange={e=>setEnrollmentForm(v=>({...v,semester_id:e.target.value}))} placeholder="p.sh. 2"/></label>
+            <label>Lënda<select required value={enrollmentForm.course_id} onChange={e=>setEnrollmentForm(v=>({...v,course_id:e.target.value,semester_id:""}))}><option value="">Zgjidh lëndën</option>{availableEnrollmentCourses.map(course=><option key={course.id} value={course.id}>{course.code} · {course.name} ({course.credits} ECTS)</option>)}</select></label>
+            <label>Semestri<select required value={enrollmentForm.semester_id} onChange={e=>setEnrollmentForm(v=>({...v,semester_id:e.target.value}))}><option value="">Zgjidh semestrin</option>{availableEnrollmentSemesters.map(semester=><option key={semester.id} value={semester.id}>Semestri {semester.number} · {semester.academic_year}{semester.is_current?" (Aktual)":""}</option>)}</select></label>
             {enrollmentError && <div className="form-error">{enrollmentError}</div>}
             <p className="modal-hint">Backend-i verifikon programin, semestrin dhe dublikatat përpara ruajtjes.</p>
             <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setEnrollmentModal(null)}>Anulo</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":"Ruaj regjistrimin"}</button></div>

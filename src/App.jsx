@@ -85,6 +85,7 @@ export default function App() {
   const [adminUsers, setAdminUsers] = useState([]);
   const [adminStudents, setAdminStudents] = useState([]);
   const [adminProfessors, setAdminProfessors] = useState([]);
+  const [adminDirectors, setAdminDirectors] = useState([]);
   const [adminCourses, setAdminCourses] = useState([]);
   const [adminSemesters, setAdminSemesters] = useState([]);
   const [adminPrograms, setAdminPrograms] = useState([]);
@@ -124,6 +125,7 @@ export default function App() {
     setAdminUsers([]);
     setAdminStudents([]);
     setAdminProfessors([]);
+    setAdminDirectors([]);
     setAdminCourses([]);
     setAdminSemesters([]);
     setAdminPrograms([]);
@@ -144,7 +146,7 @@ export default function App() {
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
         setActivePage("Regjistrimet");
-        const [allEnrollments, students, courses, semesters, users, programs, departments, professors] = await Promise.all([
+        const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           apiRequest("/students?limit=100", activeToken),
           apiRequest("/courses", activeToken),
@@ -152,7 +154,8 @@ export default function App() {
           apiRequest("/users?limit=100", activeToken),
           apiRequest("/programs", activeToken),
           apiRequest("/departments", activeToken),
-          apiRequest("/professors?limit=100", activeToken)
+          apiRequest("/professors?limit=100", activeToken),
+          apiRequest("/academic-directors?limit=100", activeToken)
         ]);
         setAdminEnrollments(allEnrollments || []);
         setAdminUsers(users || []);
@@ -162,6 +165,7 @@ export default function App() {
         setAdminPrograms(programs || []);
         setAdminDepartments(departments || []);
         setAdminProfessors(professors || []);
+        setAdminDirectors(directors || []);
         setSummary(null);
         setPerformance([]);
         setGrades([]);
@@ -332,6 +336,15 @@ export default function App() {
               department_id: Number(userForm.department_id)
             })
           });
+        } else if (role === "AcademicDirector") {
+          await apiRequest("/academic-directors", token, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: created.id,
+              department_id: Number(userForm.department_id)
+            })
+          });
         }
       } catch (profileError) {
         setUserModalOpen(false);
@@ -382,6 +395,14 @@ export default function App() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(profile ? payload : { ...payload, user_id: editingUser.id })
           });
+        } else if (editingUser.role === "AcademicDirector") {
+          const profile = adminDirectors.find(item => item.user_id === editingUser.id);
+          const payload = { department_id: Number(userForm.department_id) };
+          await apiRequest(profile ? "/academic-directors/" + profile.id : "/academic-directors", token, {
+            method: profile ? "PUT" : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(profile ? payload : { ...payload, user_id: editingUser.id })
+          });
         }
         setEnrollmentMessage("Të dhënat e përdoruesit dhe profili akademik u përditësuan.");
       } else {
@@ -401,6 +422,7 @@ export default function App() {
   function openEditUser(item) {
     const student = adminStudents.find(profile => profile.user_id === item.id);
     const professor = adminProfessors.find(profile => profile.user_id === item.id);
+    const director = adminDirectors.find(profile => profile.user_id === item.id);
     setEditingUser(item);
     setUserForm({
       full_name: item.full_name,
@@ -408,7 +430,7 @@ export default function App() {
       password: "",
       role_name: item.role,
       program_id: student ? String(student.program_id) : "",
-      department_id: professor ? String(professor.department_id) : "",
+      department_id: professor ? String(professor.department_id) : director ? String(director.department_id) : "",
       student_number: student?.student_number || "",
       enrollment_year: String(student?.enrollment_year || 2026)
     });
@@ -551,8 +573,8 @@ export default function App() {
               <label>Numri i studentit<input required maxLength="30" value={userForm.student_number} onChange={e=>setUserForm(v=>({...v,student_number:e.target.value}))} placeholder="p.sh. 2026-001"/></label>
               <label>Viti i regjistrimit<input required type="number" min="1900" max="2100" value={userForm.enrollment_year} onChange={e=>setUserForm(v=>({...v,enrollment_year:e.target.value}))}/></label>
             </>}
-            {userForm.role_name==="Professor" && <label>Departamenti<select required value={userForm.department_id} onChange={e=>setUserForm(v=>({...v,department_id:e.target.value}))}><option value="">Zgjidh departamentin</option>{adminDepartments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
-            <p className="modal-hint">Për Student dhe Professor krijohet edhe profili akademik. Fjalëkalimi duhet të ketë të paktën 12 karaktere.</p>
+            {(userForm.role_name==="Professor" || userForm.role_name==="AcademicDirector") && <label>Departamenti<select required value={userForm.department_id} onChange={e=>setUserForm(v=>({...v,department_id:e.target.value}))}><option value="">Zgjidh departamentin</option>{adminDepartments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
+            <p className="modal-hint">Për Student, Professor dhe Drejtor Akademik krijohet edhe profili përkatës. Fjalëkalimi duhet të ketë të paktën 12 karaktere.</p>
             {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
             <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setUserModalOpen(false)} disabled={enrollmentBusy}>Anulo</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":editingUser?"Ruaj ndryshimet":"Krijo përdoruesin"}</button></div>
           </form>

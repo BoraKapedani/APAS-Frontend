@@ -5,7 +5,7 @@ import {
   Settings, Star, Target, TrendingUp, LockKeyhole, Mail, RefreshCw
 } from "lucide-react";
 import {
-  Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
   Tooltip, XAxis, YAxis
 } from "recharts";
 
@@ -167,6 +167,22 @@ export default function App() {
   }, [grades]);
 
   const recentGrades = useMemo(() => [...grades].sort((a,b) => new Date(b.recorded_at) - new Date(a.recorded_at)), [grades]);
+  const analytics = useMemo(() => {
+    const passed = grades.filter(item => item.value >= 5);
+    const failed = grades.filter(item => item.value < 5);
+    const gradeAverage = grades.length ? grades.reduce((sum,item)=>sum+item.value,0)/grades.length : null;
+    const gradeCounts = Array.from({length:7},(_,index)=> {
+      const value = index + 4;
+      return { grade: String(value), count: grades.filter(item=>item.value===value).length };
+    });
+    return {
+      passed: passed.length,
+      failed: failed.length,
+      passRate: grades.length ? Math.round(passed.length/grades.length*100) : null,
+      gradeAverage: gradeAverage === null ? null : Number(gradeAverage.toFixed(2)),
+      gradeCounts
+    };
+  }, [grades]);
 
   if (!token) return <Login onLogin={handleLogin} busy={busy} error={error} />;
 
@@ -178,7 +194,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">MENUJA</div>
-      <nav>{nav.map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); if(["Dashboard","Notat e Mia","Profili Im"].includes(label)) setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
+      <nav>{nav.map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); if(["Dashboard","Notat e Mia","Profili Im","Analiza Akademike"].includes(label)) setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <a className="nav-item" href="#" onClick={e=>e.preventDefault()}><Settings size={18}/>Cilësimet</a>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>Dil</button>
@@ -187,8 +203,31 @@ export default function App() {
     </aside>
     <main className="main-content">
       <header className="topbar"><div><span className="eyebrow">APAS / STUDENT</span><strong>Paneli akademik</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet"><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      <section className="page-heading"><div><span className="eyebrow">PËRSHËNDETJE</span><h1>{activePage}</h1><p>{activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":"Përmbledhja e performancës dhe progresit tënd akademik."}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
+      <section className="page-heading"><div><span className="eyebrow">PËRSHËNDETJE</span><h1>{activePage}</h1><p>{activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":"Përmbledhja e performancës dhe progresit tënd akademik."}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
+      {activePage === "Analiza Akademike" && <section className="academic-analysis">
+        <div className="analysis-metrics">
+          <Metric icon={TrendingUp} label="Mesatarja e notave" value={analytics.gradeAverage ?? "—"} detail="Mesatare aritmetike e notave të regjistruara" tone="navy"/>
+          <Metric icon={Target} label="Norma e kalueshmërisë" value={analytics.passRate === null ? "—" : analytics.passRate + "%"} detail={analytics.passed + " lëndë të kaluara"} tone="green"/>
+          <Metric icon={Activity} label="Lëndë të pakaluara" value={analytics.failed} detail="Nota më e vogël se 5" tone="orange"/>
+          <Metric icon={GraduationCap} label="ECTS të fituara" value={summary?.earned_credits ?? "—"} detail="Nga lëndët e kaluara" tone="purple"/>
+        </div>
+        <div className="analysis-grid">
+          <article className="panel"><div className="panel-title"><TrendingUp/><div><h2>Ecuria e mesatares</h2><p>Mesatarja e ponderuar sipas semestrave</p></div></div>
+            <div className="area-chart">{chartSemesters.length ? <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartSemesters}><defs><linearGradient id="analysisFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3478d4" stopOpacity={.25}/><stop offset="100%" stopColor="#3478d4" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#eaf0f6" strokeDasharray="3 3"/><XAxis dataKey="semester"/><YAxis domain={[4,10]}/><Tooltip/><Area type="monotone" dataKey="average" name="Mesatarja" stroke="#3478d4" strokeWidth={3} fill="url(#analysisFill)"/></AreaChart></ResponsiveContainer>:<div className="empty-chart">Grafiku do të plotësohet pasi të regjistrohen nota në semestra të tjerë.</div>}</div>
+          </article>
+          <article className="panel"><div className="panel-title"><ChartNoAxesCombined/><div><h2>Shpërndarja e notave</h2><p>Numri i notave për secilën vlerë</p></div></div>
+            <div className="analysis-bar-chart">{grades.length ? <ResponsiveContainer width="100%" height="100%"><BarChart data={analytics.gradeCounts}><CartesianGrid stroke="#eaf0f6" strokeDasharray="3 3"/><XAxis dataKey="grade"/><YAxis allowDecimals={false}/><Tooltip/><Bar dataKey="count" name="Numri i notave" fill="#3478d4" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer>:<div className="empty-chart">Nuk ka ende nota për analizë.</div>}</div>
+          </article>
+        </div>
+        <article className="panel semester-analysis"><div className="panel-title"><CalendarDays/><div><h2>Përmbledhje sipas semestrave</h2><p>Krahasimi i lëndëve dhe krediteve</p></div></div>
+          <div className="table-scroll"><table><thead><tr><th>Viti akademik</th><th>Semestri</th><th>Lëndë</th><th>Të vlerësuara</th><th>ECTS të fituara</th><th>Mesatarja</th></tr></thead><tbody>
+            {performance.map((item,index)=><tr key={item.academic_year+"-"+item.semester_number}><td>{item.academic_year}</td><td>{item.semester_number}</td><td>{item.total_courses}</td><td>{item.graded_courses}</td><td>{item.earned_credits}</td><td>{item.weighted_average ?? "—"}</td></tr>)}
+            {!performance.length&&<tr><td colSpan="6" className="empty-cell">Nuk ka ende të dhëna sipas semestrave.</td></tr>}
+          </tbody></table></div>
+        </article>
+        <p className="analysis-note">Shënim: Mesatarja e notave në kartën e parë është aritmetike; grafiku i ecurisë përdor mesataren e ponderuar sipas krediteve ECTS. Norma e kalueshmërisë llogaritet mbi notat e regjistruara.</p>
+      </section>}
       {activePage === "Profili Im" && <section className="profile-page-grid">
         <article className="panel student-profile-card">
           <div className="profile-card-heading"><div className="profile-large-avatar">{(studentProfile?.full_name||fullName).split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</div><div><span className="eyebrow">PROFILI STUDENTOR</span><h2>{studentProfile?.full_name || fullName}</h2><p>{studentProfile?.student_number || "—"}</p></div></div>

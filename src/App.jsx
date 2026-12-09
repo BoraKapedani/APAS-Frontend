@@ -80,6 +80,7 @@ export default function App() {
   const [studentProfile, setStudentProfile] = useState(null);
   const [professorAssignments, setProfessorAssignments] = useState([]);
   const [directorDashboard, setDirectorDashboard] = useState(null);
+  const [directorFilters, setDirectorFilters] = useState({ academic_year_id: "all", semester_id: "all", program_id: "all" });
   const [professorCourseFilter, setProfessorCourseFilter] = useState("all");
   const [gradeForm, setGradeForm] = useState({ enrollment_id: "", value: "10", grade_id: null });
   const [adminEnrollments, setAdminEnrollments] = useState([]);
@@ -200,6 +201,7 @@ export default function App() {
         setActivePage("Analiza Departamentale");
         const dashboard = await apiRequest("/academic-director/dashboard", activeToken);
         setDirectorDashboard(dashboard);
+        setDirectorFilters({ academic_year_id: "all", semester_id: "all", program_id: "all" });
         setSummary(null);
         setPerformance([]);
         setGrades([]);
@@ -246,6 +248,24 @@ export default function App() {
       setError(err.message || "Nuk u arrit lidhja me serverin.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function loadDirectorDashboard(filters = directorFilters) {
+    const params = new URLSearchParams();
+    if (filters.academic_year_id !== "all") params.set("academic_year_id", filters.academic_year_id);
+    if (filters.semester_id !== "all") params.set("semester_id", filters.semester_id);
+    if (filters.program_id !== "all") params.set("program_id", filters.program_id);
+    setLoadingData(true);
+    setDataError("");
+    try {
+      const suffix = params.toString() ? "?" + params.toString() : "";
+      const dashboard = await apiRequest("/academic-director/dashboard" + suffix, token);
+      setDirectorDashboard(dashboard);
+    } catch (err) {
+      setDataError(err.message || "Nuk u arrit marrja e analizës.");
+    } finally {
+      setLoadingData(false);
     }
   }
 
@@ -679,6 +699,15 @@ export default function App() {
         </section>
       </div>}
       {isDirector && activePage === "Analiza Departamentale" && <section className="academic-analysis">
+        <article className="panel director-filter-panel">
+          <div className="admin-enrollment-heading"><div><h2>Filtrat e analizës</h2><p>Përzgjidh periudhën dhe programin brenda departamentit tënd.</p></div><button className="secondary-action" onClick={()=>{const reset={academic_year_id:"all",semester_id:"all",program_id:"all"};setDirectorFilters(reset);loadDirectorDashboard(reset);}} disabled={loadingData}>Pastro filtrat</button></div>
+          <div className="admin-enrollment-filters">
+            <select value={directorFilters.academic_year_id} onChange={e=>setDirectorFilters(v=>({...v,academic_year_id:e.target.value,semester_id:"all"}))} aria-label="Viti akademik"><option value="all">Të gjitha vitet akademike</option>{(directorDashboard?.filters?.academic_years||[]).map(y=><option key={y.id} value={String(y.id)}>{y.label}{y.is_current?" · Aktual":""}</option>)}</select>
+            <select value={directorFilters.semester_id} onChange={e=>setDirectorFilters(v=>({...v,semester_id:e.target.value}))} aria-label="Semestri"><option value="all">Të gjithë semestrat</option>{(directorDashboard?.filters?.semesters||[]).filter(s=>directorFilters.academic_year_id==="all"||String(s.academic_year_id)===directorFilters.academic_year_id).map(s=><option key={s.id} value={String(s.id)}>{s.academic_year} · Semestri {s.number}</option>)}</select>
+            <select value={directorFilters.program_id} onChange={e=>setDirectorFilters(v=>({...v,program_id:e.target.value}))} aria-label="Programi i studimit"><option value="all">Të gjitha programet</option>{(directorDashboard?.filters?.programs||[]).map(p=><option key={p.id} value={String(p.id)}>{p.name} · {p.degree_level}</option>)}</select>
+            <button className="primary-action" onClick={()=>loadDirectorDashboard()} disabled={loadingData}>{loadingData?"Duke analizuar...":"Apliko filtrat"}</button>
+          </div>
+        </article>
         <div className="analysis-metrics">
           <Metric icon={GraduationCap} label="Studentë në departament" value={directorDashboard?.student_count ?? "—"} detail={directorDashboard?.department_name || "Departamenti"} tone="navy"/>
           <Metric icon={ClipboardList} label="Regjistrime gjithsej" value={directorDashboard?.enrollment_count ?? "—"} detail="Lëndë të regjistruara nga studentët" tone="purple"/>

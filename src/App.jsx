@@ -91,7 +91,8 @@ export default function App() {
   const [token, setToken] = useState(() => sessionStorage.getItem("apas_access_token") || "");
   const [user, setUser] = useState(null);
   const [summary, setSummary] = useState(null);
-  const [programProgress, setProgramProgress] = useState(null);\n  const [showAllProgramCourses, setShowAllProgramCourses] = useState(false);
+  const [programProgress, setProgramProgress] = useState(null);
+  const [showAllProgramCourses, setShowAllProgramCourses] = useState(false);
   const [performance, setPerformance] = useState([]);
   const [grades, setGrades] = useState([]);
   const [enrollments, setEnrollments] = useState([]);

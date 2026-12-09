@@ -91,3 +91,15 @@
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 .secondary-action{border:1px solid #dfe7f0;background:white;color:#52677f;border-radius:8px;padding:10px 14px;font-size:10px;font-weight:700;cursor:pointer}
 @media(max-width:760px){.admin-enrollment-heading{align-items:flex-start;flex-direction:column}.admin-enrollment-filters{grid-template-columns:1fr}.enrollment-modal{padding:19px}}
+
+
+.delete-modal{max-width:420px;text-align:center;padding:27px}
+.delete-modal-icon{width:52px;height:52px;margin:0 auto 15px;border-radius:16px;background:#fff0f0;color:#bd4c4c;display:grid;place-items:center}
+.delete-modal-icon span{width:25px;height:25px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:800}
+.delete-modal-copy h2{font-size:19px;color:#1b3453;margin:7px 0 9px}
+.delete-modal-copy p{font-size:11px;line-height:1.7;color:#718198;margin:0 auto;max-width:330px}
+.delete-modal-copy p strong{color:#304762}
+.delete-modal .modal-actions{justify-content:center;margin-top:22px}
+.delete-confirm-button{border:0;border-radius:8px;background:#b94747;color:white;padding:10px 14px;font-size:10px;font-weight:700;cursor:pointer}
+.delete-confirm-button:hover{background:#a33b3b}
+.delete-confirm-button:disabled,.secondary-action:disabled{opacity:.6;cursor:wait}

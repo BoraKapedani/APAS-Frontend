@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown,
-  CircleUserRound, ClipboardList, GraduationCap, LayoutDashboard, LogOut,
+  CircleUserRound, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Camera,
   Settings, Star, Target, TrendingUp, LockKeyhole, Mail, RefreshCw
 } from "lucide-react";
 import {
@@ -96,7 +96,7 @@ export default function App() {
   const [performance, setPerformance] = useState([]);
   const [grades, setGrades] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
-  const [studentProfile, setStudentProfile] = useState(null);
+  const [studentProfile, setStudentProfile] = useState(null);\n  const [profilePhotoPreview, setProfilePhotoPreview] = useState("");
   const [professorAssignments, setProfessorAssignments] = useState([]);
   const [directorDashboard, setDirectorDashboard] = useState(null);
   const [directorFilters, setDirectorFilters] = useState({ academic_year_id: "all", semester_id: "all", program_id: "all" });
@@ -928,24 +928,53 @@ export default function App() {
         </article>
         <p className="analysis-note">Shënim: Mesatarja e notave në kartën e parë është aritmetike; grafiku i ecurisë përdor mesataren e ponderuar sipas krediteve ECTS. Norma e kalueshmërisë llogaritet mbi notat e regjistruara.</p>
       </section>}
-      {activePage === "Profili Im" && <section className="profile-page-grid">
-        <article className="panel student-profile-card">
-          <div className="profile-card-heading"><div className="profile-large-avatar">{(studentProfile?.full_name||fullName).split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</div><div><span className="eyebrow">PROFILI STUDENTOR</span><h2>{studentProfile?.full_name || fullName}</h2><p>{studentProfile?.student_number || "—"}</p></div></div>
-          <div className="profile-details">
-            <div><span>Email</span><strong>{studentProfile?.email || "—"}</strong></div>
+      {activePage === "Profili Im" && <section className="student-profile-layout">
+        <article className="panel student-profile-hero">
+          <div className="student-profile-cover" />
+          <div className="student-profile-identity">
+            <div className="student-profile-photo-wrap">
+              {profilePhotoPreview
+                ? <img className="student-profile-photo" src={profilePhotoPreview} alt="Foto e profilit" />
+                : <div className="student-profile-photo student-profile-photo-placeholder">{(studentProfile?.full_name||fullName).trim().split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</div>}
+              <label className="profile-photo-action" title="Zgjidh foto profili">
+                <Camera size={16}/>
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{
+                  const file=event.target.files?.[0];
+                  if(!file)return;
+                  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){setDataError("Zgjidh një foto JPG, PNG ose WEBP deri në 5 MB.");event.target.value="";return;}
+                  const reader=new FileReader();
+                  reader.onload=()=>setProfilePhotoPreview(String(reader.result||""));
+                  reader.readAsDataURL(file);
+                  setDataError("");
+                }}/>
+              </label>
+            </div>
+            <div className="student-profile-name">
+              <span className="eyebrow">PROFILI STUDENTOR</span>
+              <h2>{studentProfile?.full_name || fullName}</h2>
+              <p>{studentProfile?.program_name || "Programi i studimit"} <span>·</span> {studentProfile?.degree_level || "Student"}</p>
+              <span className="student-profile-status"><i/> Llogari aktive</span>
+            </div>
+          </div>
+          <div className="student-profile-photo-note">Foto profili · JPG, PNG ose WEBP · Maksimumi 5 MB</div>
+        </article>
+        <section className="panel student-profile-section">
+          <div className="student-profile-section-heading"><div><span className="eyebrow">TË DHËNAT E LLOGARISË</span><h3>Informacion personal</h3></div><CircleUserRound size={20}/></div>
+          <div className="student-profile-info-grid">
+            <div><span>Email</span><strong>{studentProfile?.email || user?.email || "—"}</strong></div>
             <div><span>Numri i studentit</span><strong>{studentProfile?.student_number || "—"}</strong></div>
             <div><span>Viti i regjistrimit</span><strong>{studentProfile?.enrollment_year || "—"}</strong></div>
             <div><span>Niveli i studimit</span><strong>{studentProfile?.degree_level || "—"}</strong></div>
           </div>
-        </article>
-        <article className="panel study-program-card">
-          <div className="panel-title"><GraduationCap/><div><h2>Programi i studimit</h2><p>Informacioni akademik</p></div></div>
-          <div className="program-highlight"><span>PROGRAMI</span><h3>{studentProfile?.program_name || "—"}</h3></div>
-          <div className="profile-details stacked">
+        </section>
+        <section className="panel student-profile-section">
+          <div className="student-profile-section-heading"><div><span className="eyebrow">TË DHËNAT AKADEMIKE</span><h3>Programi i studimit</h3></div><GraduationCap size={21}/></div>
+          <div className="student-profile-program"><span>PROGRAMI</span><strong>{studentProfile?.program_name || "—"}</strong></div>
+          <div className="student-profile-info-grid">
             <div><span>Fakulteti</span><strong>{studentProfile?.faculty_name || "—"}</strong></div>
             <div><span>Departamenti</span><strong>{studentProfile?.department_name || "—"}</strong></div>
           </div>
-        </article>
+        </section>
       </section>}
       {activePage === "Notat e Mia" && <section className="panel enrollments-panel">
         <div className="enrollment-toolbar">

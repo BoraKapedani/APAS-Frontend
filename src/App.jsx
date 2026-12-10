@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown,
+  Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, CheckCircle2, FileText,
   CircleUserRound, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Camera,
   Settings, Star, Target, TrendingUp, LockKeyhole, Mail, RefreshCw
 } from "lucide-react";
@@ -471,6 +471,22 @@ export default function App() {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+  }
+
+  function openStudentReport() {
+    const reportWindow = window.open("", "_blank");
+    if (!reportWindow) {
+      setDataError("Shfletuesi bllokoi raportin. Lejo pop-up për APAS dhe provo përsëri.");
+      return;
+    }
+    const esc = value => String(value ?? "—").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const semesterRows = performance.map(item => "<tr><td>" + esc(item.academic_year) + "</td><td>" + esc(item.semester_number) + "</td><td>" + (item.total_courses ?? 0) + "</td><td>" + (item.graded_courses ?? 0) + "</td><td>" + (item.earned_credits ?? 0) + "</td><td>" + esc(item.weighted_average) + "</td></tr>").join("");
+    const gradeRows = Object.entries(analytics.gradeCounts).filter(([,item])=>item.count>0).map(([,item])=>"<tr><td>"+item.grade+"</td><td>"+item.count+"</td></tr>").join("");
+    const generated = new Date().toLocaleDateString("sq-AL");
+    reportWindow.document.write("<!doctype html><html lang='sq'><head><meta charset='utf-8'><title>APAS - Raport studentor</title><style>body{font-family:Arial,sans-serif;color:#24364b;margin:32px;line-height:1.5}header{display:flex;justify-content:space-between;border-bottom:3px solid #3478d4;padding-bottom:14px}.brand{font-size:25px;font-weight:800;color:#285b91}h1{margin:28px 0 5px;color:#1c3552}p{color:#657991}.meta,.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.meta div,.metrics div{padding:12px;border:1px solid #dce5ef;border-radius:7px;background:#f6f9fc}.meta small,.metrics small{display:block;color:#71839a;font-size:10px;text-transform:uppercase}.metrics strong{display:block;font-size:22px;color:#285b91;margin-top:5px}h2{font-size:16px;margin:25px 0 8px;color:#285b91}table{width:100%;border-collapse:collapse;margin:10px 0 20px;font-size:12px}th{background:#244f78;color:white;text-align:left}th,td{padding:9px;border-bottom:1px solid #e1e8ef}footer{margin-top:30px;padding-top:12px;border-top:1px solid #dce5ef;color:#8292a5;font-size:10px}@media print{body{margin:12mm}}</style></head><body><header><div class='brand'>APAS.</div><div>RAPORT PERSONAL AKADEMIK<br>Gjeneruar më "+generated+"</div></header><h1>Raporti im akademik</h1><p>"+esc(studentProfile?.full_name||fullName)+" · "+esc(studentProfile?.student_number)+" · "+esc(studentProfile?.program_name)+"</p><section class='meta'><div><small>Viti i regjistrimit</small><b>"+esc(studentProfile?.enrollment_year)+"</b></div><div><small>Niveli i studimit</small><b>"+esc(studentProfile?.degree_level)+"</b></div><div><small>Viti akademik</small><b>"+esc(currentYear)+"</b></div></section><section class='metrics'><div><small>Mesatarja e ponderuar</small><strong>"+esc(summary?.weighted_average)+"</strong></div><div><small>ECTS të fituara</small><strong>"+esc(summary?.earned_credits??0)+"</strong></div><div><small>Kalueshmëria</small><strong>"+(analytics.passRate===null?"—":analytics.passRate+"%")+"</strong></div></section><h2>Përmbledhje sipas semestrave</h2><table><thead><tr><th>Viti akademik</th><th>Semestri</th><th>Lëndë</th><th>Të vlerësuara</th><th>ECTS të fituara</th><th>Mesatarja</th></tr></thead><tbody>"+(semesterRows||"<tr><td colspan='6'>Nuk ka të dhëna për semestrat.</td></tr>")+"</tbody></table><h2>Shpërndarja e notave</h2><table><thead><tr><th>Nota</th><th>Numri i rezultateve</th></tr></thead><tbody>"+(gradeRows||"<tr><td colspan='2'>Nuk ka nota të regjistruara.</td></tr>")+"</tbody></table><footer>APAS · Academic Performance Analytics System · Ky raport pasqyron të dhënat e disponueshme në sistem në datën e gjenerimit.</footer></body></html>");
+    reportWindow.document.close();
+    reportWindow.focus();
+    reportWindow.print();
   }
 
   async function saveProfessorGrade(event) {
@@ -1057,6 +1073,33 @@ export default function App() {
             <div><span>Departamenti</span><strong>{studentProfile?.department_name || "—"}</strong></div>
           </div>
         </section>
+      </section>}
+      {isStudent && activePage === "Regjistrimet" && <section className="student-enrollment-page">
+        <div className="student-enrollment-summary">
+          <Metric icon={ClipboardList} label="Regjistrime gjithsej" value={enrollments.length} detail="Lëndë në historikun tënd akademik" tone="navy"/>
+          <Metric icon={Clock3} label="Në pritje të vlerësimit" value={enrollments.filter(item=>item.grade==null).length} detail="Regjistrime pa notë" tone="orange"/>
+          <Metric icon={CheckCircle2} label="Të vlerësuara" value={enrollments.filter(item=>item.grade!=null).length} detail="Regjistrime me rezultat" tone="green"/>
+          <Metric icon={GraduationCap} label="ECTS të fituara" value={summary?.earned_credits ?? 0} detail="Kredite nga lëndët e kaluara" tone="purple"/>
+        </div>
+        <section className="panel student-registration-panel">
+          <div className="student-page-section-heading"><div><h2>Historiku i regjistrimeve</h2><p>Gjendja e regjistrimit për secilën lëndë. Rezultatet me nota gjenden te “Notat e Mia”.</p></div><select value={semesterFilter} onChange={e=>setSemesterFilter(e.target.value)} aria-label="Filtro regjistrimet sipas semestrit"><option value="all">Të gjithë semestrat</option>{[...new Set(enrollments.map(item=>item.semester_number))].sort((a,b)=>a-b).map(n=><option key={n} value={String(n)}>Semestri {n}</option>)}</select></div>
+          <div className="table-scroll"><table className="student-registration-table"><thead><tr><th>Kodi</th><th>Lënda</th><th>Viti akademik</th><th>Semestri</th><th>Statusi</th></tr></thead><tbody>
+            {enrollments.filter(item=>semesterFilter==="all"||String(item.semester_number)===semesterFilter).map(item=><tr key={item.enrollment_id}><td>{item.course_code}</td><td><b>{item.course_name}</b></td><td>{item.academic_year}</td><td>{item.semester_number}</td><td><span className={"status-pill "+(item.status==="Kaluar"?"passed":item.status==="Pa kaluar"?"failed":"pending")}>{item.status || (item.grade==null?"Në pritje":"E vlerësuar")}</span></td></tr>)}
+            {!enrollments.length&&<tr><td colSpan="5" className="empty-cell">Nuk ka ende regjistrime për t’u shfaqur.</td></tr>}
+          </tbody></table></div>
+        </section>
+      </section>}
+      {isStudent && activePage === "Raportet" && <section className="student-reports-page">
+        <section className="panel student-report-intro"><div><span className="eyebrow">DOKUMENTE AKADEMIKE</span><h2>Raporti im akademik</h2><p>Një përmbledhje e përmbledhur e rezultateve dhe progresit tënd, e ndërtuar nga të dhënat ekzistuese të APAS.</p></div><button className="primary-action" onClick={openStudentReport}><FileText size={16}/> Gjenero raportin · PDF</button></section>
+        <div className="student-report-metrics">
+          <Metric icon={TrendingUp} label="Mesatarja e ponderuar" value={summary?.weighted_average ?? "—"} detail="Sipas krediteve ECTS" tone="navy"/>
+          <Metric icon={Target} label="Norma e kalueshmërisë" value={analytics.passRate===null?"—":analytics.passRate+"%"} detail={analytics.passed+" lëndë të kaluara" } tone="green"/>
+          <Metric icon={GraduationCap} label="ECTS të fituara" value={summary?.earned_credits ?? 0} detail="Kredite të përfunduara" tone="purple"/>
+        </div>
+        <section className="panel student-report-periods"><div className="student-page-section-heading"><div><h2>Ecuria sipas semestrave</h2><p>Pasqyrë për raportin, pa përsëritur grafikët e faqes “Analiza Akademike”.</p></div><CalendarDays size={20}/></div>
+          <div className="table-scroll"><table><thead><tr><th>Viti akademik</th><th>Semestri</th><th>Lëndë</th><th>Të vlerësuara</th><th>ECTS të fituara</th><th>Mesatarja</th></tr></thead><tbody>{performance.map(item=><tr key={item.academic_year+"-"+item.semester_number}><td>{item.academic_year}</td><td>{item.semester_number}</td><td>{item.total_courses}</td><td>{item.graded_courses}</td><td>{item.earned_credits}</td><td>{item.weighted_average ?? "—"}</td></tr>)}{!performance.length&&<tr><td colSpan="6" className="empty-cell">Nuk ka ende të dhëna për raportim.</td></tr>}</tbody></table></div>
+        </section>
+        <p className="student-report-note">Raporti gjenerohet nga të dhënat e llogarisë tënde dhe hapet në dritare të veçantë, ku mund ta ruash si PDF përmes opsionit Printo të shfletuesit.</p>
       </section>}
       {activePage === "Notat e Mia" && <section className="panel enrollments-panel">
         <div className="enrollment-toolbar">

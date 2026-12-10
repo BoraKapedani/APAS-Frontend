@@ -1560,3 +1560,95 @@ footer{padding-top:3px;font-size:10px}
   .admin-enrollment-filters input,
   .admin-enrollment-filters select{transition:none}
 }
+
+
+/* APAS shared workspace finishing pass */
+:root{
+  color-scheme:dark;
+  --apas-bg:#0B1120;
+  --apas-sidebar:#0E1728;
+  --apas-surface:#121E31;
+  --apas-raised:#17263C;
+  --apas-border:#263750;
+  --apas-blue:#3B82F6;
+  --apas-blue-soft:#60A5FA;
+  --apas-text:#E6EDF7;
+  --apas-muted:#91A3BA;
+}
+html{background:var(--apas-bg);scrollbar-color:#344A67 #0B1120}
+body{background:var(--apas-bg);color:var(--apas-text)}
+.app-shell{background:radial-gradient(ellipse at 78% -18%,#19345A44 0,transparent 38%),var(--apas-bg)}
+.main-content{min-height:100vh;color:var(--apas-text)}
+.page-heading{
+  align-items:center;
+  gap:18px;
+  padding:30px 0 20px;
+}
+.page-heading .eyebrow{color:#75A9F2}
+.page-heading h1{
+  color:var(--apas-text);
+  font-size:clamp(23px,2.2vw,29px);
+  font-weight:800;
+  letter-spacing:-.9px;
+  line-height:1.2;
+}
+.page-heading p{
+  max-width:720px;
+  color:var(--apas-muted);
+  font-size:11px;
+  line-height:1.65;
+}
+.refresh-button{
+  flex:0 0 auto;
+  min-height:36px;
+  border:1px solid #304966;
+  border-radius:9px;
+  background:#14243A;
+  color:#BBD4F2;
+  font-family:Manrope,sans-serif;
+  font-size:10px;
+  font-weight:750;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.refresh-button:hover:not(:disabled){
+  border-color:#4B83C5;
+  background:#1A3454;
+  transform:translateY(-1px);
+}
+.refresh-button:focus-visible,
+.bell:focus-visible,
+.primary-action:focus-visible,
+.secondary-action:focus-visible,
+.row-actions button:focus-visible,
+.nav-item:focus-visible{
+  outline:2px solid #60A5FA;
+  outline-offset:3px;
+}
+.data-error{
+  border:1px solid #71414B;
+  background:#38232D;
+  color:#F0A0AA;
+  line-height:1.55;
+}
+.data-error button{color:#FFC0C7;font-weight:750}
+.empty-chart,.empty-cell{color:#91A3BA}
+.demo{
+  border:1px solid #6A5732;
+  background:#302817;
+  color:#E8C77E;
+}
+footer{
+  padding:13px 2px 4px;
+  border-top:1px solid #1F3047;
+  color:#71849D;
+  line-height:1.6;
+}
+@media(max-width:760px){
+  .page-heading{align-items:flex-start;padding:23px 0 17px}
+  .page-heading h1{font-size:23px}
+  .page-heading p{font-size:10px}
+  .refresh-button{min-height:35px}
+}
+@media(prefers-reduced-motion:reduce){
+  .refresh-button{transition:none}
+}

@@ -139,7 +139,7 @@ export default function App() {
   const [enrollmentBusy, setEnrollmentBusy] = useState(false);
   const [enrollmentMessage, setEnrollmentMessage] = useState("");
   const [enrollmentError, setEnrollmentError] = useState("");
-  const [activePage, setActivePage] = useState("Dashboard");
+  const [activePage, setActivePage] = useState(() => sessionStorage.getItem("apas_active_page") || "Dashboard");
   const [semesterFilter, setSemesterFilter] = useState("all");
   const [busy, setBusy] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
@@ -148,6 +148,7 @@ export default function App() {
 
   const logout = useCallback(() => {
     sessionStorage.removeItem("apas_access_token");
+    sessionStorage.removeItem("apas_active_page");
     setToken("");
     setUser(null);
     setSummary(null);
@@ -186,7 +187,8 @@ export default function App() {
       setAccountProfile(accountData);
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
-        setActivePage("Regjistrimet");
+        const savedPage = sessionStorage.getItem("apas_active_page");
+        setActivePage(["Regjistrimet", "Përdoruesit", "Profili Im"].includes(savedPage) ? savedPage : "Regjistrimet");
         const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           apiRequest("/students?limit=100", activeToken),
@@ -213,7 +215,8 @@ export default function App() {
         setEnrollments([]);
         setStudentProfile(null);
       } else if (roleName === "Student") {
-        setActivePage("Dashboard");
+        const savedPage = sessionStorage.getItem("apas_active_page");
+        setActivePage(["Dashboard", "Notat e Mia", "Profili Im", "Analiza Akademike", "Regjistrimet", "Raportet"].includes(savedPage) ? savedPage : "Dashboard");
         const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/progress", activeToken),
@@ -229,7 +232,8 @@ export default function App() {
         setEnrollments(enrollmentData.enrollments || []);
         setStudentProfile(profileData);
       } else if (roleName === "Professor") {
-        setActivePage("Lëndët e Mia");
+        const savedPage = sessionStorage.getItem("apas_active_page");
+        setActivePage(["Lëndët e Mia", "Profili Im"].includes(savedPage) ? savedPage : "Lëndët e Mia");
         const assignments = await apiRequest("/grades/professors/me/assignments", activeToken);
         setProfessorAssignments(assignments || []);
         setSummary(null);
@@ -238,7 +242,8 @@ export default function App() {
         setEnrollments([]);
         setStudentProfile(null);
       } else if (roleName === "AcademicDirector") {
-        setActivePage("Analiza Departamentale");
+        const savedPage = sessionStorage.getItem("apas_active_page");
+        setActivePage(["Analiza Departamentale", "Profili Im"].includes(savedPage) ? savedPage : "Analiza Departamentale");
         const dashboard = await apiRequest("/academic-director/dashboard", activeToken);
         setDirectorDashboard(dashboard);
         setDirectorFilters({ academic_year_id: "all", semester_id: "all", program_id: "all" });
@@ -266,6 +271,10 @@ export default function App() {
   useEffect(() => {
     if (token) loadDashboard(token);
   }, [token, loadDashboard]);
+
+  useEffect(() => {
+    if (token && activePage) sessionStorage.setItem("apas_active_page", activePage);
+  }, [token, activePage]);
 
   async function saveStudentAvatar(avatarKey) {
     setAvatarBusy(true);

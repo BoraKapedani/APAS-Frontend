@@ -13,7 +13,7 @@ const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
 const nav = [
   ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen],
   ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined],
-  ["Regjistrimet", ClipboardList], ["Raportet", Activity]
+  ["Raportet", Activity]
 ];
 const gradeColors = ["#3478d4", "#76a9ed", "#31a879", "#e7a34b", "#9879d5", "#e47777", "#78909c"];
 const profileAvatars = [
@@ -216,7 +216,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Dashboard", "Notat e Mia", "Profili Im", "Analiza Akademike", "Regjistrimet", "Raportet"].includes(savedPage) ? savedPage : "Dashboard");
+        setActivePage(["Dashboard", "Notat e Mia", "Profili Im", "Analiza Akademike", "Raportet"].includes(savedPage) ? savedPage : "Dashboard");
         const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/progress", activeToken),
@@ -1072,21 +1072,6 @@ export default function App() {
             <div><span>Fakulteti</span><strong>{studentProfile?.faculty_name || "—"}</strong></div>
             <div><span>Departamenti</span><strong>{studentProfile?.department_name || "—"}</strong></div>
           </div>
-        </section>
-      </section>}
-      {isStudent && activePage === "Regjistrimet" && <section className="student-enrollment-page">
-        <div className="student-enrollment-summary">
-          <Metric icon={ClipboardList} label="Regjistrime gjithsej" value={enrollments.length} detail="Lëndë në historikun tënd akademik" tone="navy"/>
-          <Metric icon={Clock3} label="Në pritje të vlerësimit" value={enrollments.filter(item=>item.grade==null).length} detail="Regjistrime pa notë" tone="orange"/>
-          <Metric icon={CheckCircle2} label="Të vlerësuara" value={enrollments.filter(item=>item.grade!=null).length} detail="Regjistrime me rezultat" tone="green"/>
-          <Metric icon={GraduationCap} label="ECTS të fituara" value={summary?.earned_credits ?? 0} detail="Kredite nga lëndët e kaluara" tone="purple"/>
-        </div>
-        <section className="panel student-registration-panel">
-          <div className="student-page-section-heading"><div><h2>Historiku i regjistrimeve</h2><p>Gjendja e regjistrimit për secilën lëndë. Rezultatet me nota gjenden te “Notat e Mia”.</p></div><select value={semesterFilter} onChange={e=>setSemesterFilter(e.target.value)} aria-label="Filtro regjistrimet sipas semestrit"><option value="all">Të gjithë semestrat</option>{[...new Set(enrollments.map(item=>item.semester_number))].sort((a,b)=>a-b).map(n=><option key={n} value={String(n)}>Semestri {n}</option>)}</select></div>
-          <div className="table-scroll"><table className="student-registration-table"><thead><tr><th>Kodi</th><th>Lënda</th><th>Viti akademik</th><th>Semestri</th><th>Statusi</th></tr></thead><tbody>
-            {enrollments.filter(item=>semesterFilter==="all"||String(item.semester_number)===semesterFilter).map(item=><tr key={item.enrollment_id}><td>{item.course_code}</td><td><b>{item.course_name}</b></td><td>{item.academic_year}</td><td>{item.semester_number}</td><td><span className={"status-pill "+(item.status==="Kaluar"?"passed":item.status==="Pa kaluar"?"failed":"pending")}>{item.status || (item.grade==null?"Në pritje":"E vlerësuar")}</span></td></tr>)}
-            {!enrollments.length&&<tr><td colSpan="5" className="empty-cell">Nuk ka ende regjistrime për t’u shfaqur.</td></tr>}
-          </tbody></table></div>
         </section>
       </section>}
       {isStudent && activePage === "Raportet" && <section className="student-reports-page">

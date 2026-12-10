@@ -29,20 +29,37 @@ const profileAvatars = [
 ];
 
 async function apiRequest(path, token, options = {}) {
-  const response = await fetch(API_BASE + path, {
-    ...options,
-    headers: {
-      ...(options.headers || {}),
-      ...(token ? { Authorization: "Bearer " + token } : {})
-    }
-  });
+  const requestUrl = API_BASE + path;
+  let response;
+
+  try {
+    response = await fetch(requestUrl, {
+      ...options,
+      headers: {
+        ...(options.headers || {}),
+        ...(token ? { Authorization: "Bearer " + token } : {})
+      }
+    });
+  } catch (error) {
+    const method = (options.method || "GET").toUpperCase();
+    const reason = error?.message || "Gabim i panjohur i rrjetit.";
+    throw new Error(
+      "Gabim lidhjeje te " + method + " " + path +
+      " (" + requestUrl + "). " + reason +
+      " Kontrollo API URL, serverin dhe CORS."
+    );
+  }
+
   if (!response.ok) {
     let message = "Kërkesa dështoi (" + response.status + ").";
     try {
       const body = await response.json();
       message = body.detail || message;
     } catch {}
-    throw new Error(message);
+    throw new Error(
+      (options.method || "GET").toUpperCase() + " " + path +
+      ": " + message
+    );
   }
   if (response.status === 204) return null;
   const contentType = response.headers.get("content-type") || "";

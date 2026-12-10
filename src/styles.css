@@ -437,3 +437,114 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #60A
  .sidebar{background:var(--apas-sidebar);border-bottom:1px solid #263750}
  .main-content{background:var(--apas-bg)}
 }
+
+
+/* APAS hierarchy refinement — typography, spacing and analytics */
+.page-heading{
+  padding:34px 0 25px;
+  align-items:center;
+}
+.page-heading h1{
+  font-size:clamp(28px,2.2vw,34px);
+  line-height:1.12;
+  letter-spacing:-1.15px;
+  font-weight:800;
+  margin:9px 0 8px;
+}
+.page-heading p{font-size:13px;line-height:1.55;max-width:720px}
+.page-heading .eyebrow,.topbar .eyebrow{
+  font-size:10px;font-weight:800;letter-spacing:1.65px;text-transform:uppercase
+}
+.topbar{height:82px}
+.topbar>div:first-child strong{font-size:14px;font-weight:700;letter-spacing:-.15px}
+.metrics,.analysis-metrics{gap:16px;margin-bottom:17px}
+.metric-card{
+  min-width:0;min-height:124px;padding:20px;
+  border-radius:14px;gap:15px;
+}
+.metric-icon{width:48px;height:48px;border-radius:14px}
+.metric-card span{
+  font-size:11px;line-height:1.4;font-weight:600;
+  letter-spacing:.05px;color:#A9B9CE
+}
+.metric-card strong{
+  font-size:29px;line-height:1.05;font-weight:800;
+  letter-spacing:-.8px;margin:8px 0 5px;
+  font-variant-numeric:tabular-nums
+}
+.metric-card small{font-size:10px;line-height:1.45;color:#8297B2}
+.panel{
+  border-radius:15px;padding:22px 23px;
+}
+.panel-title{gap:13px;align-items:flex-start}
+.panel-title>svg{width:21px;height:21px;margin-top:1px}
+.panel-title h2{font-size:15px;line-height:1.3;font-weight:750;letter-spacing:-.2px}
+.panel-title p{font-size:11px;line-height:1.45;margin-top:3px}
+.charts,.analysis-grid{gap:18px;margin-bottom:18px}
+.area-chart,.analysis-bar-chart{margin-top:20px}
+.distribution{gap:25px}
+.legend{gap:15px}
+.legend span{font-size:11px}
+.director-filter-panel{padding:22px 24px;margin-bottom:18px}
+.director-filter-panel .admin-enrollment-heading{
+  align-items:center;gap:18px;margin-bottom:18px
+}
+.admin-enrollment-heading h2{font-size:15px;font-weight:750;letter-spacing:-.2px}
+.admin-enrollment-heading p{font-size:11px;line-height:1.5}
+.director-report-actions{display:flex;flex-wrap:wrap;gap:9px}
+.admin-enrollment-filters{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;
+  gap:10px;align-items:center
+}
+.admin-enrollment-filters select,.enrollment-toolbar select{
+  min-width:0;width:100%;height:44px;padding:0 13px;
+  border:1px solid #30445F;border-radius:10px;
+  background:#0E192A;color:#D5E0EE;font:inherit;font-size:11px;
+  outline:none
+}
+.admin-enrollment-filters select:focus,.enrollment-toolbar select:focus{
+  border-color:#3B82F6;box-shadow:0 0 0 3px #3B82F622
+}
+.admin-enrollment-filters .primary-action{
+  min-height:44px;padding:0 19px;white-space:nowrap
+}
+.secondary-action,.refresh-button,.show-more-button{
+  font-family:inherit;font-size:11px;font-weight:650
+}
+.secondary-action{background:#17263C;border-color:#304764;color:#C7D5E7}
+.secondary-action:hover{background:#1D3554;border-color:#3B82F6;color:#fff}
+.table-scroll{margin-top:17px}
+th{font-size:10px;font-weight:750;letter-spacing:.25px;padding:12px 10px}
+td{font-size:10px;padding:12px 10px}
+td b{font-size:10px}
+td small{font-size:9px}
+footer{padding-top:3px;font-size:10px}
+.recharts-cartesian-axis-tick-value{fill:#91A3BA;font-size:10px}
+.recharts-cartesian-axis-line,.recharts-cartesian-axis-tick-line{stroke:#30445F}
+.recharts-cartesian-grid line{stroke:#263750}
+.recharts-tooltip-wrapper .recharts-default-tooltip{
+  background:#17263C!important;border:1px solid #304764!important;
+  border-radius:10px!important;box-shadow:0 10px 30px #0005
+}
+.recharts-default-tooltip .recharts-tooltip-label,
+.recharts-default-tooltip .recharts-tooltip-item{color:#E6EDF7!important}
+@media(max-width:1100px){
+ .admin-enrollment-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-enrollment-filters .primary-action{width:100%}
+}
+@media(max-width:760px){
+ .page-heading{padding:25px 0 19px;gap:14px}
+ .page-heading h1{font-size:27px}
+ .page-heading p{font-size:12px}
+ .topbar{height:70px}
+ .metric-card{min-height:108px;padding:14px;gap:10px}
+ .metric-icon{width:40px;height:40px}
+ .metric-card strong{font-size:25px}
+ .panel{padding:17px 15px}
+ .director-filter-panel{padding:17px 15px}
+ .director-filter-panel .admin-enrollment-heading{align-items:flex-start;flex-direction:column}
+ .director-report-actions{width:100%}
+ .director-report-actions button{flex:1}
+ .admin-enrollment-filters{grid-template-columns:1fr}
+ .admin-enrollment-filters select,.admin-enrollment-filters .primary-action{height:42px}
+}

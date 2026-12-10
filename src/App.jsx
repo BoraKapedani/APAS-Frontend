@@ -739,6 +739,7 @@ export default function App() {
   const fullName = user?.full_name || "Student";
   const initials = fullName.split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
   const currentYear = performance.length ? performance[performance.length - 1].academic_year : "2026–2027";
+  const isStudent = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Student";
   const isAdmin = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Administrator";
   const isProfessor = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Professor";
   const isDirector = (typeof user?.role === "string" ? user.role : user?.role?.name) === "AcademicDirector";
@@ -971,7 +972,7 @@ export default function App() {
         <section className="modal-card avatar-picker-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title">
           <div className="modal-header"><div><span className="eyebrow">PERSONALIZO PROFILIN</span><h2 id="avatar-picker-title">Zgjidh avatarin tënd</h2><p>Avatarët e APAS ruhen në profilin tënd.</p></div><button type="button" className="modal-close" onClick={()=>setAvatarPickerOpen(false)}>×</button></div>
           <div className="avatar-gallery">
-            {profileAvatars.map(avatar=><button type="button" key={avatar.key} className={"avatar-choice "+(studentProfile?.profile_avatar_key===avatar.key?"selected":"")} onClick={()=>saveStudentAvatar(avatar.key)} disabled={avatarBusy}>
+            {profileAvatars.map(avatar=><button type="button" key={avatar.key} className={"avatar-choice "+(accountProfile?.profile_avatar_key===avatar.key?"selected":"")} onClick={()=>saveStudentAvatar(avatar.key)} disabled={avatarBusy}>
               <span className="avatar-choice-image" style={{background:avatar.color}}>{avatar.emoji}</span><span>{avatar.label}</span>
             </button>)}
           </div>

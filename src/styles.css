@@ -548,3 +548,70 @@ footer{padding-top:3px;font-size:10px}
  .admin-enrollment-filters{grid-template-columns:1fr}
  .admin-enrollment-filters select,.admin-enrollment-filters .primary-action{height:42px}
 }
+
+
+/* APAS data tables — compact, readable dark surfaces */
+.table-scroll{
+  border:1px solid #263750;border-radius:12px;
+  background:#101B2D;overflow:auto;
+  scrollbar-width:thin;scrollbar-color:#38506F #101B2D
+}
+.table-scroll::-webkit-scrollbar{height:8px;width:8px}
+.table-scroll::-webkit-scrollbar-track{background:#101B2D}
+.table-scroll::-webkit-scrollbar-thumb{background:#38506F;border-radius:8px}
+.table-scroll table{width:100%;border-collapse:separate;border-spacing:0;background:transparent}
+.table-scroll thead th{
+  position:sticky;top:0;z-index:1;
+  background:#17263C;color:#9FB2CB;
+  border-bottom:1px solid #30445F;
+  font-family:inherit;font-size:10px;font-weight:750;
+  letter-spacing:.45px;text-transform:uppercase;
+  padding:14px 13px;white-space:nowrap
+}
+.table-scroll tbody td{
+  background:transparent;color:#B8C7D9;
+  border-bottom:1px solid #22334A;
+  padding:13px;font-size:11px;line-height:1.45;
+  vertical-align:middle
+}
+.table-scroll tbody tr:last-child td{border-bottom:0}
+.table-scroll tbody tr:nth-child(even){background:#142238}
+.table-scroll tbody tr:hover{background:#1A2D48}
+.table-scroll td b{color:#E6EDF7;font-size:11px;font-weight:700}
+.table-scroll td small{color:#8197B2;font-size:9px}
+.table-scroll .empty-cell{
+  color:#91A3BA;text-align:center;padding:28px 14px;
+  background:#121E31
+}
+.table-scroll .status-pill{
+  border:1px solid transparent;border-radius:20px;
+  padding:5px 9px;font-size:9px;font-weight:750
+}
+.table-scroll .status-pill.passed{background:#153D39;border-color:#246256;color:#6EE7C1}
+.table-scroll .status-pill.failed{background:#48272D;border-color:#713743;color:#FDA4AF}
+.table-scroll .status-pill.pending{background:#49391F;border-color:#72572C;color:#FCD34D}
+.table-scroll .row-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.table-scroll .row-actions button,.table-scroll .row-action-button{
+  border:1px solid #345071;border-radius:7px;
+  background:#172B45;color:#BFDBFE;
+  padding:7px 10px;font:600 10px Manrope,sans-serif;
+  white-space:nowrap
+}
+.table-scroll .row-actions button:hover,.table-scroll .row-action-button:hover{
+  background:#1E3A5F;border-color:#3B82F6;color:#fff
+}
+.table-scroll .row-actions button.danger-action{
+  background:#3B252D;border-color:#71404C;color:#FDA4AF
+}
+.table-scroll .row-actions button:disabled{opacity:.45;cursor:not-allowed}
+.program-progress-panel .table-scroll table{min-width:560px}
+.program-progress-panel .table-scroll thead th{padding:11px 10px;font-size:9px}
+.program-progress-panel .table-scroll tbody td{padding:11px 10px;font-size:10px}
+.admin-enrollment-panel .table-scroll,
+.professor-panel .table-scroll{margin-top:16px}
+@media(max-width:760px){
+ .table-scroll{border-radius:10px}
+ .table-scroll thead th{padding:11px 10px;font-size:9px}
+ .table-scroll tbody td{padding:11px 10px;font-size:10px}
+ .table-scroll .row-actions{min-width:130px}
+}

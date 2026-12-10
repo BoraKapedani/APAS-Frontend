@@ -109,6 +109,7 @@ export default function App() {
   const [grades, setGrades] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [studentProfile, setStudentProfile] = useState(null);
+  const [accountProfile, setAccountProfile] = useState(null);
   const [profilePhotoPreview, setProfilePhotoPreview] = useState("");
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
@@ -154,6 +155,7 @@ export default function App() {
     setGrades([]);
     setEnrollments([]);
     setStudentProfile(null);
+    setAccountProfile(null);
     setProfessorAssignments([]);
     setDirectorDashboard(null);
     setProfessorCourseFilter("all");
@@ -180,6 +182,8 @@ export default function App() {
     try {
       const me = await apiRequest("/auth/me", activeToken);
       setUser(me);
+      const accountData = await apiRequest("/users/me/profile", activeToken);
+      setAccountProfile(accountData);
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
         setActivePage("Regjistrimet");
@@ -267,11 +271,12 @@ export default function App() {
     setAvatarBusy(true);
     setDataError("");
     try {
-      await apiRequest("/students/me/profile/avatar", token, {
+      await apiRequest("/users/me/profile/avatar", token, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ avatar_key: avatarKey })
       });
+      setAccountProfile(current => current ? { ...current, profile_avatar_key: avatarKey } : current);
       setStudentProfile(current => current ? { ...current, profile_avatar_key: avatarKey } : current);
       setAvatarPickerOpen(false);
       setProfilePhotoPreview("");
@@ -762,7 +767,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">MENUJA</div>
-      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
+      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Profili Im", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Profili Im", CircleUserRound]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Profili Im", CircleUserRound]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <a className="nav-item" href="#" onClick={e=>e.preventDefault()}><Settings size={18}/>Cilësimet</a>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>Dil</button>
@@ -973,6 +978,25 @@ export default function App() {
           <div className="avatar-picker-footer"><button type="button" className="secondary-button" onClick={()=>saveStudentAvatar(null)} disabled={avatarBusy}>Përdor inicialet</button><span>{avatarBusy?"Duke ruajtur...":"Përzgjedhja ruhet automatikisht."}</span></div>
         </section>
       </div>}
+      {activePage === "Profili Im" && !studentProfile && <section className="student-profile-layout">
+        <article className="panel student-profile-hero">
+          <div className="student-profile-cover" />
+          <div className="student-profile-identity">
+            <div className="student-profile-photo-wrap">
+              {accountProfile?.profile_avatar_key && profileAvatars.some(item=>item.key===accountProfile.profile_avatar_key)
+                ? <div className="student-profile-photo student-profile-avatar" style={{background:profileAvatars.find(item=>item.key===accountProfile.profile_avatar_key).color}}>{profileAvatars.find(item=>item.key===accountProfile.profile_avatar_key).emoji}</div>
+                : <div className="student-profile-photo student-profile-photo-placeholder">{(accountProfile?.full_name||fullName).trim().split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</div>}
+              <button type="button" className="profile-avatar-action" title="Zgjidh avatar nga APAS" onClick={()=>setAvatarPickerOpen(true)}><Star size={15}/></button>
+            </div>
+            <div className="student-profile-name"><span className="eyebrow">PROFILI I LLOGARISË</span><h2>{accountProfile?.full_name||fullName}</h2><p>{accountProfile?.role_name||user?.role||"Përdorues"}</p><span className="student-profile-status"><i/> Llogari aktive</span></div>
+          </div>
+          <div className="student-profile-photo-note">Zgjidh një avatar nga galeria e APAS ose përdor inicialet.</div>
+        </article>
+        <section className="panel student-profile-section">
+          <div className="student-profile-section-heading"><div><span className="eyebrow">TË DHËNAT E LLOGARISË</span><h3>Informacion personal</h3></div><CircleUserRound size={20}/></div>
+          <div className="student-profile-info-grid"><div><span>Emri i plotë</span><strong>{accountProfile?.full_name||fullName}</strong></div><div><span>Email</span><strong>{accountProfile?.email||user?.email||"—"}</strong></div><div><span>Roli në sistem</span><strong>{accountProfile?.role_name||user?.role||"—"}</strong></div></div>
+        </section>
+      </section>}
       {activePage === "Profili Im" && <section className="student-profile-layout">
         <article className="panel student-profile-hero">
           <div className="student-profile-cover" />

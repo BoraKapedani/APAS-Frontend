@@ -987,3 +987,93 @@ footer{padding-top:3px;font-size:10px}
   .profile .avatar{width:34px;height:34px;flex-basis:34px}
   .profile>div:last-child{display:none}
 }
+
+
+/* APAS Login — Fintech Data First */
+.login-page{
+  position:relative;
+  isolation:isolate;
+  min-height:100vh;
+  overflow:hidden;
+  padding:32px 20px;
+  background:
+    radial-gradient(ellipse at 18% 18%,#173b68 0,transparent 38%),
+    radial-gradient(ellipse at 86% 82%,#12324b 0,transparent 34%),
+    #0B1120;
+}
+.login-page::before,.login-page::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:360px;height:360px;
+  border:1px solid #29476b55;
+  border-radius:50%;
+  pointer-events:none;
+}
+.login-page::before{top:-230px;right:-110px;box-shadow:0 0 0 38px #1c3b5a18,0 0 0 78px #1c3b5a12}
+.login-page::after{bottom:-265px;left:-130px;box-shadow:0 0 0 42px #1c3b5a14,0 0 0 84px #1c3b5a0d}
+.login-card{
+  position:relative;
+  width:min(100%,460px);
+  padding:38px 38px 30px;
+  border:1px solid #2A3D58;
+  border-radius:20px;
+  background:linear-gradient(155deg,#142239 0%,#101B2D 100%);
+  box-shadow:0 28px 90px #0008, inset 0 1px 0 #ffffff08;
+}
+.login-card::before{
+  content:"";
+  position:absolute;top:-1px;left:38px;right:38px;height:2px;
+  border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,transparent,#3B82F6,#60A5FA,transparent);
+}
+.login-brand{gap:14px;margin-bottom:44px}
+.login-brand .brand-logo{
+  width:48px;height:48px;border-radius:14px;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#2563EB,#3B82F6);
+  box-shadow:0 8px 24px #2563eb40;
+}
+.login-brand b{font-size:21px;letter-spacing:1.8px}
+.login-brand small{font-size:10px;letter-spacing:.1px}
+.login-heading .eyebrow{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#60A5FA}
+.login-heading h1{font-size:27px;line-height:1.22;letter-spacing:-.9px;margin:10px 0 9px}
+.login-heading p{font-size:12px;line-height:1.65;margin:0 0 28px}
+.login-form{gap:10px}
+.login-form label{font-size:11px;font-weight:700;color:#C7D5E7;margin-top:4px}
+.login-input{
+  height:49px;padding:0 14px;gap:11px;
+  border:1px solid #30445F;border-radius:10px;
+  background:#0C1728;color:#8198B5;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.login-input:focus-within{background:#0D1A2D;border-color:#3B82F6;box-shadow:0 0 0 3px #3B82F622}
+.login-input input{font-size:12px;color:#E6EDF7}
+.login-input input::placeholder{color:#647994;opacity:1}
+.password-toggle{font-size:10px;padding:7px 2px}
+.password-toggle:hover{color:#BFDBFE}
+.login-submit{
+  height:49px;margin-top:12px;border-radius:10px;
+  background:linear-gradient(100deg,#2563EB,#3B82F6);
+  box-shadow:0 9px 24px #2563eb30;
+  font-size:12px;font-weight:800;letter-spacing:.2px;
+}
+.login-submit:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 28px #2563eb45}
+.login-submit:active:not(:disabled){transform:translateY(0)}
+.login-submit:disabled{opacity:.65;box-shadow:none}
+.login-error{font-size:11px;line-height:1.5;border-radius:9px}
+.login-foot{
+  max-width:310px;margin:22px auto 0;
+  font-size:9px;line-height:1.7;color:#8296B1;
+}
+.login-input:has(input:focus-visible){outline:2px solid #60A5FA;outline-offset:2px}
+@media(max-width:520px){
+  .login-page{padding:22px 16px}
+  .login-card{padding:31px 23px 25px;border-radius:17px}
+  .login-brand{margin-bottom:36px}
+  .login-heading h1{font-size:24px}
+  .login-card::before{left:24px;right:24px}
+}
+@media(prefers-reduced-motion:reduce){
+  .login-input,.login-submit{transition:none}
+}

@@ -978,7 +978,7 @@ export default function App() {
           <div className="avatar-picker-footer"><button type="button" className="secondary-button" onClick={()=>saveStudentAvatar(null)} disabled={avatarBusy}>Përdor inicialet</button><span>{avatarBusy?"Duke ruajtur...":"Përzgjedhja ruhet automatikisht."}</span></div>
         </section>
       </div>}
-      {activePage === "Profili Im" && !studentProfile && <section className="student-profile-layout">
+      {activePage === "Profili Im" && !isStudent && <section className="student-profile-layout">
         <article className="panel student-profile-hero">
           <div className="student-profile-cover" />
           <div className="student-profile-identity">
@@ -994,10 +994,10 @@ export default function App() {
         </article>
         <section className="panel student-profile-section">
           <div className="student-profile-section-heading"><div><span className="eyebrow">TË DHËNAT E LLOGARISË</span><h3>Informacion personal</h3></div><CircleUserRound size={20}/></div>
-          <div className="student-profile-info-grid"><div><span>Emri i plotë</span><strong>{accountProfile?.full_name||fullName}</strong></div><div><span>Email</span><strong>{accountProfile?.email||user?.email||"—"}</strong></div><div><span>Roli në sistem</span><strong>{accountProfile?.role_name||user?.role||"—"}</strong></div></div>
+          <div className="student-profile-info-grid"><div><span>Emri i plotë</span><strong>{accountProfile?.full_name||fullName}</strong></div><div><span>Email</span><strong>{accountProfile?.email||user?.email||"—"}</strong></div><div><span>Roli në sistem</span><strong>{accountProfile?.role_name||user?.role||"—"}</strong></div>{(accountProfile?.role_name==="Professor"||accountProfile?.role_name==="AcademicDirector")&&<div><span>Departamenti</span><strong>{accountProfile?.department_name||"Nuk është caktuar"}</strong></div>}{accountProfile?.role_name==="Administrator"&&<div><span>Fusha e aksesit</span><strong>Administrimi i sistemit APAS</strong></div>}</div>
         </section>
       </section>}
-      {activePage === "Profili Im" && <section className="student-profile-layout">
+      {activePage === "Profili Im" && isStudent && <section className="student-profile-layout">
         <article className="panel student-profile-hero">
           <div className="student-profile-cover" />
           <div className="student-profile-identity">

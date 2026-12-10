@@ -9,7 +9,7 @@ import {
   Tooltip, XAxis, YAxis
 } from "recharts";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1";
 const nav = [
   ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen],
   ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined], ["Njoftimet", Bell]

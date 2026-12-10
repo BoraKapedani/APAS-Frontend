@@ -1652,3 +1652,38 @@ footer{
 @media(prefers-reduced-motion:reduce){
   .refresh-button{transition:none}
 }
+
+
+/* Student profile — centered identity and clear information sections */
+.student-profile-layout{display:grid;gap:16px;margin:2px 0 24px}
+.student-profile-hero,.student-profile-section{position:relative;overflow:hidden;border:1px solid var(--apas-border);border-radius:16px;background:linear-gradient(145deg,#14243A 0%,#101B2D 72%);box-shadow:0 12px 30px #02081735}
+.student-profile-hero{padding:0 26px 22px}
+.student-profile-cover{height:118px;margin:0 -26px;background:radial-gradient(ellipse at 50% 0%,#3677C655 0,transparent 62%),linear-gradient(115deg,#172F4D,#14243A 52%,#1B3555);border-bottom:1px solid #2B4564}
+.student-profile-identity{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:-58px;position:relative}
+.student-profile-photo-wrap{width:116px;height:116px;position:relative;padding:5px;border-radius:50%;background:#14243A;border:1px solid #477DBB;box-shadow:0 8px 24px #02081770}
+.student-profile-photo{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.student-profile-photo-placeholder{display:grid;place-items:center;background:linear-gradient(145deg,#28558A,#172F4D);color:#EAF3FF;font-size:32px;font-weight:800;letter-spacing:1px}
+.profile-photo-action{position:absolute;right:0;bottom:1px;width:34px;height:34px;display:grid;place-items:center;border:2px solid #14243A;border-radius:50%;background:#3B82F6;color:white;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.profile-photo-action:hover{background:#60A5FA;transform:translateY(-2px)}
+.profile-photo-action input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.student-profile-name{margin-top:15px}
+.student-profile-name .eyebrow{color:#75A9F2}
+.student-profile-name h2{margin:7px 0 5px;color:var(--apas-text);font-size:clamp(21px,2.4vw,27px);font-weight:800;letter-spacing:-.7px}
+.student-profile-name p{margin:0;color:#A9BAD0;font-size:11px}
+.student-profile-name p span{padding:0 5px;color:#5D7FA8}
+.student-profile-status{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:6px 10px;border:1px solid #285B4B;border-radius:30px;background:#12352F;color:#8CE0BD;font-size:9px;font-weight:750}
+.student-profile-status i{width:6px;height:6px;border-radius:50%;background:#55C99A}
+.student-profile-photo-note{margin-top:15px;text-align:center;color:#7489A4;font-size:9px}
+.student-profile-section{padding:21px 23px}
+.student-profile-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:15px;border-bottom:1px solid #263750;color:#70A8F2}
+.student-profile-section-heading h3{margin:5px 0 0;color:#E6EDF7;font-size:15px;font-weight:800}
+.student-profile-section-heading .eyebrow{color:#789FCF}
+.student-profile-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:0}
+.student-profile-info-grid>div{display:grid;gap:7px;min-width:0;padding:16px 2px;border-bottom:1px solid #22344B}
+.student-profile-info-grid>div:nth-last-child(-n+2){border-bottom:0}
+.student-profile-info-grid span,.student-profile-program span{color:#8298B4;font-size:9px;font-weight:750;letter-spacing:.55px;text-transform:uppercase}
+.student-profile-info-grid strong{color:#E2EBF7;font-size:11px;font-weight:700;overflow-wrap:anywhere}
+.student-profile-program{display:grid;gap:8px;margin:17px 0 3px;padding:16px 18px;border:1px solid #2B4564;border-radius:11px;background:linear-gradient(110deg,#1A3454,#172A43)}
+.student-profile-program strong{color:#EAF3FF;font-size:15px;font-weight:800}
+@media(max-width:600px){.student-profile-hero{padding:0 16px 18px}.student-profile-cover{margin:0 -16px;height:98px}.student-profile-identity{margin-top:-51px}.student-profile-photo-wrap{width:104px;height:104px}.student-profile-section{padding:17px 15px}.student-profile-info-grid{grid-template-columns:1fr}.student-profile-info-grid>div:nth-last-child(2){border-bottom:1px solid #22344B}.student-profile-info-grid>div:last-child{border-bottom:0}.student-profile-name h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.profile-photo-action{transition:none}}

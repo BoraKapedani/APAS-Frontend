@@ -1216,3 +1216,165 @@ footer{padding-top:3px;font-size:10px}
   .profile-details>div:nth-last-child(-n+2){border-bottom:1px solid #263750}
   .profile-details>div:last-child{border-bottom:0}
 }
+
+
+/* APAS Professor Workspace — course and grade management */
+.professor-panel{
+  padding:20px;
+  border-radius:16px;
+}
+.professor-panel .admin-enrollment-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding-bottom:18px;
+  margin-bottom:18px;
+  border-bottom:1px solid #263750;
+}
+.professor-panel .admin-enrollment-heading h2{
+  margin:0 0 6px;
+  color:#E6EDF7;
+  font-size:16px;
+  letter-spacing:-.25px;
+}
+.professor-panel .admin-enrollment-heading p{
+  margin:0;
+  color:#91A3BA;
+  font-size:11px;
+}
+.professor-panel .admin-enrollment-heading select{
+  min-width:min(280px,100%);
+  min-height:40px;
+  padding:0 34px 0 12px;
+  border:1px solid #304764;
+  border-radius:9px;
+  background:#0E192A;
+  color:#D5E0EE;
+  font:inherit;
+  font-size:11px;
+}
+.professor-course-card{
+  position:relative;
+  overflow:hidden;
+  margin:0 0 15px;
+  padding:18px;
+  border:1px solid #2A405D;
+  border-radius:13px;
+  background:linear-gradient(145deg,#14243A,#111E30);
+  box-shadow:0 7px 20px #0002;
+}
+.professor-course-card:last-of-type{margin-bottom:0}
+.professor-course-card::before{
+  content:"";
+  position:absolute;top:0;left:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,#3B82F6,#60A5FA);
+}
+.professor-course-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  padding:0 0 15px 4px;
+  margin-bottom:14px;
+  border-bottom:1px solid #263750;
+}
+.professor-course-heading .eyebrow{
+  display:block;
+  margin-bottom:7px;
+  color:#60A5FA;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.7px;
+}
+.professor-course-heading h3{
+  margin:0 0 6px;
+  color:#E6EDF7;
+  font-size:15px;
+  line-height:1.4;
+  letter-spacing:-.2px;
+}
+.professor-course-heading p{
+  margin:0;
+  color:#91A3BA;
+  font-size:10px;
+}
+.professor-course-heading .status-pill{
+  flex:0 0 auto;
+  padding:6px 9px;
+  border:1px solid #31527A;
+  border-radius:7px;
+  background:#172D4A;
+  color:#93C5FD;
+  font-size:9px;
+  font-weight:750;
+}
+.professor-student-table{min-width:520px}
+.professor-student-table th{
+  background:#192A42;
+  color:#A8BED9;
+  font-size:9px;
+  letter-spacing:.35px;
+  text-transform:uppercase;
+}
+.professor-student-table td{padding-top:12px;padding-bottom:12px}
+.professor-student-table td b{color:#E6EDF7;font-size:11px}
+.professor-student-table td:nth-child(3){color:#C6D8EC;font-weight:650}
+.professor-student-table .row-action-button{
+  min-height:31px;
+  padding:6px 10px;
+  border:1px solid #315B91;
+  border-radius:8px;
+  background:#19365A;
+  color:#BFDBFE;
+  font-size:10px;
+  font-weight:750;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.professor-student-table .row-action-button:hover{
+  background:#214979;
+  border-color:#60A5FA;
+  transform:translateY(-1px);
+}
+.professor-panel .admin-table-note{
+  margin:16px 2px 0;
+  padding:11px 13px;
+  border:1px solid #29415F;
+  border-radius:9px;
+  background:#101D30;
+  color:#91A8C4;
+  font-size:10px;
+  line-height:1.6;
+}
+.professor-panel>.empty-cell{
+  padding:34px 18px;
+  border:1px dashed #304764;
+  border-radius:11px;
+  background:#101D30;
+  color:#91A3BA;
+  text-align:center;
+  font-size:11px;
+}
+.professor-grade-modal .modal-heading{
+  border-bottom:1px solid #263750;
+}
+.professor-grade-modal .modal-hint{
+  color:#91A3BA;
+  line-height:1.5;
+}
+@media(max-width:650px){
+  .professor-panel{padding:15px}
+  .professor-panel .admin-enrollment-heading{
+    align-items:stretch;
+    flex-direction:column;
+  }
+  .professor-panel .admin-enrollment-heading select{width:100%;min-width:0}
+  .professor-course-card{padding:15px 12px}
+  .professor-course-heading{gap:10px}
+  .professor-course-heading h3{font-size:14px}
+  .professor-course-heading .status-pill{font-size:8px;padding:5px 7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .professor-student-table .row-action-button{transition:none}
+}

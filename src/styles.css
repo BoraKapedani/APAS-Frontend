@@ -870,3 +870,120 @@ footer{padding-top:3px;font-size:10px}
   .brand small{font-size:8px}
   .main-content{margin:0}
 }
+
+
+/* APAS topbar refinement — academic context and account identity */
+.topbar{
+  min-height:84px;
+  height:84px;
+  gap:18px;
+  border-bottom:1px solid #263750;
+}
+.topbar>div:first-child{min-width:0}
+.topbar>div:first-child .eyebrow{
+  display:block;
+  color:#6F88A8;
+  font-size:9px;
+  letter-spacing:1.65px;
+  line-height:1.4;
+}
+.topbar>div:first-child strong{
+  color:#E6EDF7;
+  font-size:13px;
+  font-weight:750;
+  letter-spacing:-.2px;
+  margin-top:5px;
+}
+.top-actions{
+  gap:12px;
+  flex:0 0 auto;
+}
+.academic-year{
+  min-height:40px;
+  gap:9px;
+  padding:0 13px;
+  border:1px solid #2A405D;
+  border-radius:11px;
+  background:linear-gradient(145deg,#17263C,#121E31);
+  color:#91A3BA;
+  font-size:10px;
+  box-shadow:0 3px 12px #0002,0 1px 0 #FFFFFF08 inset;
+}
+.academic-year>svg:first-child{color:#76AFFF}
+.academic-year b{
+  color:#E6EDF7;
+  font-size:10px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.academic-year>svg:last-child{color:#7188A7}
+.bell{
+  width:40px;height:40px;
+  display:grid;place-items:center;
+  border:1px solid #2A405D;
+  border-radius:11px;
+  background:#121E31;
+  color:#A8B8CD;
+  box-shadow:0 3px 12px #0002;
+}
+.bell:hover{
+  background:#1A2B43;
+  border-color:#3B82F6;
+  color:#BFDBFE;
+  transform:translateY(-1px);
+}
+.profile{
+  min-height:48px;
+  gap:11px;
+  padding:5px 11px 5px 6px;
+  border:1px solid #263B55;
+  border-radius:13px;
+  background:linear-gradient(145deg,#17263C,#121E31);
+  box-shadow:0 3px 12px #0002,0 1px 0 #FFFFFF08 inset;
+}
+.profile .avatar{
+  width:35px;height:35px;flex:0 0 35px;
+  border:1px solid #3A5B83;
+  background:linear-gradient(145deg,#1D3A60,#244A78);
+  color:#C7DFFF;
+  font-size:10px;
+}
+.profile>div:last-child{min-width:0}
+.profile b{
+  max-width:145px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:#E6EDF7;
+  font-size:10px;font-weight:800;
+  line-height:1.35;
+}
+.profile small{
+  color:#8297B2;
+  font-size:9px;
+  margin-top:4px;
+  line-height:1.2;
+}
+@media(max-width:900px){
+  .topbar{gap:10px}
+  .top-actions{gap:8px}
+  .academic-year{padding:0 10px;gap:6px}
+  .profile{padding-right:8px;gap:8px}
+  .profile b{max-width:105px}
+}
+@media(max-width:600px){
+  .topbar{
+    min-height:68px;height:68px;
+    gap:8px;
+  }
+  .topbar>div:first-child .eyebrow{font-size:8px;letter-spacing:1.1px}
+  .topbar>div:first-child strong{font-size:11px;margin-top:3px}
+  .top-actions{gap:7px}
+  .academic-year{display:none}
+  .bell{width:36px;height:36px;border-radius:10px}
+  .profile{
+    min-height:40px;
+    padding:2px;
+    border:0;background:transparent;box-shadow:none;
+  }
+  .profile .avatar{width:34px;height:34px;flex-basis:34px}
+  .profile>div:last-child{display:none}
+}

@@ -615,3 +615,116 @@ footer{padding-top:3px;font-size:10px}
  .table-scroll tbody td{padding:11px 10px;font-size:10px}
  .table-scroll .row-actions{min-width:130px}
 }
+
+
+/* APAS modal system — consistent dark glass surfaces */
+.modal-backdrop{
+  background:rgba(3,9,20,.78);
+  backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px);
+  padding:22px;
+  animation:apas-overlay-in .18s ease-out
+}
+.enrollment-modal{
+  width:min(100%,480px);
+  max-height:min(88vh,820px);
+  overflow-y:auto;
+  background:linear-gradient(155deg,#17263C,#111C2E 72%);
+  border:1px solid #304764;
+  border-radius:18px;
+  padding:26px;
+  color:#E6EDF7;
+  box-shadow:0 28px 90px #0009,0 1px 0 #ffffff0a inset;
+  animation:apas-modal-in .2s ease-out
+}
+.enrollment-modal.delete-modal{max-width:430px}
+.modal-heading{
+  align-items:center;
+  padding-bottom:17px;
+  border-bottom:1px solid #263750;
+  margin-bottom:19px
+}
+.modal-heading h2,.delete-modal-copy h2{
+  color:#F1F5FB;font:800 19px/1.25 Manrope,sans-serif;
+  letter-spacing:-.45px
+}
+.modal-heading .eyebrow{color:#60A5FA}
+.modal-close{
+  flex:0 0 34px;width:34px;height:34px;
+  background:#1C2D45;border:1px solid #304764;
+  color:#AFC2D9;border-radius:10px;
+  font:400 21px Manrope,sans-serif;
+  transition:all .18s ease
+}
+.modal-close:hover{background:#263D5B;border-color:#4B78B4;color:#fff}
+.enrollment-modal form{gap:15px}
+.enrollment-modal label{
+  color:#B9C9DC;font:650 11px Manrope,sans-serif;
+  gap:8px
+}
+.enrollment-modal input,.enrollment-modal select,
+.enrollment-modal textarea,
+.professor-grade-modal input,.professor-grade-modal select{
+  width:100%;min-width:0;min-height:43px;
+  border:1px solid #304764;border-radius:10px;
+  background:#0D192A;color:#E6EDF7;
+  padding:10px 12px;font:500 12px Manrope,sans-serif;
+  outline:none;transition:border-color .18s,box-shadow .18s
+}
+.enrollment-modal input::placeholder,.enrollment-modal textarea::placeholder{color:#7186A1}
+.enrollment-modal input:focus,.enrollment-modal select:focus,
+.enrollment-modal textarea:focus,.professor-grade-modal input:focus,
+.professor-grade-modal select:focus{
+  border-color:#3B82F6;box-shadow:0 0 0 3px #3B82F626
+}
+.enrollment-modal select option,.professor-grade-modal select option{
+  background:#121E31;color:#E6EDF7
+}
+.enrollment-modal .modal-hint{color:#91A3BA;font-size:10px;line-height:1.6}
+.enrollment-modal .modal-actions{
+  border-top:1px solid #263750;
+  padding-top:17px;margin-top:7px
+}
+.enrollment-modal .secondary-action{
+  min-height:40px;background:#1A2A40;
+  border:1px solid #38516F;color:#C6D5E7;
+  border-radius:9px;padding:0 16px
+}
+.enrollment-modal .secondary-action:hover{background:#243A56;border-color:#4B78B4}
+.enrollment-modal .primary-action,.enrollment-modal .delete-confirm-button{
+  min-height:40px;border:0;border-radius:9px;
+  padding:0 17px;font:700 11px Manrope,sans-serif;
+  background:linear-gradient(110deg,#1D4ED8,#3B82F6);
+  color:white;box-shadow:0 7px 18px #2563eb30
+}
+.enrollment-modal .primary-action:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.delete-modal-icon{
+  background:#3A222D;border:1px solid #75404D;
+  color:#FDA4AF;border-radius:16px
+}
+.delete-modal-copy h2{margin:8px 0 10px}
+.delete-modal-copy p{color:#A5B6CB;font-size:11px;line-height:1.7}
+.delete-modal-copy p strong{color:#F1F5FB}
+.enrollment-modal .delete-confirm-button{
+  background:linear-gradient(110deg,#B8324A,#E04D64);
+  box-shadow:0 7px 18px #B8324A30
+}
+.enrollment-modal .delete-confirm-button:hover{filter:brightness(1.12)}
+.professor-grade-form{
+  background:#121E31;border-color:#304764
+}
+.professor-grade-form h3{color:#E6EDF7}
+.professor-grade-form label{color:#B9C9DC}
+.professor-grade-form select{background:#0D192A;border-color:#304764;color:#E6EDF7}
+@keyframes apas-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes apas-modal-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){
+ .modal-backdrop{padding:12px;align-items:end}
+ .enrollment-modal{width:100%;max-height:88vh;padding:21px;border-radius:17px 17px 12px 12px}
+ .modal-heading h2,.delete-modal-copy h2{font-size:17px}
+ .enrollment-modal .modal-actions{flex-wrap:wrap}
+ .enrollment-modal .modal-actions button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){
+ .modal-backdrop,.enrollment-modal{animation:none}
+}

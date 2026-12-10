@@ -96,7 +96,8 @@ export default function App() {
   const [performance, setPerformance] = useState([]);
   const [grades, setGrades] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
-  const [studentProfile, setStudentProfile] = useState(null);\n  const [profilePhotoPreview, setProfilePhotoPreview] = useState("");
+  const [studentProfile, setStudentProfile] = useState(null);
+  const [profilePhotoPreview, setProfilePhotoPreview] = useState("");
   const [professorAssignments, setProfessorAssignments] = useState([]);
   const [directorDashboard, setDirectorDashboard] = useState(null);
   const [directorFilters, setDirectorFilters] = useState({ academic_year_id: "all", semester_id: "all", program_id: "all" });

@@ -16,6 +16,18 @@ const nav = [
   ["Regjistrimet", ClipboardList], ["Raportet", Activity]
 ];
 const gradeColors = ["#3478d4", "#76a9ed", "#31a879", "#e7a34b", "#9879d5", "#e47777", "#78909c"];
+const profileAvatars = [
+  { key: "blue", label: "Blu", emoji: "🎓", color: "#28558A" },
+  { key: "violet", label: "Vjollcë", emoji: "🦉", color: "#6546A5" },
+  { key: "teal", label: "Jeshile", emoji: "🌿", color: "#167C75" },
+  { key: "amber", label: "Ari", emoji: "📚", color: "#9A681C" },
+  { key: "rose", label: "Rozë", emoji: "🌸", color: "#A64F75" },
+  { key: "slate", label: "Gri", emoji: "💡", color: "#52677F" },
+  { key: "scholar", label: "Studiues", emoji: "🧑‍🎓", color: "#315A83" },
+  { key: "reader", label: "Lexues", emoji: "📖", color: "#426B61" },
+  { key: "analyst", label: "Analist", emoji: "📊", color: "#405C9B" },
+  { key: "graduate", label: "Diplomuar", emoji: "🏅", color: "#87652F" }
+];
 
 async function apiRequest(path, token, options = {}) {
   const response = await fetch(API_BASE + path, {
@@ -98,6 +110,8 @@ export default function App() {
   const [enrollments, setEnrollments] = useState([]);
   const [studentProfile, setStudentProfile] = useState(null);
   const [profilePhotoPreview, setProfilePhotoPreview] = useState("");
+  const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
   const [professorAssignments, setProfessorAssignments] = useState([]);
   const [directorDashboard, setDirectorDashboard] = useState(null);
   const [directorFilters, setDirectorFilters] = useState({ academic_year_id: "all", semester_id: "all", program_id: "all" });
@@ -248,6 +262,25 @@ export default function App() {
   useEffect(() => {
     if (token) loadDashboard(token);
   }, [token, loadDashboard]);
+
+  async function saveStudentAvatar(avatarKey) {
+    setAvatarBusy(true);
+    setDataError("");
+    try {
+      await apiRequest("/students/me/profile/avatar", token, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ avatar_key: avatarKey })
+      });
+      setStudentProfile(current => current ? { ...current, profile_avatar_key: avatarKey } : current);
+      setAvatarPickerOpen(false);
+      setProfilePhotoPreview("");
+    } catch (err) {
+      setDataError(err.message || "Avatari nuk u ruajt.");
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
 
   async function handleLogin(email, password) {
     setBusy(true);
@@ -929,6 +962,17 @@ export default function App() {
         </article>
         <p className="analysis-note">Shënim: Mesatarja e notave në kartën e parë është aritmetike; grafiku i ecurisë përdor mesataren e ponderuar sipas krediteve ECTS. Norma e kalueshmërisë llogaritet mbi notat e regjistruara.</p>
       </section>}
+      {avatarPickerOpen && <div className="modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setAvatarPickerOpen(false);}}>
+        <section className="modal-card avatar-picker-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title">
+          <div className="modal-header"><div><span className="eyebrow">PERSONALIZO PROFILIN</span><h2 id="avatar-picker-title">Zgjidh avatarin tënd</h2><p>Avatarët e APAS ruhen në profilin tënd.</p></div><button type="button" className="modal-close" onClick={()=>setAvatarPickerOpen(false)}>×</button></div>
+          <div className="avatar-gallery">
+            {profileAvatars.map(avatar=><button type="button" key={avatar.key} className={"avatar-choice "+(studentProfile?.profile_avatar_key===avatar.key?"selected":"")} onClick={()=>saveStudentAvatar(avatar.key)} disabled={avatarBusy}>
+              <span className="avatar-choice-image" style={{background:avatar.color}}>{avatar.emoji}</span><span>{avatar.label}</span>
+            </button>)}
+          </div>
+          <div className="avatar-picker-footer"><button type="button" className="secondary-button" onClick={()=>saveStudentAvatar(null)} disabled={avatarBusy}>Përdor inicialet</button><span>{avatarBusy?"Duke ruajtur...":"Përzgjedhja ruhet automatikisht."}</span></div>
+        </section>
+      </div>}
       {activePage === "Profili Im" && <section className="student-profile-layout">
         <article className="panel student-profile-hero">
           <div className="student-profile-cover" />
@@ -936,7 +980,10 @@ export default function App() {
             <div className="student-profile-photo-wrap">
               {profilePhotoPreview
                 ? <img className="student-profile-photo" src={profilePhotoPreview} alt="Foto e profilit" />
-                : <div className="student-profile-photo student-profile-photo-placeholder">{(studentProfile?.full_name||fullName).trim().split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</div>}
+                : studentProfile?.profile_avatar_key && profileAvatars.find(item => item.key === studentProfile.profile_avatar_key)
+                  ? <div className="student-profile-photo student-profile-avatar" style={{background:profileAvatars.find(item => item.key === studentProfile.profile_avatar_key).color}}>{profileAvatars.find(item => item.key === studentProfile.profile_avatar_key).emoji}</div>
+                  : <div className="student-profile-photo student-profile-photo-placeholder">{(studentProfile?.full_name||fullName).trim().split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</div>}
+              <button type="button" className="profile-avatar-action" title="Zgjidh avatar nga APAS" onClick={()=>setAvatarPickerOpen(true)}><Star size={15}/></button>
               <label className="profile-photo-action" title="Zgjidh foto profili">
                 <Camera size={16}/>
                 <input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{
@@ -957,7 +1004,7 @@ export default function App() {
               <span className="student-profile-status"><i/> Llogari aktive</span>
             </div>
           </div>
-          <div className="student-profile-photo-note">Foto profili · JPG, PNG ose WEBP · Maksimumi 5 MB</div>
+          <div className="student-profile-photo-note">Foto personale ose avatar nga galeria APAS · JPG, PNG ose WEBP deri në 5 MB</div>
         </article>
         <section className="panel student-profile-section">
           <div className="student-profile-section-heading"><div><span className="eyebrow">TË DHËNAT E LLOGARISË</span><h3>Informacion personal</h3></div><CircleUserRound size={20}/></div>

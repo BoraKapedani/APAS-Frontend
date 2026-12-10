@@ -1378,3 +1378,185 @@ footer{padding-top:3px;font-size:10px}
 @media(prefers-reduced-motion:reduce){
   .professor-student-table .row-action-button{transition:none}
 }
+
+
+/* APAS admin workspace refinement — dark fintech system */
+.admin-enrollments-panel{
+  padding:24px;
+  border:1px solid #263750;
+  border-radius:16px;
+  background:linear-gradient(145deg,#121E31 0%,#101B2D 100%);
+  box-shadow:0 14px 34px #050B1626;
+}
+.admin-enrollments-panel .admin-enrollment-heading{
+  padding-bottom:17px;
+  border-bottom:1px solid #263750;
+  margin-bottom:18px;
+}
+.admin-enrollments-panel .admin-enrollment-heading h2{
+  color:#E6EDF7;
+  font-size:16px;
+  font-weight:750;
+  letter-spacing:-.25px;
+}
+.admin-enrollments-panel .admin-enrollment-heading p{
+  color:#91A3BA;
+  font-size:11px;
+}
+.admin-enrollments-panel .primary-action{
+  min-height:37px;
+  padding:9px 14px;
+  border:1px solid #4B8FE8;
+  border-radius:9px;
+  background:linear-gradient(135deg,#3478D4,#2563B8);
+  box-shadow:0 5px 14px #2563B833;
+  color:#F8FBFF;
+  font-size:10px;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.admin-enrollments-panel .primary-action:hover{
+  background:linear-gradient(135deg,#4389E8,#2F70CC);
+  box-shadow:0 7px 18px #2563B844;
+  transform:translateY(-1px);
+}
+.admin-enrollment-filters{
+  grid-template-columns:minmax(220px,1.55fr) minmax(160px,1fr) minmax(160px,1fr);
+  gap:10px;
+  margin:0 0 16px;
+}
+.admin-enrollment-filters input,
+.admin-enrollment-filters select{
+  height:40px;
+  border:1px solid #30445F;
+  border-radius:9px;
+  background:#0E192A;
+  color:#DCE7F5;
+  font-family:Manrope,sans-serif;
+  font-size:10px;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.admin-enrollment-filters input::placeholder{color:#71849D}
+.admin-enrollment-filters input:focus,
+.admin-enrollment-filters select:focus{
+  border-color:#3B82F6;
+  box-shadow:0 0 0 3px #3B82F622;
+}
+.admin-enrollments-panel .table-scroll{
+  overflow:auto;
+  border:1px solid #263750;
+  border-radius:11px;
+  background:#0E192A;
+}
+.admin-enrollment-panel .table-scroll{max-width:100%}
+.admin-enrollment-table{min-width:900px;border-collapse:separate;border-spacing:0}
+.admin-enrollment-table th{
+  padding:13px 11px;
+  border-bottom:1px solid #30445F;
+  background:#17263C;
+  color:#AFC2DA;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.55px;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.admin-enrollment-table td{
+  padding:12px 11px;
+  border-bottom:1px solid #22344B;
+  background:transparent;
+  color:#B9C9DC;
+  font-size:10px;
+  vertical-align:middle;
+}
+.admin-enrollment-table tbody tr:last-child td{border-bottom:0}
+.admin-enrollment-table tbody tr:hover td{background:#172840}
+.admin-enrollment-table td b{color:#E6EDF7;font-size:10px;font-weight:700}
+.admin-enrollment-table td small{
+  display:block;
+  margin-top:4px;
+  color:#8195AF;
+  font-size:9px;
+}
+.admin-enrollment-table .status-pill{
+  display:inline-flex;
+  align-items:center;
+  padding:5px 8px;
+  border:1px solid #285B4B;
+  border-radius:20px;
+  background:#12352F;
+  color:#79D6B0;
+  font-size:9px;
+  font-weight:750;
+}
+.admin-enrollment-table .status-pill.failed{
+  border-color:#67404A;
+  background:#38232D;
+  color:#F0A0AA;
+}
+.admin-enrollments-panel .row-actions{gap:6px;flex-wrap:wrap}
+.admin-enrollments-panel .row-actions button{
+  min-height:29px;
+  padding:6px 9px;
+  border:1px solid #34516F;
+  border-radius:7px;
+  background:#172A42;
+  color:#B9D7FA;
+  font-family:Manrope,sans-serif;
+  font-size:9px;
+  font-weight:700;
+  transition:background .18s ease,border-color .18s ease;
+}
+.admin-enrollments-panel .row-actions button:hover{
+  border-color:#4D8DD8;
+  background:#203B5D;
+}
+.admin-enrollments-panel .row-actions .danger-action{
+  border-color:#65404B;
+  background:#30232E;
+  color:#F0A0AA;
+}
+.admin-enrollments-panel .row-actions .danger-action:hover{
+  border-color:#A85B69;
+  background:#422832;
+}
+.admin-enrollments-panel .empty-cell{
+  padding:30px 16px;
+  color:#91A3BA;
+  text-align:center;
+}
+.admin-enrollments-panel .admin-table-note{
+  margin:14px 2px 0;
+  padding:11px 13px;
+  border:1px solid #293E58;
+  border-radius:9px;
+  background:#101D30;
+  color:#91A3BA;
+  font-size:10px;
+  line-height:1.65;
+}
+.admin-enrollments-panel .success-message{
+  border:1px solid #28634F;
+  background:#12352F;
+  color:#8CE0BD;
+}
+.admin-enrollments-panel .form-error{
+  border:1px solid #71414B;
+  background:#38232D;
+  color:#F0A0AA;
+}
+@media(max-width:760px){
+  .admin-enrollments-panel{padding:17px}
+  .admin-enrollment-filters{grid-template-columns:1fr}
+  .admin-enrollments-panel .admin-enrollment-heading{align-items:stretch}
+  .admin-enrollments-panel .admin-enrollment-heading .primary-action{width:100%}
+}
+@media(max-width:480px){
+  .admin-enrollments-panel{padding:13px;border-radius:12px}
+  .admin-enrollments-panel .admin-enrollment-heading h2{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .admin-enrollments-panel .primary-action,
+  .admin-enrollments-panel .row-actions button,
+  .admin-enrollment-filters input,
+  .admin-enrollment-filters select{transition:none}
+}

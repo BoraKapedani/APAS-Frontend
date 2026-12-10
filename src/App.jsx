@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, CheckCircle2, FileText,
-  CircleUserRound, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Camera,
+  CircleUserRound, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Camera, Download,
   Settings, Star, Target, TrendingUp, LockKeyhole, Mail, RefreshCw
 } from "lucide-react";
 import {
@@ -12,8 +12,7 @@ import {
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
 const nav = [
   ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen],
-  ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined],
-  ["Raportet", Activity]
+  ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined]
 ];
 const gradeColors = ["#3478d4", "#76a9ed", "#31a879", "#e7a34b", "#9879d5", "#e47777", "#78909c"];
 const profileAvatars = [
@@ -216,7 +215,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Dashboard", "Notat e Mia", "Profili Im", "Analiza Akademike", "Raportet"].includes(savedPage) ? savedPage : "Dashboard");
+        setActivePage(["Dashboard", "Notat e Mia", "Profili Im", "Analiza Akademike"].includes(savedPage) ? savedPage : "Dashboard");
         const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/progress", activeToken),
@@ -802,7 +801,7 @@ export default function App() {
     </aside>
     <main className="main-content">
       <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{isDirector ? "Paneli i departamentit" : "Paneli akademik"}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet"><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isDirector ? "Treguesit e performancës akademike për departamentin tënd." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":"Përmbledhja e performancës dhe progresit tënd akademik."}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
+      <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isDirector ? "Treguesit e performancës akademike për departamentin tënd." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":""}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
         <div className="admin-enrollment-heading"><div><h2>Llogaritë e përdoruesve</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>+ Përdorues i ri</button></div>
@@ -971,6 +970,7 @@ export default function App() {
         </article>
       </section>}
       {activePage === "Analiza Akademike" && <section className="academic-analysis">
+        <div className="analysis-report-toolbar"><div><span className="eyebrow">RAPORTIM AKADEMIK</span><p>Shkarko një përmbledhje të përditësuar të performancës dhe progresit tënd.</p></div><button className="primary-action" onClick={openStudentReport}><Download size={16}/> Shkarko raportin PDF</button></div>
         <div className="analysis-metrics">
           <Metric icon={TrendingUp} label="Mesatarja e notave" value={analytics.gradeAverage ?? "—"} detail="Mesatare aritmetike e notave të regjistruara" tone="navy"/>
           <Metric icon={Target} label="Norma e kalueshmërisë" value={analytics.passRate === null ? "—" : analytics.passRate + "%"} detail={analytics.passed + " lëndë të kaluara"} tone="green"/>
@@ -1073,18 +1073,6 @@ export default function App() {
             <div><span>Departamenti</span><strong>{studentProfile?.department_name || "—"}</strong></div>
           </div>
         </section>
-      </section>}
-      {isStudent && activePage === "Raportet" && <section className="student-reports-page">
-        <section className="panel student-report-intro"><div><span className="eyebrow">DOKUMENTE AKADEMIKE</span><h2>Raporti im akademik</h2><p>Një përmbledhje e përmbledhur e rezultateve dhe progresit tënd, e ndërtuar nga të dhënat ekzistuese të APAS.</p></div><button className="primary-action" onClick={openStudentReport}><FileText size={16}/> Gjenero raportin · PDF</button></section>
-        <div className="student-report-metrics">
-          <Metric icon={TrendingUp} label="Mesatarja e ponderuar" value={summary?.weighted_average ?? "—"} detail="Sipas krediteve ECTS" tone="navy"/>
-          <Metric icon={Target} label="Norma e kalueshmërisë" value={analytics.passRate===null?"—":analytics.passRate+"%"} detail={analytics.passed+" lëndë të kaluara" } tone="green"/>
-          <Metric icon={GraduationCap} label="ECTS të fituara" value={summary?.earned_credits ?? 0} detail="Kredite të përfunduara" tone="purple"/>
-        </div>
-        <section className="panel student-report-periods"><div className="student-page-section-heading"><div><h2>Ecuria sipas semestrave</h2><p>Pasqyrë për raportin, pa përsëritur grafikët e faqes “Analiza Akademike”.</p></div><CalendarDays size={20}/></div>
-          <div className="table-scroll"><table><thead><tr><th>Viti akademik</th><th>Semestri</th><th>Lëndë</th><th>Të vlerësuara</th><th>ECTS të fituara</th><th>Mesatarja</th></tr></thead><tbody>{performance.map(item=><tr key={item.academic_year+"-"+item.semester_number}><td>{item.academic_year}</td><td>{item.semester_number}</td><td>{item.total_courses}</td><td>{item.graded_courses}</td><td>{item.earned_credits}</td><td>{item.weighted_average ?? "—"}</td></tr>)}{!performance.length&&<tr><td colSpan="6" className="empty-cell">Nuk ka ende të dhëna për raportim.</td></tr>}</tbody></table></div>
-        </section>
-        <p className="student-report-note">Raporti gjenerohet nga të dhënat e llogarisë tënde dhe hapet në dritare të veçantë, ku mund ta ruash si PDF përmes opsionit Printo të shfletuesit.</p>
       </section>}
       {activePage === "Notat e Mia" && <section className="panel enrollments-panel">
         <div className="enrollment-toolbar">

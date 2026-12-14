@@ -102,25 +102,61 @@ export default function AcademicPlanning({ token, role, view }) {
   const load = useCallback(async (showLoader = true) => {
     if (showLoader) setLoading(true);
     setError("");
-    try {
-      const jobs = [
-        request("/planning/schedule", token),
-        request("/planning/exams", token)
-      ];
-      if (!isStudent) jobs.push(request("/planning/assignments", token));
-      if (canManage) jobs.push(request("/planning/options", token));
 
-      const result = await Promise.all(jobs);
-      setSchedule(result[0] || []);
-      setExams(result[1] || []);
-      let index = 2;
-      if (!isStudent) {
-        setAssignments(result[index] || []);
-        index += 1;
+    const jobs = [
+      ["schedule", "/planning/schedule"],
+      ["exams", "/planning/exams"]
+    ];
+    if (!isStudent) jobs.push(["assignments", "/planning/assignments"]);
+    if (canManage) jobs.push(["options", "/planning/options"]);
+
+    try {
+      // Ngarko secilin burim në mënyrë të pavarur: një endpoint që dështon
+      // nuk duhet të pengojë listën e pedagogëve ose caktimet të shfaqen.
+      const results = await Promise.all(jobs.map(async ([key, path]) => {
+        try {
+          return { key, data: await request(path, token) };
+        } catch (err) {
+          return { key, error: err.message || "Kërkesa dështoi." };
+        }
+      }));
+
+      const resultMap = Object.fromEntries(results.map(item => [item.key, item]));
+      const errors = [];
+
+      if (resultMap.schedule?.error) {
+        setSchedule([]);
+        errors.push("Orari: " + resultMap.schedule.error);
+      } else {
+        setSchedule(resultMap.schedule?.data || []);
       }
-      if (canManage) setOptions(result[index] || { professors: [], courses: [], semesters: [] });
-    } catch (err) {
-      setError(err.message || "Nuk u ngarkuan të dhënat e planifikimit.");
+
+      if (resultMap.exams?.error) {
+        setExams([]);
+        errors.push("Provimet: " + resultMap.exams.error);
+      } else {
+        setExams(resultMap.exams?.data || []);
+      }
+
+      if (!isStudent) {
+        if (resultMap.assignments?.error) {
+          setAssignments([]);
+          errors.push("Caktimet: " + resultMap.assignments.error);
+        } else {
+          setAssignments(resultMap.assignments?.data || []);
+        }
+      }
+
+      if (canManage) {
+        if (resultMap.options?.error) {
+          setOptions({ professors: [], courses: [], semesters: [] });
+          errors.push("Lista e pedagogëve/lëndëve: " + resultMap.options.error);
+        } else {
+          setOptions(resultMap.options?.data || { professors: [], courses: [], semesters: [] });
+        }
+      }
+
+      setError(errors.join(" · "));
     } finally {
       if (showLoader) setLoading(false);
     }
@@ -317,7 +353,7 @@ export default function AcademicPlanning({ token, role, view }) {
         <form className="planning-form planning-form-grid" onSubmit={createAssignment}>
           <Field label="Pedagogu">
             <select required value={assignmentForm.professor_id} onChange={e=>setAssignmentForm({ professor_id:e.target.value, course_id:"", semester_id:"" })}>
-              <option value="">Zgjidh pedagogun</option>
+              <option value="">{options.professors.length ? "Zgjidh pedagogun" : "Nuk u gjet pedagog aktiv"}</option>
               {options.professors.map(item=><option key={item.id} value={item.id}>{item.full_name} · {item.department_name}</option>)}
             </select>
           </Field>
@@ -356,7 +392,7 @@ export default function AcademicPlanning({ token, role, view }) {
         <form className="planning-form planning-form-grid" onSubmit={createSchedule}>
           <Field label="Lënda dhe pedagogu">
             <select required value={scheduleForm.assignment_id} onChange={e=>setScheduleForm(v=>({ ...v, assignment_id:e.target.value }))}>
-              <option value="">Zgjidh caktimin</option>
+              <option value="">{assignments.length ? "Zgjidh caktimin" : "Nuk ka caktime. Krijo fillimisht te Caktimet."}</option>
               {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.academic_year}/S{item.semester_number}</option>)}
             </select>
           </Field>

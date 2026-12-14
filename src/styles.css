@@ -1806,3 +1806,34 @@ footer{
 .announcement-empty h3{margin:4px 0 0;color:#E6EDF7;font-size:14px}
 .announcement-empty p{margin:0;color:#91A3BA;font-size:11px}
 @media(max-width:620px){.announcement-form-row{grid-template-columns:1fr}.announcement-list-heading{align-items:flex-start;flex-direction:column}.announcement-compose,.announcement-card{padding:16px}}
+
+
+/* Academic planning modules */
+.planning-page{display:grid;gap:18px;margin:2px 0 26px}
+.planning-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.planning-toolbar .eyebrow{display:block;margin-bottom:6px;color:#60A5FA;font-size:9px;font-weight:800;letter-spacing:.12em}
+.planning-toolbar h2{margin:0 0 6px;color:#E6EDF7;font-size:19px}
+.planning-toolbar p{margin:0;color:#91A3BA;font-size:11px;line-height:1.6}
+.planning-toolbar>.secondary-action{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.planning-panel{display:grid;gap:16px;padding:20px}
+.planning-panel .panel-title{margin-bottom:0}
+.planning-form{display:grid;gap:14px}
+.planning-form-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+.planning-field{display:grid;gap:7px;color:#AFC2DA;font-size:11px;font-weight:700}
+.planning-field input,.planning-field select{width:100%;min-height:40px;padding:10px 11px;border:1px solid #304764;border-radius:9px;background:#0E192A;color:#E6EDF7;font:inherit;font-size:11px;outline:none}
+.planning-field input:focus,.planning-field select:focus{border-color:#60A5FA;box-shadow:0 0 0 3px #3B82F622}
+.planning-form-action{display:flex;align-items:end;min-height:40px}
+.planning-form-action .primary-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 14px}
+.planning-message{display:flex;align-items:flex-start;gap:9px;padding:11px 13px;border:1px solid #285C49;border-radius:9px;background:#102A24;color:#A9E4C9;font-size:11px;line-height:1.5}
+.planning-message.error{border-color:#70404B;background:#301D28;color:#F4B6C0}
+.planning-empty{display:grid;justify-items:center;gap:10px;padding:40px 18px;color:#91A3BA;text-align:center}
+.planning-empty h3{margin:0;color:#E6EDF7;font-size:13px}
+.planning-actions{display:flex;flex-wrap:wrap;gap:7px}
+.planning-actions .row-action-button{white-space:nowrap}
+.planning-actions .row-action-button.danger{border-color:#70404B;color:#F4B6C0}
+.planning-footnote{margin:0;padding:12px 14px;border:1px solid #263750;border-radius:9px;background:#101D30;color:#91A8C4;font-size:10px;line-height:1.65}
+.planning-page .table-scroll td svg{display:inline-block;vertical-align:middle;margin-right:3px;color:#75A9F2}
+.spin{animation:planning-spin 1s linear infinite}
+@keyframes planning-spin{to{transform:rotate(360deg)}}
+@media(max-width:950px){.planning-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.planning-toolbar{align-items:stretch;flex-direction:column}.planning-toolbar>.secondary-action{align-self:flex-start}.planning-panel{padding:15px}.planning-form-grid{grid-template-columns:1fr}.planning-form-action .primary-action{width:100%}}

@@ -97,6 +97,7 @@ export default function AcademicPlanning({ token, role, view }) {
     assignment_id: "", exam_type: "FINAL", exam_date: todayISO(),
     start_time: "09:00", end_time: "11:00", room: "", notes: ""
   });
+  const [editingExamId, setEditingExamId] = useState(null);
 
   const load = useCallback(async (showLoader = true) => {
     if (showLoader) setLoading(true);
@@ -192,18 +193,58 @@ export default function AcademicPlanning({ token, role, view }) {
 
   async function createExam(event) {
     event.preventDefault();
-    const ok = await submit("/planning/exams", {
-      assignment_id: Number(examForm.assignment_id),
+    setBusy(true);
+    setError("");
+    setMessage("");
+    const payload = {
+      ...(editingExamId ? {} : { assignment_id: Number(examForm.assignment_id) }),
       exam_type: examForm.exam_type,
       exam_date: examForm.exam_date,
       start_time: examForm.start_time,
       end_time: examForm.end_time,
       room: examForm.room.trim(),
       notes: examForm.notes.trim() || null
-    }, isProfessor
-      ? "Provimi u ruajt si draft dhe pret publikimin."
-      : "Provimi u krijua si draft.");
-    if (ok) setExamForm(v => ({ ...v, room: "", notes: "" }));
+    };
+    try {
+      await request(
+        editingExamId ? "/planning/exams/" + editingExamId : "/planning/exams",
+        token,
+        {
+          method: editingExamId ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }
+      );
+      setMessage(editingExamId
+        ? "Provimi draft u përditësua."
+        : isProfessor
+          ? "Provimi u ruajt si draft dhe pret publikimin."
+          : "Provimi u krijua si draft.");
+      setEditingExamId(null);
+      setExamForm({
+        assignment_id: "", exam_type: "FINAL", exam_date: todayISO(),
+        start_time: "09:00", end_time: "11:00", room: "", notes: ""
+      });
+      await load(false);
+    } catch (err) {
+      setError(err.message || "Provimi nuk u ruajt.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function editExam(item) {
+    setEditingExamId(item.id);
+    setExamForm({
+      assignment_id: String(item.assignment_id),
+      exam_type: item.exam_type,
+      exam_date: item.exam_date,
+      start_time: formatTime(item.start_time),
+      end_time: formatTime(item.end_time),
+      room: item.room,
+      notes: item.notes || ""
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function changeExamStatus(examId, status) {
@@ -338,7 +379,7 @@ export default function AcademicPlanning({ token, role, view }) {
       <article className="panel planning-panel">
         <div className="panel-title"><CalendarDays/><div><h3>Orari javor</h3><p>{schedule.length} sesione mësimore</p></div></div>
         <div className="table-scroll"><table className="admin-enrollment-table">
-          <thead><tr><th>Dita</th><th>Ora</th><th>Lënda</th><th>Pedagogu</th><th>Salla</th><th>Lloji</th><th>Semestri</th>{canManage && <th>Veprime</th>}</tr></thead>
+          <thead><tr><th>Dita</th><th>Ora</th><th>Lënda</th><th>Pedagogu</th><th>Salla</th><th>Lloji</th><th>Semestri</th>{(canManage || isProfessor) && <th>Veprime</th>}</tr></thead>
           <tbody>{schedule.map(item=><tr key={item.id}>
             <td><b>{DAYS.find(([value])=>value===item.day_of_week)?.[1] || item.day_of_week}</b></td>
             <td>{formatTime(item.start_time)}–{formatTime(item.end_time)}</td>
@@ -347,14 +388,14 @@ export default function AcademicPlanning({ token, role, view }) {
             <td>{item.academic_year} · S{item.semester_number}</td>
             {canManage && <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,"Të hiqet ky orar mësimor?","Orari u hoq.")}><Trash2 size={13}/> Hiq</button></td>}
           </tr>)}
-          {!schedule.length && <tr><td colSpan={canManage?8:7} className="empty-cell">Nuk ka orar të publikuar për periudhën e regjistrimeve të tua.</td></tr>}</tbody>
+          {!schedule.length && <tr><td colSpan={canManage?8:isProfessor?8:7} className="empty-cell">Nuk ka orar të publikuar për periudhën e regjistrimeve të tua.</td></tr>}</tbody>
         </table></div>
       </article>
     </>}
 
     {view === "Provimet" && <>
       {canCreateExam && <article className="panel planning-panel">
-        <div className="panel-title"><ClipboardList/><div><h3>Regjistro provim</h3><p>{isProfessor ? "Provimi ruhet si draft dhe dërgohet për publikim." : "Krijo një provim si draft; publikoje pasi të jetë verifikuar."}</p></div></div>
+        <div className="panel-title"><ClipboardList/><div><h3>{editingExamId ? "Përditëso provim" : "Regjistro provim"}</h3><p>{isProfessor ? "Provimi ruhet si draft dhe dërgohet për publikim." : "Krijo një provim si draft; publikoje pasi të jetë verifikuar."}</p></div></div>
         <form className="planning-form planning-form-grid" onSubmit={createExam}>
           <Field label="Lënda dhe pedagogu">
             <select required value={examForm.assignment_id} onChange={e=>setExamForm(v=>({ ...v, assignment_id:e.target.value }))}>
@@ -385,9 +426,10 @@ export default function AcademicPlanning({ token, role, view }) {
             <td>{item.course_code} · {item.course_name}</td><td>{item.professor_name}</td><td>{item.room}</td>
             <td>{EXAM_TYPES.find(([value])=>value===item.exam_type)?.[1] || item.exam_type}</td>
             <td><span className={"status-pill " + (item.status==="PUBLISHED" ? "passed" : item.status==="CANCELLED" ? "failed" : "pending")}>{item.status==="PUBLISHED"?"Publikuar":item.status==="CANCELLED"?"Anuluar":"Draft"}</span></td>
-            {canManage && <td className="planning-actions">
-              {item.status==="DRAFT" && <button type="button" className="row-action-button" disabled={busy} onClick={()=>changeExamStatus(item.id,"PUBLISHED")}>Publiko</button>}
-              {item.status!=="CANCELLED" && <button type="button" className="row-action-button danger" disabled={busy} onClick={()=>changeExamStatus(item.id,"CANCELLED")}>Anulo</button>}
+            {(canManage || isProfessor) && <td className="planning-actions">
+              {item.status==="DRAFT" && <button type="button" className="row-action-button" disabled={busy} onClick={()=>editExam(item)}>Modifiko</button>}
+              {canManage && item.status==="DRAFT" && <button type="button" className="row-action-button" disabled={busy} onClick={()=>changeExamStatus(item.id,"PUBLISHED")}>Publiko</button>}
+              {canManage && item.status!=="CANCELLED" && <button type="button" className="row-action-button danger" disabled={busy} onClick={()=>changeExamStatus(item.id,"CANCELLED")}>Anulo</button>}
             </td>}
           </tr>)}
           {!exams.length && <tr><td colSpan={canManage?8:7} className="empty-cell">{isStudent ? "Nuk ka provime të publikuara për lëndët ku je regjistruar." : "Nuk ka ende provime për t'u shfaqur."}</td></tr>}</tbody>

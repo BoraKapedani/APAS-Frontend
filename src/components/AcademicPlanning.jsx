@@ -379,7 +379,7 @@ export default function AcademicPlanning({ token, role, view }) {
       <article className="panel planning-panel">
         <div className="panel-title"><CalendarDays/><div><h3>Orari javor</h3><p>{schedule.length} sesione mësimore</p></div></div>
         <div className="table-scroll"><table className="admin-enrollment-table">
-          <thead><tr><th>Dita</th><th>Ora</th><th>Lënda</th><th>Pedagogu</th><th>Salla</th><th>Lloji</th><th>Semestri</th>{(canManage || isProfessor) && <th>Veprime</th>}</tr></thead>
+          <thead><tr><th>Dita</th><th>Ora</th><th>Lënda</th><th>Pedagogu</th><th>Salla</th><th>Lloji</th><th>Semestri</th>{canManage && <th>Veprime</th>}</tr></thead>
           <tbody>{schedule.map(item=><tr key={item.id}>
             <td><b>{DAYS.find(([value])=>value===item.day_of_week)?.[1] || item.day_of_week}</b></td>
             <td>{formatTime(item.start_time)}–{formatTime(item.end_time)}</td>
@@ -388,7 +388,7 @@ export default function AcademicPlanning({ token, role, view }) {
             <td>{item.academic_year} · S{item.semester_number}</td>
             {canManage && <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,"Të hiqet ky orar mësimor?","Orari u hoq.")}><Trash2 size={13}/> Hiq</button></td>}
           </tr>)}
-          {!schedule.length && <tr><td colSpan={canManage?8:isProfessor?8:7} className="empty-cell">Nuk ka orar të publikuar për periudhën e regjistrimeve të tua.</td></tr>}</tbody>
+          {!schedule.length && <tr><td colSpan={canManage?8:7} className="empty-cell">Nuk ka orar të publikuar për periudhën e regjistrimeve të tua.</td></tr>}</tbody>
         </table></div>
       </article>
     </>}
@@ -422,7 +422,7 @@ export default function AcademicPlanning({ token, role, view }) {
       <article className="panel planning-panel">
         <div className="panel-title"><ClipboardList/><div><h3>Kalendari i provimeve</h3><p>{exams.length} provime të disponueshme</p></div></div>
         <div className="table-scroll"><table className="admin-enrollment-table">
-          <thead><tr><th>Data</th><th>Ora</th><th>Lënda</th><th>Pedagogu</th><th>Salla</th><th>Lloji</th><th>Statusi</th>{canManage && <th>Veprime</th>}</tr></thead>
+          <thead><tr><th>Data</th><th>Ora</th><th>Lënda</th><th>Pedagogu</th><th>Salla</th><th>Lloji</th><th>Statusi</th>{(canManage || isProfessor) && <th>Veprime</th>}</tr></thead>
           <tbody>{exams.map(item=><tr key={item.id}>
             <td><b>{formatDate(item.exam_date)}</b></td>
             <td>{formatTime(item.start_time)}–{formatTime(item.end_time)}</td>
@@ -435,7 +435,7 @@ export default function AcademicPlanning({ token, role, view }) {
               {canManage && item.status!=="CANCELLED" && <button type="button" className="row-action-button danger" disabled={busy} onClick={()=>changeExamStatus(item.id,"CANCELLED")}>Anulo</button>}
             </td>}
           </tr>)}
-          {!exams.length && <tr><td colSpan={canManage?8:7} className="empty-cell">{isStudent ? "Nuk ka provime të publikuara për lëndët ku je regjistruar." : "Nuk ka ende provime për t'u shfaqur."}</td></tr>}</tbody>
+          {!exams.length && <tr><td colSpan={(canManage || isProfessor)?8:7} className="empty-cell">{isStudent ? "Nuk ka provime të publikuara për lëndët ku je regjistruar." : "Nuk ka ende provime për t'u shfaqur."}</td></tr>}</tbody>
         </table></div>
       </article>
     </>}

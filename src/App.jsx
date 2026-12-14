@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import AcademicPlanning from "./components/AcademicPlanning";
 import {
   Activity, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, CheckCircle2, FileText,
   CircleUserRound, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Camera, Download,
@@ -12,6 +13,7 @@ import {
 const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1";
 const nav = [
   ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen],
+  ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList],
   ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined]
 ];
 const gradeColors = ["#3478d4", "#76a9ed", "#31a879", "#e7a34b", "#9879d5", "#e47777", "#78909c"];
@@ -204,7 +206,7 @@ export default function App() {
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Regjistrimet", "Përdoruesit", "Profili Im"].includes(savedPage) ? savedPage : "Regjistrimet");
+        setActivePage(["Regjistrimet", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im"].includes(savedPage) ? savedPage : "Regjistrimet");
         const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           apiRequest("/students?limit=100", activeToken),
@@ -232,7 +234,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Dashboard", "Notat e Mia", "Profili Im", "Analiza Akademike"].includes(savedPage) ? savedPage : "Dashboard");
+        setActivePage(["Dashboard", "Notat e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Analiza Akademike"].includes(savedPage) ? savedPage : "Dashboard");
         const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/progress", activeToken),
@@ -249,7 +251,7 @@ export default function App() {
         setStudentProfile(profileData);
       } else if (roleName === "Professor") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Lëndët e Mia", "Profili Im"].includes(savedPage) ? savedPage : "Lëndët e Mia");
+        setActivePage(["Lëndët e Mia", "Orari Mësimor", "Provimet", "Profili Im"].includes(savedPage) ? savedPage : "Lëndët e Mia");
         const assignments = await apiRequest("/grades/professors/me/assignments", activeToken);
         setProfessorAssignments(assignments || []);
         setSummary(null);
@@ -259,7 +261,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "AcademicDirector") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Analiza Departamentale", "Profili Im"].includes(savedPage) ? savedPage : "Analiza Departamentale");
+        setActivePage(["Analiza Departamentale", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im"].includes(savedPage) ? savedPage : "Analiza Departamentale");
         const dashboard = await apiRequest("/academic-director/dashboard", activeToken);
         setDirectorDashboard(dashboard);
         setDirectorFilters({ academic_year_id: "all", semester_id: "all", program_id: "all" });
@@ -809,7 +811,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">MENUJA</div>
-      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Profili Im", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Profili Im", CircleUserRound]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Profili Im", CircleUserRound]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
+      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <a className="nav-item" href="#" onClick={e=>e.preventDefault()}><Settings size={18}/>Cilësimet</a>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>Dil</button>
@@ -818,8 +820,13 @@ export default function App() {
     </aside>
     <main className="main-content">
       <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{isDirector ? "Paneli i departamentit" : "Paneli akademik"}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isDirector ? "Treguesit e performancës akademike për departamentin tënd." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":""}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
+      <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isDirector ? "Treguesit e performancës akademike për departamentin tënd." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":activePage==="Caktimet"?"Menaxhimi i caktimeve pedagog–lëndë–semesër.":activePage==="Orari Mësimor"?"Orari javor i leksioneve, seminareve dhe laboratorëve.":activePage==="Provimet"?"Kalendari i provimeve dhe afatet e vlerësimit.":""}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
+      {["Caktimet", "Orari Mësimor", "Provimet"].includes(activePage) && <AcademicPlanning
+        token={token}
+        role={isAdmin ? "Administrator" : isProfessor ? "Professor" : isDirector ? "AcademicDirector" : "Student"}
+        view={activePage}
+      />}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
         <div className="admin-enrollment-heading"><div><h2>Llogaritë e përdoruesve</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>+ Përdorues i ri</button></div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}

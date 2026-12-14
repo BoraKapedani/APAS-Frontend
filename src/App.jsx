@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, CheckCircle2, FileText,
+  Activity, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, CheckCircle2, FileText,
   CircleUserRound, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Camera, Download,
   Settings, Star, Target, TrendingUp, LockKeyhole, Mail, RefreshCw
 } from "lucide-react";
@@ -12,7 +12,7 @@ import {
 const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1";
 const nav = [
   ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen],
-  ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined], ["Njoftimet", Bell]
+  ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined]
 ];
 const gradeColors = ["#3478d4", "#76a9ed", "#31a879", "#e7a34b", "#9879d5", "#e47777", "#78909c"];
 const profileAvatars = [
@@ -161,11 +161,6 @@ export default function App() {
   const [loadingData, setLoadingData] = useState(false);
   const [error, setError] = useState("");
   const [dataError, setDataError] = useState("");
-  const [announcements, setAnnouncements] = useState([]);
-  const [announcementBusy, setAnnouncementBusy] = useState(false);
-  const [announcementError, setAnnouncementError] = useState("");
-  const [announcementMessage, setAnnouncementMessage] = useState("");
-  const [announcementForm, setAnnouncementForm] = useState({ title: "", body: "", course_id: "", priority: "NORMAL" });
 
   const logout = useCallback(() => {
     sessionStorage.removeItem("apas_access_token");
@@ -209,7 +204,7 @@ export default function App() {
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Regjistrimet", "Përdoruesit", "Profili Im", "Njoftimet"].includes(savedPage) ? savedPage : "Regjistrimet");
+        setActivePage(["Regjistrimet", "Përdoruesit", "Profili Im"].includes(savedPage) ? savedPage : "Regjistrimet");
         const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           apiRequest("/students?limit=100", activeToken),
@@ -237,7 +232,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Dashboard", "Notat e Mia", "Profili Im", "Analiza Akademike", "Njoftimet"].includes(savedPage) ? savedPage : "Dashboard");
+        setActivePage(["Dashboard", "Notat e Mia", "Profili Im", "Analiza Akademike"].includes(savedPage) ? savedPage : "Dashboard");
         const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/progress", activeToken),
@@ -254,7 +249,7 @@ export default function App() {
         setStudentProfile(profileData);
       } else if (roleName === "Professor") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Lëndët e Mia", "Profili Im", "Njoftimet"].includes(savedPage) ? savedPage : "Lëndët e Mia");
+        setActivePage(["Lëndët e Mia", "Profili Im"].includes(savedPage) ? savedPage : "Lëndët e Mia");
         const assignments = await apiRequest("/grades/professors/me/assignments", activeToken);
         setProfessorAssignments(assignments || []);
         setSummary(null);
@@ -264,7 +259,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "AcademicDirector") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Analiza Departamentale", "Profili Im", "Njoftimet"].includes(savedPage) ? savedPage : "Analiza Departamentale");
+        setActivePage(["Analiza Departamentale", "Profili Im"].includes(savedPage) ? savedPage : "Analiza Departamentale");
         const dashboard = await apiRequest("/academic-director/dashboard", activeToken);
         setDirectorDashboard(dashboard);
         setDirectorFilters({ academic_year_id: "all", semester_id: "all", program_id: "all" });
@@ -281,8 +276,6 @@ export default function App() {
         setEnrollments([]);
         setStudentProfile(null);
       }
-      const announcementData = await apiRequest("/announcements", activeToken);
-      setAnnouncements(announcementData || []);
     } catch (err) {
       if (/401|unauthorized|token/i.test(err.message)) logout();
       setDataError(err.message || "Nuk u arrit marrja e të dhënave.");
@@ -298,33 +291,6 @@ export default function App() {
   useEffect(() => {
     if (token && activePage) sessionStorage.setItem("apas_active_page", activePage);
   }, [token, activePage]);
-
-  async function publishAnnouncement(event) {
-    event.preventDefault();
-    setAnnouncementBusy(true);
-    setAnnouncementError("");
-    setAnnouncementMessage("");
-    try {
-      await apiRequest("/announcements", token, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: announcementForm.title,
-          body: announcementForm.body,
-          course_id: announcementForm.course_id ? Number(announcementForm.course_id) : null,
-          priority: announcementForm.priority
-        })
-      });
-      setAnnouncementForm({ title: "", body: "", course_id: "", priority: "NORMAL" });
-      setAnnouncementMessage("Njoftimi u publikua me sukses.");
-      const refreshed = await apiRequest("/announcements", token);
-      setAnnouncements(refreshed || []);
-    } catch (err) {
-      setAnnouncementError(err.message || "Njoftimi nuk u publikua.");
-    } finally {
-      setAnnouncementBusy(false);
-    }
-  }
 
   async function saveStudentAvatar(avatarKey) {
     setAvatarBusy(true);
@@ -843,7 +809,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">MENUJA</div>
-      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
+      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Profili Im", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Profili Im", CircleUserRound]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Profili Im", CircleUserRound]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <a className="nav-item" href="#" onClick={e=>e.preventDefault()}><Settings size={18}/>Cilësimet</a>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>Dil</button>
@@ -851,7 +817,7 @@ export default function App() {
       </div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{isDirector ? "Paneli i departamentit" : "Paneli akademik"}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet"><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
+      <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{isDirector ? "Paneli i departamentit" : "Paneli akademik"}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
       <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isDirector ? "Treguesit e performancës akademike për departamentin tënd." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":""}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
@@ -1043,26 +1009,6 @@ export default function App() {
           </tbody></table></div>
         </article>
         <p className="analysis-note">Shënim: Mesatarja e notave në kartën e parë është aritmetike; grafiku i ecurisë përdor mesataren e ponderuar sipas krediteve ECTS. Norma e kalueshmërisë llogaritet mbi notat e regjistruara.</p>
-      </section>}
-      {activePage === "Njoftimet" && <section className="announcements-page">
-        {(isProfessor || isAdmin || isDirector) && <form className="panel announcement-compose" onSubmit={publishAnnouncement}>
-          <div className="panel-title"><Bell/><div><h2>Publiko njoftim</h2><p>{isProfessor ? "Njofto studentët e lëndëve ku je caktuar." : "Publiko një njoftim të përgjithshëm ose për një lëndë."}</p></div></div>
-          {announcementError && <div className="form-error" role="alert">{announcementError}</div>}
-          {announcementMessage && <div className="success-message" role="status">{announcementMessage}</div>}
-          <label>Titulli<input required minLength="4" maxLength="180" value={announcementForm.title} onChange={e=>setAnnouncementForm(v=>({...v,title:e.target.value}))} placeholder="Titulli i njoftimit"/></label>
-          <label>Mesazhi<textarea required minLength="5" maxLength="4000" rows="4" value={announcementForm.body} onChange={e=>setAnnouncementForm(v=>({...v,body:e.target.value}))} placeholder="Shkruaj informacionin që duhet të marrin studentët."/></label>
-          <div className="announcement-form-row">
-            <label>Lënda<select value={announcementForm.course_id} onChange={e=>setAnnouncementForm(v=>({...v,course_id:e.target.value}))}><option value="">Njoftim i përgjithshëm</option>{(isProfessor ? professorAssignments : adminCourses).map(item=><option key={item.course_id || item.id} value={item.course_id || item.id}>{item.course_name || item.name || item.course_code}</option>)}</select></label>
-            <label>Rëndësia<select value={announcementForm.priority} onChange={e=>setAnnouncementForm(v=>({...v,priority:e.target.value}))}><option value="NORMAL">Normal</option><option value="IMPORTANT">I rëndësishëm</option></select></label>
-          </div>
-          <button className="primary-action" type="submit" disabled={announcementBusy}>{announcementBusy?"Duke publikuar...":"Publiko njoftimin"}</button>
-        </form>}
-        <div className="announcement-list-heading"><div><span className="eyebrow">QENDRA AKADEMIKE</span><h2>Njoftimet akademike</h2><p>{announcements.length} njoftime të disponueshme për llogarinë tënde</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/> Rifresko</button></div>
-        <div className="announcement-list">{announcements.map(item=><article className="panel announcement-card" key={item.id}>
-          <div className="announcement-card-top"><span className={item.priority==="IMPORTANT"?"announcement-priority important":"announcement-priority"}>{item.priority==="IMPORTANT"?"I RËNDËSISHËM":"NJOFTIM"}</span><time>{new Date(item.published_at).toLocaleString("sq-AL",{dateStyle:"medium",timeStyle:"short"})}</time></div>
-          <h3>{item.title}</h3><p>{item.body}</p><div className="announcement-meta"><span><BookOpen size={14}/>{item.course_name || "Njoftim i përgjithshëm"}</span><span><CircleUserRound size={14}/>{item.author_name}</span></div>
-        </article>)}
-        {!announcements.length && <div className="panel announcement-empty"><Bell size={28}/><h3>Nuk ka ende njoftime</h3><p>Njoftimet e reja do të shfaqen këtu sapo të publikohen.</p></div>}</div>
       </section>}
       {avatarPickerOpen && <div className="modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setAvatarPickerOpen(false);}}>
         <section className="modal-card avatar-picker-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title">

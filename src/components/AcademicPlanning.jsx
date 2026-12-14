@@ -435,7 +435,7 @@ export default function AcademicPlanning({ token, role, view }) {
         <form className="planning-form planning-form-grid" onSubmit={createExam}>
           <Field label="Lënda dhe pedagogu">
             <select required disabled={Boolean(editingExamId)} value={examForm.assignment_id} onChange={e=>setExamForm(v=>({ ...v, assignment_id:e.target.value }))}>
-              <option value="">Zgjidh caktimin</option>
+              <option value="">{assignments.length ? "Zgjidh caktimin" : "Nuk ka caktime. Krijo fillimisht te Caktimet."}</option>
               {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.academic_year}/S{item.semester_number}</option>)}
             </select>
           </Field>

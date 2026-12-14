@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CalendarDays, ClipboardList, Clock3, MapPin, RefreshCw,
-  Plus, BookOpen, GraduationCap, CheckCircle2, AlertCircle
+  Plus, BookOpen, GraduationCap, CheckCircle2, AlertCircle, Trash2
 } from "lucide-react";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1";
@@ -225,6 +225,22 @@ export default function AcademicPlanning({ token, role, view }) {
     }
   }
 
+  async function removeItem(path, confirmationText, successText) {
+    if (!window.confirm(confirmationText)) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      await request(path, token, { method: "DELETE" });
+      setMessage(successText);
+      await load(false);
+    } catch (err) {
+      setError(err.message || "Nuk u krye fshirja.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const assignmentForSelect = isProfessor
     ? assignments
     : assignments;
@@ -282,12 +298,13 @@ export default function AcademicPlanning({ token, role, view }) {
       <article className="panel planning-panel">
         <div className="panel-title"><ClipboardList/><div><h3>Caktimet ekzistuese</h3><p>{assignments.length} caktime të regjistruara</p></div></div>
         <div className="table-scroll"><table className="admin-enrollment-table">
-          <thead><tr><th>Pedagogu</th><th>Lënda</th><th>Programi / Semestri</th><th>Viti akademik</th></tr></thead>
+          <thead><tr><th>Pedagogu</th><th>Lënda</th><th>Semestri</th><th>Viti akademik</th><th>Veprime</th></tr></thead>
           <tbody>{assignments.map(item=><tr key={item.id}>
             <td><b>{item.professor_name}</b></td><td>{item.course_code} · {item.course_name}</td>
             <td>Semestri {item.semester_number}</td><td>{item.academic_year}</td>
+            <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/assignments/"+item.id,"Të fshihet caktimi i pedagogut?","Caktimi u fshi.")}><Trash2 size={13}/> Fshi</button></td>
           </tr>)}
-          {!assignments.length && <tr><td colSpan="4" className="empty-cell">Nuk ka ende caktime pedagogësh.</td></tr>}</tbody>
+          {!assignments.length && <tr><td colSpan="5" className="empty-cell">Nuk ka ende caktime pedagogësh.</td></tr>}</tbody>
         </table></div>
       </article>
     </>}
@@ -321,15 +338,16 @@ export default function AcademicPlanning({ token, role, view }) {
       <article className="panel planning-panel">
         <div className="panel-title"><CalendarDays/><div><h3>Orari javor</h3><p>{schedule.length} sesione mësimore</p></div></div>
         <div className="table-scroll"><table className="admin-enrollment-table">
-          <thead><tr><th>Dita</th><th>Ora</th><th>Lënda</th><th>Pedagogu</th><th>Salla</th><th>Lloji</th><th>Semestri</th></tr></thead>
+          <thead><tr><th>Dita</th><th>Ora</th><th>Lënda</th><th>Pedagogu</th><th>Salla</th><th>Lloji</th><th>Semestri</th>{canManage && <th>Veprime</th>}</tr></thead>
           <tbody>{schedule.map(item=><tr key={item.id}>
             <td><b>{DAYS.find(([value])=>value===item.day_of_week)?.[1] || item.day_of_week}</b></td>
             <td>{formatTime(item.start_time)}–{formatTime(item.end_time)}</td>
             <td>{item.course_code} · {item.course_name}</td><td>{item.professor_name}</td><td><MapPin size={13}/> {item.room}</td>
             <td>{SESSION_TYPES.find(([value])=>value===item.session_type)?.[1] || item.session_type}</td>
             <td>{item.academic_year} · S{item.semester_number}</td>
+            {canManage && <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,"Të hiqet ky orar mësimor?","Orari u hoq.")}><Trash2 size={13}/> Hiq</button></td>}
           </tr>)}
-          {!schedule.length && <tr><td colSpan="7" className="empty-cell">Nuk ka orar të publikuar për periudhën e regjistrimeve të tua.</td></tr>}</tbody>
+          {!schedule.length && <tr><td colSpan={canManage?8:7} className="empty-cell">Nuk ka orar të publikuar për periudhën e regjistrimeve të tua.</td></tr>}</tbody>
         </table></div>
       </article>
     </>}

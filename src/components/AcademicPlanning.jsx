@@ -398,7 +398,7 @@ export default function AcademicPlanning({ token, role, view }) {
         <div className="panel-title"><ClipboardList/><div><h3>{editingExamId ? "Përditëso provim" : "Regjistro provim"}</h3><p>{isProfessor ? "Provimi ruhet si draft dhe dërgohet për publikim." : "Krijo një provim si draft; publikoje pasi të jetë verifikuar."}</p></div></div>
         <form className="planning-form planning-form-grid" onSubmit={createExam}>
           <Field label="Lënda dhe pedagogu">
-            <select required value={examForm.assignment_id} onChange={e=>setExamForm(v=>({ ...v, assignment_id:e.target.value }))}>
+            <select required disabled={Boolean(editingExamId)} value={examForm.assignment_id} onChange={e=>setExamForm(v=>({ ...v, assignment_id:e.target.value }))}>
               <option value="">Zgjidh caktimin</option>
               {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.academic_year}/S{item.semester_number}</option>)}
             </select>
@@ -413,7 +413,10 @@ export default function AcademicPlanning({ token, role, view }) {
           <Field label="Ora e përfundimit"><input type="time" required value={examForm.end_time} onChange={e=>setExamForm(v=>({ ...v, end_time:e.target.value }))}/></Field>
           <Field label="Salla"><input required maxLength="100" value={examForm.room} onChange={e=>setExamForm(v=>({ ...v, room:e.target.value }))} placeholder="p.sh. Amfiteatri 1"/></Field>
           <Field label="Shënime (opsionale)"><input maxLength="1000" value={examForm.notes} onChange={e=>setExamForm(v=>({ ...v, notes:e.target.value }))} placeholder="Informacion shtesë"/></Field>
-          <div className="planning-form-action"><button className="primary-action" type="submit" disabled={busy || !examForm.assignment_id}><Plus size={16}/> Ruaj provimin</button></div>
+          <div className="planning-form-action">
+            {editingExamId && <button type="button" className="secondary-action" onClick={()=>{setEditingExamId(null);setExamForm({assignment_id:"",exam_type:"FINAL",exam_date:todayISO(),start_time:"09:00",end_time:"11:00",room:"",notes:""});}} disabled={busy}>Anulo editimin</button>}
+            <button className="primary-action" type="submit" disabled={busy || !examForm.assignment_id}><Plus size={16}/> {editingExamId?"Ruaj ndryshimet":"Ruaj provimin"}</button>
+          </div>
         </form>
       </article>}
       <article className="panel planning-panel">

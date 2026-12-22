@@ -955,7 +955,7 @@ export default function App() {
       </section>}
       {userModalOpen && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setUserModalOpen(false);}}>
         <section className="enrollment-modal" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
-          <div className="modal-heading"><div><span className="eyebrow">{t("ADMINISTRIMI")}</span><h2 id="user-modal-title">{editingUser ? t("Ndrysho përdoruesin") : t("Krijo përdorues të ri")}</h2></div><button className="modal-close" onClick={()=>setUserModalOpen(false)} aria-label="Mbyll">×</button></div>
+          <div className="modal-heading"><div><span className="eyebrow">{t("ADMINISTRIMI")}</span><h2 id="user-modal-title">{editingUser ? t("Ndrysho përdoruesin") : t("Krijo përdorues të ri")}</h2></div><button className="modal-close" onClick={()=>setUserModalOpen(false)} disabled={enrollmentBusy} aria-label="Mbyll">×</button></div>
           <form onSubmit={saveUser}>
             <label>{t("Emri i plotë")}<input required minLength="2" maxLength="120" value={userForm.full_name} onChange={e=>setUserForm(v=>({...v,full_name:e.target.value}))} placeholder={t("Emër Mbiemër")}/></label>
             <label>Email<input required type="email" value={userForm.email} onChange={e=>setUserForm(v=>({...v,email:e.target.value}))} placeholder="email@universiteti.edu.al"/></label>
@@ -1006,16 +1006,16 @@ export default function App() {
           </div>
         </section>
       </div>}
-      {enrollmentModal && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setEnrollmentModal(null);}}>
+      {enrollmentModal && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setEnrollmentModal(null);}}>
         <section className="enrollment-modal" role="dialog" aria-modal="true" aria-labelledby="enrollment-modal-title">
-          <div className="modal-heading"><div><span className="eyebrow">{t("ADMINISTRIMI")}</span><h2 id="enrollment-modal-title">{enrollmentModal.mode==="edit"?"Ndrysho regjistrimin":t("Krijo regjistrim të ri")}</h2></div><button className="modal-close" onClick={()=>setEnrollmentModal(null)} aria-label="Mbyll">×</button></div>
+          <div className="modal-heading"><div><span className="eyebrow">{t("ADMINISTRIMI")}</span><h2 id="enrollment-modal-title">{enrollmentModal.mode==="edit"?"Ndrysho regjistrimin":t("Krijo regjistrim të ri")}</h2></div><button className="modal-close" onClick={()=>setEnrollmentModal(null)} disabled={enrollmentBusy} aria-label="Mbyll">×</button></div>
           <form onSubmit={saveEnrollment}>
             {enrollmentModal.mode==="create" && <label>{t("Studenti")}<select required value={enrollmentForm.student_id} onChange={e=>setEnrollmentForm(v=>({...v,student_id:e.target.value}))}><option value="">{t("Zgjidh studentin")}</option>{adminStudents.map(s=><option key={s.id} value={s.id}>{s.full_name} · {s.student_number}</option>)}</select></label>}
             <label>{t("Lënda")}<select required value={enrollmentForm.course_id} onChange={e=>setEnrollmentForm(v=>({...v,course_id:e.target.value,semester_id:""}))}><option value="">{t("Zgjidh lëndën")}</option>{availableEnrollmentCourses.map(course=><option key={course.id} value={course.id}>{course.code} · {course.name} ({course.credits} ECTS)</option>)}</select></label>
             <label>{t("Semestri")}<select required value={enrollmentForm.semester_id} onChange={e=>setEnrollmentForm(v=>({...v,semester_id:e.target.value}))}><option value="">{t("Zgjidh semestrin")}</option>{availableEnrollmentSemesters.map(semester=><option key={semester.id} value={semester.id}>Semestri {semester.number} · {semester.academic_year}{semester.is_current?" (Aktual)":""}</option>)}</select></label>
             {enrollmentError && <div className="form-error">{enrollmentError}</div>}
             <p className="modal-hint">{t("Backend-i verifikon programin, semestrin dhe dublikatat përpara ruajtjes.")}</p>
-            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setEnrollmentModal(null)}>{t("Anulo")}</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":"Ruaj regjistrimin"}</button></div>
+            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setEnrollmentModal(null)} disabled={enrollmentBusy}>{t("Anulo")}</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":"Ruaj regjistrimin"}</button></div>
           </form>
         </section>
       </div>}

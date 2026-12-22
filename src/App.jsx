@@ -937,7 +937,7 @@ export default function App() {
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
         <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Emri")}</th><th>Email</th><th>{t("Roli")}</th><th>{t("Statusi")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
-          {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv"}</span></td><td><div className="row-actions"><button onClick={()=>openEditUser(item)} disabled={enrollmentBusy}>Ndrysho</button><button className={item.is_active?"danger-action":""} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id}>{item.is_active?"Çaktivizo":"Aktivizo"}</button></div></td></tr>)}
+          {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv"}</span></td><td><div className="row-actions"><button onClick={()=>openEditUser(item)} disabled={enrollmentBusy}>{t("Ndrysho")}</button><button className={item.is_active?"danger-action":""} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id}>{item.is_active?"Çaktivizo":"Aktivizo"}</button></div></td></tr>)}
           {!adminUsers.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka përdorues për t’u shfaqur.")}</td></tr>}
         </tbody></table></div>
         <p className="admin-table-note">Llogaria jote nuk mund të çaktivizohet nga ky panel. Çaktivizimi nuk fshin të dhënat akademike të përdoruesit.</p>
@@ -948,7 +948,7 @@ export default function App() {
           <form onSubmit={saveUser}>
             <label>{t("Emri i plotë")}<input required minLength="2" maxLength="120" value={userForm.full_name} onChange={e=>setUserForm(v=>({...v,full_name:e.target.value}))} placeholder="Emër Mbiemër"/></label>
             <label>Email<input required type="email" value={userForm.email} onChange={e=>setUserForm(v=>({...v,email:e.target.value}))} placeholder="email@universiteti.edu.al"/></label>
-            {!editingUser && <label>Fjalëkalimi fillestar<input required type="password" minLength="12" maxLength="72" value={userForm.password} onChange={e=>setUserForm(v=>({...v,password:e.target.value}))} placeholder="Të paktën 12 karaktere"/></label>}
+            {!editingUser && <label>{t("Fjalëkalimi fillestar")}<input required type="password" minLength="12" maxLength="72" value={userForm.password} onChange={e=>setUserForm(v=>({...v,password:e.target.value}))} placeholder="Të paktën 12 karaktere"/></label>}
             <label>{t("Roli")}<select disabled={!!editingUser} value={userForm.role_name} onChange={e=>setUserForm(v=>({...v,role_name:e.target.value}))}><option value="Student">Student</option><option value="Professor">Professor</option><option value="AcademicDirector">{t("Drejtor Akademik")}</option><option value="Administrator">Administrator</option></select></label>
             {userForm.role_name==="Student" && <>
               <label>{t("Programi i studimit")}<select required value={userForm.program_id} onChange={e=>setUserForm(v=>({...v,program_id:e.target.value}))}><option value="">{t("Zgjidh programin")}</option>{adminPrograms.map(p=><option key={p.id} value={p.id}>{p.name} · {p.degree_level}</option>)}</select></label>
@@ -975,7 +975,7 @@ export default function App() {
           <select value={adminSemester} onChange={e=>setAdminSemester(e.target.value)} aria-label="Filtro sipas semestrit"><option value="all">{t("Të gjithë semestrat")}</option>{[...new Map(adminEnrollments.map(x=>[x.semester_id, "Semestri "+x.semester_number+" · "+x.academic_year])).entries()].map(([id,name])=><option key={id} value={String(id)}>{name}</option>)}</select>
         </div>
         <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Studenti")}</th><th>{t("Programi")}</th><th>{t("Kodi")}</th><th>{t("Lënda")}</th><th>{t("ECTS")}</th><th>{t("Semestri")}</th><th>{t("Nota")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
-          {adminFilteredEnrollments.map(item=><tr key={item.id}><td><b>{item.student_name}</b><small>{item.student_number}</small></td><td>{item.program_name}</td><td>{item.course_code}</td><td>{item.course_name}</td><td>{item.credits}</td><td>{item.semester_number}</td><td>{item.grade ?? "—"}</td><td><div className="row-actions"><button onClick={()=>{setEnrollmentForm({student_id:String(item.student_id),course_id:String(item.course_id),semester_id:String(item.semester_id)});setEnrollmentError("");setEnrollmentModal({mode:"edit",id:item.id});}}>Ndrysho</button><button className="danger-action" onClick={()=>{setDeleteEnrollment(item);setEnrollmentError("");}} disabled={enrollmentBusy || item.grade !== null}>{t("Fshi")}</button></div></td></tr>)}
+          {adminFilteredEnrollments.map(item=><tr key={item.id}><td><b>{item.student_name}</b><small>{item.student_number}</small></td><td>{item.program_name}</td><td>{item.course_code}</td><td>{item.course_name}</td><td>{item.credits}</td><td>{item.semester_number}</td><td>{item.grade ?? "—"}</td><td><div className="row-actions"><button onClick={()=>{setEnrollmentForm({student_id:String(item.student_id),course_id:String(item.course_id),semester_id:String(item.semester_id)});setEnrollmentError("");setEnrollmentModal({mode:"edit",id:item.id});}}>{t("Ndrysho")}</button><button className="danger-action" onClick={()=>{setDeleteEnrollment(item);setEnrollmentError("");}} disabled={enrollmentBusy || item.grade !== null}>{t("Fshi")}</button></div></td></tr>)}
           {!adminFilteredEnrollments.length && <tr><td colSpan="8" className="empty-cell">{t("Nuk u gjetën regjistrime.")}</td></tr>}
         </tbody></table></div>
         <p className="admin-table-note">Regjistrimet me notë të regjistruar nuk mund të ndryshohen ose fshihen. Kurse dhe semestra kontrollohen nga Backend-i.</p>
@@ -1115,7 +1115,7 @@ export default function App() {
           </article>
         </div>
         <article className="panel semester-analysis"><div className="panel-title"><CalendarDays/><div><h2>{t("Përmbledhje sipas semestrave")}</h2><p>{t("Krahasimi i lëndëve dhe krediteve")}</p></div></div>
-          <div className="table-scroll"><table><thead><tr><th>{t("Viti akademik")}</th><th>{t("Semestri")}</th><th>Lëndë</th><th>{t("Të vlerësuara")}</th><th>{t("ECTS të fituara")}</th><th>{t("Mesatarja")}</th></tr></thead><tbody>
+          <div className="table-scroll"><table><thead><tr><th>{t("Viti akademik")}</th><th>{t("Semestri")}</th><th>{t("Lëndë")}</th><th>{t("Të vlerësuara")}</th><th>{t("ECTS të fituara")}</th><th>{t("Mesatarja")}</th></tr></thead><tbody>
             {performance.map((item,index)=><tr key={item.academic_year+"-"+item.semester_number}><td>{item.academic_year}</td><td>{item.semester_number}</td><td>{item.total_courses}</td><td>{item.graded_courses}</td><td>{item.earned_credits}</td><td>{item.weighted_average ?? "—"}</td></tr>)}
             {!performance.length&&<tr><td colSpan="6" className="empty-cell">{t("Nuk ka ende të dhëna sipas semestrave.")}</td></tr>}
           </tbody></table></div>
@@ -1405,7 +1405,7 @@ export default function App() {
         <div className="enrollment-toolbar">
           <div><h2>{t("Lëndët e regjistruara")}</h2><p>{enrollments.length} lëndë gjithsej</p></div>
           <select value={semesterFilter} onChange={e=>setSemesterFilter(e.target.value)} aria-label="Filtro sipas semestrit">
-            <option value="all">Të gjitha semestrat</option>
+            <option value="all">{t("Të gjitha semestrat")}</option>
             {[...new Set(enrollments.map(item=>item.semester_number))].sort((a,b)=>a-b).map(n=><option key={n} value={String(n)}>Semestri {n}</option>)}
           </select>
         </div>

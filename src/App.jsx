@@ -217,7 +217,7 @@ export default function App() {
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Regjistrimet", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet"].includes(savedPage) ? savedPage : "Regjistrimet");
+        setActivePage(["Regjistrimet", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Regjistrimet");
         const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           apiRequest("/students?limit=100", activeToken),
@@ -245,7 +245,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Dashboard", "Notat e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Analiza Akademike", "Njoftimet"].includes(savedPage) ? savedPage : "Dashboard");
+        setActivePage(["Dashboard", "Notat e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Analiza Akademike", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
         const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/progress", activeToken),
@@ -262,7 +262,7 @@ export default function App() {
         setStudentProfile(profileData);
       } else if (roleName === "Professor") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Lëndët e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet"].includes(savedPage) ? savedPage : "Lëndët e Mia");
+        setActivePage(["Lëndët e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Lëndët e Mia");
         const assignments = await apiRequest("/grades/professors/me/assignments", activeToken);
         setProfessorAssignments(assignments || []);
         setSummary(null);
@@ -272,7 +272,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "AcademicDirector") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Analiza Departamentale", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet"].includes(savedPage) ? savedPage : "Analiza Departamentale");
+        setActivePage(["Analiza Departamentale", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Analiza Departamentale");
         const dashboard = await apiRequest("/academic-director/dashboard", activeToken);
         setDirectorDashboard(dashboard);
         setDirectorFilters({ academic_year_id: "all", semester_id: "all", program_id: "all" });
@@ -901,14 +901,14 @@ export default function App() {
       <div className="nav-caption">MENUJA</div>
       <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{label}</span></a>)}</nav>
       <div className="sidebar-bottom">
-        <a className="nav-item" href="#" onClick={e=>e.preventDefault()}><Settings size={18}/>Cilësimet</a>
+        <button type="button" className={activePage==="Cilësimet"?"nav-item active":"nav-item"} onClick={()=>setActivePage("Cilësimet")}><Settings size={18}/><span>Cilësimet</span></button>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>Dil</button>
         <div className="sidebar-user"><div className="avatar">{initials}</div><div><strong>{fullName}</strong><small>{user?.role || "Student"}</small></div></div>
       </div>
     </aside>
     <main className="main-content">
       <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{isDirector ? "Paneli i departamentit" : "Paneli akademik"}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>Viti akademik <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label="Njoftimet" onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isDirector ? "Treguesit e performancës akademike për departamentin tënd." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":activePage==="Caktimet"?"Menaxhimi i caktimeve pedagog–lëndë–semesër.":activePage==="Orari Mësimor"?"Orari javor i leksioneve, seminareve dhe laboratorëve.":activePage==="Provimet"?"Kalendari i provimeve dhe afatet e vlerësimit.":activePage==="Njoftimet"?"Njoftimet akademike për lëndët dhe periudhën tënde.":""}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>}
+      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE"}</span><h1>{activePage}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isDirector ? "Treguesit e performancës akademike për departamentin tënd." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":activePage==="Caktimet"?"Menaxhimi i caktimeve pedagog–lëndë–semesër.":activePage==="Orari Mësimor"?"Orari javor i leksioneve, seminareve dhe laboratorëve.":activePage==="Provimet"?"Kalendari i provimeve dhe afatet e vlerësimit.":activePage==="Njoftimet"?"Njoftimet akademike për lëndët dhe periudhën tënde.":""}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>}
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
       {["Caktimet", "Orari Mësimor", "Provimet"].includes(activePage) && <AcademicPlanning
         token={token}
@@ -1104,6 +1104,78 @@ export default function App() {
           </tbody></table></div>
         </article>
         <p className="analysis-note">Shënim: Mesatarja e notave në kartën e parë është aritmetike; grafiku i ecurisë përdor mesataren e ponderuar sipas krediteve ECTS. Norma e kalueshmërisë llogaritet mbi notat e regjistruara.</p>
+      </section>}
+      {activePage === "Cilësimet" && <section className="account-settings-page">
+        <div className="settings-toolbar">
+          <div>
+            <span className="eyebrow">KONFIGURIMI I LLOGARISË</span>
+            <h2>Cilësimet</h2>
+            <p>Menaxho informacionin e llogarisë dhe shiko preferencat aktive të APAS.</p>
+          </div>
+        </div>
+
+        <div className="settings-layout">
+          <article className="panel settings-account-card">
+            <div className="settings-section-heading">
+              <span className="settings-heading-icon"><CircleUserRound size={19}/></span>
+              <div><span className="eyebrow">PROFILI</span><h3>Informacioni i llogarisë</h3><p>Të dhënat bazë të përdoruesit të identifikuar.</p></div>
+            </div>
+            <div className="settings-identity">
+              <div className="settings-avatar">
+                {profileAvatars.find(item=>item.key===accountProfile?.profile_avatar_key)
+                  ? <span style={{background:profileAvatars.find(item=>item.key===accountProfile?.profile_avatar_key).color}}>{profileAvatars.find(item=>item.key===accountProfile?.profile_avatar_key).emoji}</span>
+                  : initials}
+              </div>
+              <div><h4>{accountProfile?.full_name || fullName}</h4><p>{accountProfile?.role_name || user?.role || "Përdorues"}</p><span className="settings-status"><i/> Llogari aktive</span></div>
+            </div>
+            <div className="settings-details">
+              <div><span>Emri i plotë</span><strong>{accountProfile?.full_name || fullName}</strong></div>
+              <div><span>Adresa e email-it</span><strong>{accountProfile?.email || user?.email || "—"}</strong></div>
+              <div><span>Roli në sistem</span><strong>{accountProfile?.role_name || user?.role || "—"}</strong></div>
+              <div><span>{isStudent ? "Fakulteti" : "Departamenti"}</span><strong>{isStudent ? studentProfile?.faculty_name || "—" : accountProfile?.department_name || "—"}</strong></div>
+              {isStudent && <div className="settings-detail-wide"><span>Programi i studimit</span><strong>{studentProfile?.program_name || "—"}</strong></div>}
+            </div>
+            <div className="settings-card-actions">
+              <button type="button" className="primary-action" onClick={()=>setAvatarPickerOpen(true)}><Star size={15}/> Personalizo avatarin</button>
+              <span>Avatarët e APAS ruhen në profilin tënd.</span>
+            </div>
+          </article>
+
+          <article className="panel settings-preferences-card">
+            <div className="settings-section-heading">
+              <span className="settings-heading-icon"><Monitor size={19}/></span>
+              <div><span className="eyebrow">PREFERENCAT</span><h3>Pamja dhe përdorimi</h3><p>Konfigurimi aktual i ndërfaqes së sistemit.</p></div>
+            </div>
+            <div className="settings-preference-row">
+              <span className="settings-preference-icon"><Palette size={17}/></span>
+              <div><strong>Ngjyra e ndërfaqes</strong><small>Tema e errët</small></div>
+              <span className="settings-value-pill"><CheckCircle2 size={13}/> Aktive</span>
+            </div>
+            <div className="settings-preference-row">
+              <span className="settings-preference-icon"><Globe2 size={17}/></span>
+              <div><strong>Gjuha</strong><small>Shqip</small></div>
+              <span className="settings-value-pill"><CheckCircle2 size={13}/> Aktive</span>
+            </div>
+            <div className="settings-preference-row">
+              <span className="settings-preference-icon"><CalendarDays size={17}/></span>
+              <div><strong>Viti akademik</strong><small>Periudha akademike e shfaqur në panel</small></div>
+              <span className="settings-value-pill">{currentYear}</span>
+            </div>
+            <p className="settings-information-note">Preferencat e paraqitura pasqyrojnë konfigurimin aktual të APAS. Ndryshimi i temës ose gjuhës nuk është ende i disponueshëm.</p>
+          </article>
+
+          <article className="panel settings-security-card">
+            <div className="settings-section-heading">
+              <span className="settings-heading-icon security"><ShieldCheck size={19}/></span>
+              <div><span className="eyebrow">SIGURIA</span><h3>Sesioni dhe qasja</h3><p>Kontrollo llogarinë aktive në këtë pajisje.</p></div>
+            </div>
+            <div className="settings-security-info">
+              <div><strong>Sesioni aktual</strong><span><i/> I identifikuar</span></div>
+              <p>Dalja nga llogaria mbyll sesionin aktual dhe heq kredencialin e ruajtur për këtë sesion të shfletuesit.</p>
+            </div>
+            <button type="button" className="settings-logout-button" onClick={logout}><LogOut size={15}/> Dil nga APAS</button>
+          </article>
+        </div>
       </section>}
       {activePage === "Njoftimet" && <section className="announcements-page">
         <div className="announcements-toolbar">

@@ -63,7 +63,7 @@ async function apiRequest(path, token, options = {}) {
     } catch {}
     throw new Error(
       (options.method || "GET").toUpperCase() + " " + path +
-      ": " + message
+      " [HTTP " + response.status + "]: " + message
     );
   }
   if (response.status === 204) return null;

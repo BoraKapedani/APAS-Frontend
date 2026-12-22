@@ -1108,6 +1108,21 @@ export default function App() {
     }
   }
 
+  function downloadStudentCsvTemplate() {
+    const rows = [
+      ["full_name", "email", "student_number", "program_id", "enrollment_year"],
+      ["Emër Mbiemër", "student@universiteti.edu.al", "2026-001", "", "2026"]
+    ];
+    const csv = rows.map(row => row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\\r\\n");
+    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "apas-student-import-template.csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
   function downloadStudentCredentials() {
     if (!studentImportAccounts.length) return;
     const quote = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
@@ -1391,8 +1406,9 @@ export default function App() {
         </div>}
         <div className="admin-import-row">
           <label>{t("Importo studentët nga CSV")}<input type="file" accept=".csv,text/csv" onChange={e=>setStudentImportFile(e.target.files?.[0] || null)} /></label>
+          <button type="button" className="secondary-button" onClick={downloadStudentCsvTemplate}>{t("Shkarko modelin CSV")}</button>
           <button type="button" className="secondary-button" disabled={!studentImportFile || enrollmentBusy} onClick={importStudentsCsv}>{enrollmentBusy ? t("Duke importuar...") : t("Importo studentët")}</button>
-          <small>CSV: full_name,email,student_number,program_id,enrollment_year · maksimumi 500 rreshta.</small>
+          <small>CSV: full_name,email,student_number,program_id,enrollment_year · maksimumi 500 rreshta. ID-të e programeve: {adminPrograms.map(p=>p.id + " – " + p.name).join("; ")}</small>
         </div>
         {studentImportAccounts.length > 0 && <div className="settings-mfa-recovery">
           <strong>{studentImportAccounts.length} llogari studentore u krijuan</strong>

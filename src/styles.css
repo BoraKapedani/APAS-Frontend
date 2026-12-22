@@ -1837,3 +1837,283 @@ footer{
 @keyframes planning-spin{to{transform:rotate(360deg)}}
 @media(max-width:950px){.planning-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.planning-toolbar{align-items:stretch;flex-direction:column}.planning-toolbar>.secondary-action{align-self:flex-start}.planning-panel{padding:15px}.planning-form-grid{grid-template-columns:1fr}.planning-form-action .primary-action{width:100%}}
+
+
+/* Academic planning — refined timetable presentation */
+.planning-page{
+  gap:20px;
+  margin:30px 0 32px;
+}
+.planning-toolbar{
+  align-items:center;
+  padding:0 2px 3px;
+}
+.planning-heading-copy{min-width:0}
+.planning-heading-copy .eyebrow{
+  display:block;
+  margin-bottom:9px;
+  color:#7EA9E8;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.55px;
+}
+.planning-heading-copy h2{
+  margin:0 0 9px;
+  color:#F1F5FB;
+  font-size:clamp(27px,2.25vw,34px);
+  font-weight:800;
+  line-height:1.12;
+  letter-spacing:-1.15px;
+}
+.planning-heading-copy p{
+  max-width:760px;
+  margin:0;
+  color:#91A3BA;
+  font-size:13px;
+  line-height:1.65;
+}
+.planning-toolbar>.secondary-action{
+  min-height:42px;
+  padding:10px 15px;
+  border:1px solid #304764;
+  border-radius:10px;
+  background:#142238;
+  color:#C7D6E8;
+  font-size:11px;
+  font-weight:750;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.planning-toolbar>.secondary-action:hover:not(:disabled){
+  border-color:#4777B7;
+  background:#1A2E4A;
+  transform:translateY(-1px);
+}
+.planning-overview{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+.planning-stat-card{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-width:0;
+  padding:17px 19px;
+  border:1px solid #263B56;
+  border-radius:13px;
+  background:linear-gradient(145deg,#142238,#101B2D);
+  box-shadow:0 8px 24px #02081724;
+}
+.planning-stat-icon{
+  display:grid;
+  width:43px;
+  height:43px;
+  flex:0 0 43px;
+  place-items:center;
+  border:1px solid #31547E;
+  border-radius:12px;
+  background:#1B3555;
+  color:#83B6FF;
+}
+.planning-stat-card>div{display:grid;gap:3px;min-width:0}
+.planning-stat-card>div>span{
+  color:#9FB2CA;
+  font-size:11px;
+  font-weight:700;
+}
+.planning-stat-card strong{
+  color:#F1F5FB;
+  font-size:25px;
+  font-weight:800;
+  line-height:1.1;
+  letter-spacing:-.5px;
+  font-variant-numeric:tabular-nums;
+}
+.planning-stat-card small{color:#788EA9;font-size:10px;line-height:1.4}
+.planning-schedule-panel{
+  gap:19px;
+  padding:23px;
+  border-color:#2A3E59;
+  background:linear-gradient(150deg,#142238 0%,#111D30 100%);
+  box-shadow:0 12px 32px #0208172B;
+}
+.planning-schedule-panel>.panel-title{
+  align-items:center;
+  gap:13px;
+}
+.planning-schedule-panel>.panel-title>svg{
+  box-sizing:content-box;
+  width:21px;
+  height:21px;
+  padding:10px;
+  border:1px solid #2E527B;
+  border-radius:11px;
+  background:#1A3555;
+  color:#80B4FF;
+}
+.planning-schedule-panel>.panel-title h3{
+  margin:0 0 5px;
+  color:#EDF4FE;
+  font-size:17px;
+  font-weight:750;
+  letter-spacing:-.25px;
+}
+.planning-schedule-panel>.panel-title p{
+  color:#8FA4BF;
+  font-size:11px;
+  line-height:1.5;
+}
+.planning-schedule-table-wrap{
+  margin:0;
+  overflow-x:auto;
+  border:1px solid #2A3E59;
+  border-radius:12px;
+  background:#101B2D;
+}
+.planning-schedule-table{
+  width:100%;
+  min-width:980px;
+  border-collapse:separate;
+  border-spacing:0;
+}
+.planning-schedule-table th{
+  padding:14px 13px;
+  border-bottom:1px solid #30445F;
+  background:#192A42;
+  color:#AFC2DA;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.planning-schedule-table td{
+  padding:14px 13px;
+  border-bottom:1px solid #22344B;
+  color:#C5D2E2;
+  font-size:11px;
+  white-space:nowrap;
+}
+.planning-schedule-table tbody tr:last-child td{border-bottom:0}
+.planning-schedule-table tbody tr:hover td{background:#172840}
+.planning-day-label{
+  display:inline-flex;
+  align-items:center;
+  min-height:28px;
+  padding:0 10px;
+  border:1px solid #2E4C70;
+  border-radius:8px;
+  background:#172B45;
+  color:#C5DBF8;
+  font-size:10px;
+  font-weight:700;
+}
+.planning-time-label,.planning-room-label{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:#C9D7E8;
+  font-size:10px;
+  font-weight:650;
+}
+.planning-time-label svg,.planning-room-label svg{color:#80B4FF}
+.planning-course-cell{display:grid;gap:4px;min-width:150px;white-space:normal}
+.planning-course-cell>span{
+  color:#83B5F5;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.45px;
+}
+.planning-course-cell strong{
+  color:#E7EEF8;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.4;
+}
+.planning-type-pill{
+  display:inline-flex;
+  align-items:center;
+  min-height:26px;
+  padding:0 9px;
+  border:1px solid #31557B;
+  border-radius:20px;
+  background:#193451;
+  color:#A9CFFF;
+  font-size:9px;
+  font-weight:750;
+}
+.planning-type-pill.seminar{
+  border-color:#5B4D86;
+  background:#2B2546;
+  color:#C7B9FF;
+}
+.planning-type-pill.lab{
+  border-color:#326B61;
+  background:#173B36;
+  color:#9DE2D0;
+}
+.planning-period-label{display:block;color:#E0EAF7;font-size:10px;font-weight:700}
+.planning-period-detail{display:block;margin-top:4px;color:#849AB5;font-size:9px}
+.planning-schedule-empty{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  min-height:205px;
+  padding:28px;
+  border:1px dashed #38516F;
+  border-radius:12px;
+  background:radial-gradient(circle at 18% 50%,#1A355326,transparent 35%),#101B2D;
+}
+.planning-schedule-empty-icon{
+  display:grid;
+  width:58px;
+  height:58px;
+  flex:0 0 58px;
+  place-items:center;
+  border:1px solid #31547E;
+  border-radius:17px;
+  background:#1A3555;
+  color:#86B9FF;
+}
+.planning-schedule-empty .eyebrow{
+  color:#7EA9E8;
+  font-size:9px;
+  letter-spacing:1.3px;
+}
+.planning-schedule-empty h4{
+  margin:7px 0 6px;
+  color:#EAF1FB;
+  font-size:16px;
+  font-weight:750;
+  letter-spacing:-.2px;
+}
+.planning-schedule-empty p{
+  max-width:560px;
+  margin:0;
+  color:#91A3BA;
+  font-size:11px;
+  line-height:1.7;
+}
+.planning-footnote{
+  border-color:#263B56;
+  background:#111D30;
+  color:#93A8C2;
+  font-size:11px;
+}
+@media(max-width:900px){
+  .planning-overview{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .planning-stat-card{padding:14px;gap:10px}
+  .planning-stat-icon{width:38px;height:38px;flex-basis:38px}
+}
+@media(max-width:620px){
+  .planning-page{margin:22px 0 26px;gap:15px}
+  .planning-toolbar{align-items:stretch;gap:14px}
+  .planning-heading-copy h2{font-size:27px}
+  .planning-heading-copy p{font-size:12px}
+  .planning-overview{grid-template-columns:1fr;gap:9px}
+  .planning-stat-card{padding:12px 14px}
+  .planning-stat-card strong{font-size:22px}
+  .planning-schedule-panel{padding:17px 14px}
+  .planning-schedule-empty{align-items:flex-start;flex-direction:column;min-height:0;padding:22px 18px;gap:14px}
+}

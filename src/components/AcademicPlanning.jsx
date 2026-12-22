@@ -501,7 +501,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
       <article className="panel planning-panel">
         <div className="panel-title"><ClipboardList/><div><h3>{t("Kalendari i provimeve")}</h3><p>{exams.length} {t("provime të disponueshme")}</p></div></div>
         <div className="table-scroll"><table className="admin-enrollment-table">
-          <thead><tr><th>{t("Data")}</th><th>{t("Ora")}</th><th>Lënda</th><th>Pedagogu</th><th>{t("Salla")}</th><th>{t("Lloji")}</th><th>{t("Statusi")}</th>{(canManage || isProfessor) && <th>Veprime</th>}</tr></thead>
+          <thead><tr><th>{t("Data")}</th><th>{t("Ora")}</th><th>{t("Lënda")}</th><th>{t("Pedagogu")}</th><th>{t("Salla")}</th><th>{t("Lloji")}</th><th>{t("Statusi")}</th>{(canManage || isProfessor) && <th>{t("Veprime")}</th>}</tr></thead>
           <tbody>{exams.map(item=><tr key={item.id}>
             <td><b>{formatDate(item.exam_date, language)}</b></td>
             <td>{formatTime(item.start_time)}–{formatTime(item.end_time)}</td>

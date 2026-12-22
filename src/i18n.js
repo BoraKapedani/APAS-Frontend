@@ -67,7 +67,7 @@ const EN = {
   "Përgjigjja e autentifikimit nuk është e plotë.": "The authentication response was incomplete.",
   "Nuk u konfirmua mënyra e autentifikimit.": "The authentication method could not be confirmed.",
   "Hyrja nuk u krye.": "Sign-in could not be completed.",
-  "Kodi nuk u verifikua.": "The code could not be verified."
+  "Kodi nuk u verifikua.": "The code could not be verified.",
   "Anglisht": "English",
   "Aktive": "Active",
   "Viti akademik": "Academic year",

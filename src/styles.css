@@ -4012,3 +4012,117 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
   border-color: #91d2b4;
   background: linear-gradient(145deg, #eafff4, #d9f5e8);
 }
+
+
+/* Secure sign-in: MFA setup, verification and one-time recovery codes. */
+.login-mfa-setup {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 2px 0 14px;
+  padding: 16px;
+  border: 1px solid #30445F;
+  border-radius: 13px;
+  background: rgba(12, 23, 40, 0.72);
+  text-align: center;
+}
+.login-mfa-qr {
+  display: grid;
+  place-items: center;
+  width: 184px;
+  height: 184px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #FFFFFF;
+}
+.login-mfa-qr img { display: block; width: 100%; height: 100%; }
+.login-mfa-setup p,
+.login-mfa-setup small,
+.login-mfa-note {
+  color: #9FB1C8;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.login-mfa-setup p { margin: 0; }
+.login-mfa-setup label {
+  justify-self: start;
+  color: #C7D5E7;
+  font-size: 11px;
+  font-weight: 700;
+}
+.login-mfa-secret {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 9px 11px;
+  border: 1px dashed #456384;
+  border-radius: 8px;
+  background: #101E32;
+  color: #D9E8FB;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.login-recovery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.login-recovery-grid code {
+  padding: 10px 8px;
+  border: 1px solid #30445F;
+  border-radius: 8px;
+  background: #101E32;
+  color: #D9E8FB;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: .7px;
+}
+.login-mfa-note {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-left: 3px solid #4F91D9;
+  border-radius: 7px;
+  background: #14263D;
+}
+.login-back-button {
+  min-height: 38px;
+  border: 1px solid #30445F;
+  border-radius: 9px;
+  background: transparent;
+  color: #AFC1D8;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.login-back-button:disabled { opacity: .55; cursor: wait; }
+:root[data-theme="light"] .login-mfa-setup {
+  border-color: #D9E4F0;
+  background: #F4F8FD;
+}
+:root[data-theme="light"] .login-mfa-setup p,
+:root[data-theme="light"] .login-mfa-setup small { color: #647A95; }
+:root[data-theme="light"] .login-mfa-setup label { color: #3E5875; }
+:root[data-theme="light"] .login-mfa-secret,
+:root[data-theme="light"] .login-recovery-grid code {
+  border-color: #CCD9E8;
+  background: #F7FAFE;
+  color: #244361;
+}
+:root[data-theme="light"] .login-mfa-note {
+  background: #EDF5FF;
+  color: #4A6686;
+  border-left-color: #397AC1;
+}
+:root[data-theme="light"] .login-back-button {
+  border-color: #D4E0ED;
+  color: #4F6681;
+}
+@media (max-width: 480px) {
+  .login-mfa-setup { padding: 12px; }
+  .login-mfa-qr { width: 164px; height: 164px; }
+  .login-recovery-grid { gap: 6px; }
+  .login-recovery-grid code { padding: 9px 5px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-back-button { transition: none; }
+}

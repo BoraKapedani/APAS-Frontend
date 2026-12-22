@@ -923,8 +923,8 @@ export default function App() {
       </div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? t("Paneli i departamentit") : t("Paneli akademik"))}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? t("ADMINISTRIMI") : isDirector ? t("ANALIZA E DEPARTAMENTIT") : t("PËRSHËNDETJE"))}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? t("Menaxhimi i regjistrimeve akademike të studentëve.") : isDirector ? t("Treguesit e performancës akademike për departamentin tënd.") : isProfessor ? t("Lëndët e caktuara dhe vlerësimi i studentëve.") : activePage==="Notat e Mia"?t("Të gjitha lëndët e regjistruara dhe rezultatet e tyre."):activePage==="Profili Im"?t("Të dhënat personale dhe programi yt i studimit."):activePage==="Analiza Akademike"?t("Analizë e notave, krediteve dhe ecurisë sipas semestrave."):activePage==="Caktimet"?t("Menaxhimi i caktimeve pedagog–lëndë–semesër."):activePage==="Orari Mësimor"?t("Orari javor i leksioneve, seminareve dhe laboratorëve."):activePage==="Provimet"?t("Kalendari i provimeve dhe afatet e vlerësimit."):activePage==="Njoftimet"?t("Njoftimet akademike për lëndët dhe periudhën tënde."):"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
+      <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? "Paneli i departamentit" : "Paneli akademik")}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
+      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? t("Menaxhimi i regjistrimeve akademike të studentëve.") : isDirector ? t("Treguesit e performancës akademike për departamentin tënd.") : isProfessor ? t("Lëndët e caktuara dhe vlerësimi i studentëve.") : activePage==="Notat e Mia"?t("Të gjitha lëndët e regjistruara dhe rezultatet e tyre."):activePage==="Profili Im"?t("Të dhënat personale dhe programi yt i studimit."):activePage==="Analiza Akademike"?t("Analizë e notave, krediteve dhe ecurisë sipas semestrave."):activePage==="Caktimet"?t("Menaxhimi i caktimeve pedagog–lëndë–semesër."):activePage==="Orari Mësimor"?t("Orari javor i leksioneve, seminareve dhe laboratorëve."):activePage==="Provimet"?t("Kalendari i provimeve dhe afatet e vlerësimit."):activePage==="Njoftimet"?t("Njoftimet akademike për lëndët dhe periudhën tënde."):"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>{t("Provo përsëri")}</button></div>}
       {["Caktimet", "Orari Mësimor", "Provimet"].includes(activePage) && <AcademicPlanning
         token={token}
@@ -1149,7 +1149,7 @@ export default function App() {
               <div><span>{t("Emri i plotë")}</span><strong>{accountProfile?.full_name || fullName}</strong></div>
               <div><span>{t("Adresa e email-it")}</span><strong>{accountProfile?.email || user?.email || "—"}</strong></div>
               <div><span>{t("Roli në sistem")}</span><strong>{accountProfile?.role_name || user?.role || "—"}</strong></div>
-              <div><span>{t(isStudent ? t("Fakulteti") : t("Departamenti"))}</span><strong>{isStudent ? studentProfile?.faculty_name || "—" : accountProfile?.department_name || "—"}</strong></div>
+              <div><span>{t(isStudent ? "Fakulteti" : "Departamenti")}</span><strong>{isStudent ? studentProfile?.faculty_name || "—" : accountProfile?.department_name || "—"}</strong></div>
               {isStudent && <div className="settings-detail-wide"><span>{t("Programi i studimit")}</span><strong>{studentProfile?.program_name || "—"}</strong></div>}
             </div>
             <div className="settings-card-actions">
@@ -1165,7 +1165,7 @@ export default function App() {
             </div>
             <div className="settings-preference-row">
               <span className="settings-preference-icon"><Palette size={17}/></span>
-              <div><strong>{t("Ngjyra e ndërfaqes")}</strong><small>{t(theme === "dark" ? t("Tema e errët") : t("Tema e çelët"))}</small></div>
+              <div><strong>{t("Ngjyra e ndërfaqes")}</strong><small>{t(theme === "dark" ? "Tema e errët" : "Tema e çelët")}</small></div>
               <select className="settings-preference-select" aria-label={t("Ngjyra e ndërfaqes")} value={theme} onChange={event=>setTheme(event.target.value)}>
                 <option value="dark">{t("Tema e errët")}</option>
                 <option value="light">{t("Tema e çelët")}</option>
@@ -1173,7 +1173,7 @@ export default function App() {
             </div>
             <div className="settings-preference-row">
               <span className="settings-preference-icon"><Globe2 size={17}/></span>
-              <div><strong>{t("Gjuha")}</strong><small>{t(language === "en" ? t("Anglisht") : t("Shqip"))}</small></div>
+              <div><strong>{t("Gjuha")}</strong><small>{t(language === "en" ? "Anglisht" : "Shqip")}</small></div>
               <select className="settings-preference-select" aria-label={t("Gjuha")} value={language} onChange={event=>setLanguage(event.target.value)}>
                 <option value="sq">{t("Shqip")}</option>
                 <option value="en">{t("Anglisht")}</option>
@@ -1272,7 +1272,7 @@ export default function App() {
           <div className="announcement-compose-actions">
             <span>{t("Fushat me * janë të detyrueshme.")}</span>
             <button className="primary-action" type="submit" disabled={announcementBusy || (isProfessor && !announcementCourses.length)}>
-              <Bell size={15}/>{announcementBusy ? t("Duke publikuar...")} : "{t("Publiko njoftimin")}"}
+              <Bell size={15}/>{announcementBusy ? t("Duke publikuar...") : t("Publiko njoftimin")}
             </button>
           </div>
         </form>}

@@ -3965,3 +3965,50 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
     transition: none;
   }
 }
+
+
+/* Account activation states share the same compact icon-action system. */
+.icon-action-button--deactivate {
+  color: #f0bd85;
+  border-color: rgba(209, 148, 85, 0.34);
+  background: linear-gradient(145deg, rgba(112, 75, 37, 0.38), rgba(69, 49, 31, 0.56));
+}
+.icon-action-button--deactivate:hover:not(:disabled) {
+  color: #ffedda;
+  border-color: rgba(231, 164, 91, 0.78);
+  background: linear-gradient(145deg, rgba(145, 91, 39, 0.62), rgba(99, 62, 29, 0.72));
+  box-shadow: 0 7px 18px rgba(174, 111, 43, 0.18);
+  transform: translateY(-1px);
+}
+.icon-action-button--activate {
+  color: #91dfbf;
+  border-color: rgba(73, 174, 132, 0.34);
+  background: linear-gradient(145deg, rgba(31, 91, 70, 0.42), rgba(22, 59, 51, 0.62));
+}
+.icon-action-button--activate:hover:not(:disabled) {
+  color: #d8ffed;
+  border-color: rgba(76, 194, 143, 0.72);
+  background: linear-gradient(145deg, rgba(34, 132, 91, 0.52), rgba(24, 81, 65, 0.72));
+  box-shadow: 0 7px 18px rgba(36, 153, 108, 0.18);
+  transform: translateY(-1px);
+}
+:root[data-theme="light"] .icon-action-button--deactivate {
+  color: #94602a;
+  border-color: #ead4b8;
+  background: linear-gradient(145deg, #fffdf8, #fff4e6);
+}
+:root[data-theme="light"] .icon-action-button--deactivate:hover:not(:disabled) {
+  color: #754719;
+  border-color: #deb77f;
+  background: linear-gradient(145deg, #fff5e7, #ffebd0);
+}
+:root[data-theme="light"] .icon-action-button--activate {
+  color: #237a59;
+  border-color: #c4e8d8;
+  background: linear-gradient(145deg, #f7fffb, #e8f8f0);
+}
+:root[data-theme="light"] .icon-action-button--activate:hover:not(:disabled) {
+  color: #176243;
+  border-color: #91d2b4;
+  background: linear-gradient(145deg, #eafff4, #d9f5e8);
+}

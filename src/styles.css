@@ -4126,3 +4126,38 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 @media (prefers-reduced-motion: reduce) {
   .login-back-button { transition: none; }
 }
+
+
+/* Administrator security monitoring */
+.security-monitoring-page{display:grid;gap:16px;margin:4px 0 22px}
+.security-monitoring-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.security-monitoring-toolbar h2{margin:6px 0 5px;color:var(--apas-text);font-size:21px;letter-spacing:-.5px}
+.security-monitoring-toolbar p{margin:0;color:var(--apas-muted);font-size:11px;line-height:1.5}
+.security-monitoring-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.security-monitoring-panel{padding:18px;border:1px solid var(--apas-border);border-radius:14px;background:var(--apas-surface);color:var(--apas-text);box-shadow:0 8px 26px #00000012}
+.security-monitoring-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.security-monitoring-panel-heading h3{margin:0 0 5px;color:var(--apas-text);font-size:14px}
+.security-monitoring-panel-heading p{margin:0;color:var(--apas-muted);font-size:10px;line-height:1.5}
+.security-event-count{padding:6px 9px;border-radius:7px;background:var(--apas-surface-raised);border:1px solid var(--apas-border);color:var(--apas-muted);font-size:10px;font-weight:700;white-space:nowrap}
+.security-monitoring-filters{display:grid;grid-template-columns:minmax(220px,1.6fr) minmax(180px,1fr) minmax(150px,.8fr);gap:9px;margin:16px 0 4px}
+.security-monitoring-filters input,.security-monitoring-filters select{width:100%;height:39px;min-width:0;padding:0 11px;border:1px solid var(--apas-border);border-radius:8px;background:var(--apas-surface-raised);color:var(--apas-text);font:inherit;font-size:10px;outline:none}
+.security-monitoring-filters input::placeholder{color:var(--apas-muted)}
+.security-monitoring-filters input:focus,.security-monitoring-filters select:focus{border-color:var(--apas-blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--apas-blue) 16%,transparent)}
+.security-event-table-wrap{margin-top:12px}
+.security-event-table{min-width:1080px}
+.security-event-table th{background:var(--apas-surface-raised);color:var(--apas-muted);padding:11px 9px;font-size:9px;white-space:nowrap}
+.security-event-table td{border-bottom:1px solid var(--apas-border);padding:11px 9px;color:var(--apas-text);font-size:9px;vertical-align:middle}
+.security-event-table td strong{display:block;color:var(--apas-text);font-size:9px}
+.security-event-table td small{display:block;margin-top:4px;color:var(--apas-muted);font-size:8px}
+.security-event-type{display:inline-block;padding:5px 7px;border:1px solid var(--apas-border);border-radius:6px;background:var(--apas-surface-raised);color:var(--apas-blue-bright,#60A5FA);font-size:8px;white-space:nowrap}
+.security-event-result{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:8px;font-weight:800;white-space:nowrap}
+.security-event-result.success{background:#123D35;color:#62D6A6}
+.security-event-result.failed{background:#49262D;color:#FF9BA6}
+.security-event-agent{display:block;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--apas-muted);font-size:8px}
+.security-event-details{display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--apas-muted);font-size:8px}
+.security-monitoring-note{margin:13px 0 0;padding:10px 12px;border-left:3px solid var(--apas-blue);border-radius:5px;background:var(--apas-surface-raised);color:var(--apas-muted);font-size:9px;line-height:1.5}
+:root[data-theme="light"] .security-event-result.success{background:#E8F7EF;color:#207A55}
+:root[data-theme="light"] .security-event-result.failed{background:#FFF0F0;color:#A43E3E}
+@media(max-width:1050px){.security-monitoring-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.security-monitoring-toolbar{align-items:flex-start;flex-direction:column}.security-monitoring-filters{grid-template-columns:1fr}.security-monitoring-panel{padding:14px 12px}.security-monitoring-panel-heading{align-items:flex-start}.security-monitoring-metrics{gap:9px}}
+@media(max-width:420px){.security-monitoring-metrics{grid-template-columns:1fr}.security-monitoring-toolbar h2{font-size:19px}}

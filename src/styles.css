@@ -3250,3 +3250,29 @@ footer{
 :root[data-theme="light"] .settings-value-pill{background:#E8F7F0;border-color:#CBE9D9;color:#27795D}
 :root[data-theme="light"] .settings-status{color:#247A58}
 :root[data-theme="light"] .admin-table-note{color:#71839A}
+
+
+/* Preference selectors */
+.settings-preference-select{
+  min-width:132px;
+  min-height:34px;
+  padding:6px 28px 6px 10px;
+  border:1px solid #304764;
+  border-radius:8px;
+  background:#101D30;
+  color:#DCE7F5;
+  font:600 10px Manrope,sans-serif;
+  outline:none;
+  cursor:pointer;
+}
+.settings-preference-select:focus{
+  border-color:#60A5FA;
+  box-shadow:0 0 0 3px #3B82F622;
+}
+.settings-preference-select option{background:#121E31;color:#E6EDF7}
+:root[data-theme="light"] .settings-preference-select{
+  background:#FFFFFF;border-color:#D5E0EC;color:#315A87;
+}
+:root[data-theme="light"] .settings-preference-select option{
+  background:#FFFFFF;color:#243E5C;
+}

@@ -23,6 +23,7 @@ const EN = {
   "Fjalëkalimet e reja nuk përputhen.": "The new passwords do not match.",
   "Ruaj fjalëkalimin dhe vazhdo": "Save password and continue",
   "Importo studentët nga CSV": "Import students from CSV",
+  "Shkarko modelin CSV": "Download CSV template",
   "Importo studentët": "Import students",
   "Duke importuar...": "Importing...",
   "PËRSHËNDETJE": "WELCOME",

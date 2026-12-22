@@ -99,7 +99,7 @@ const EN = {
   "I ruajta kodet": "I saved the codes",
   "Konfigurimi u përgatit. Skano kodin QR dhe verifiko kodin aktual për ta aktivizuar MFA-në.": "Setup is ready. Scan the QR code and verify the current code to enable MFA.",
   "Autentifikimi me dy faktorë u aktivizua.": "Two-factor authentication has been enabled.",
-  "MFA u çaktivizua për këtë llogari.": "MFA has been disabled for this account."
+  "MFA u çaktivizua për këtë llogari.": "MFA has been disabled for this account.",
   "Kontrollo llogarinë aktive në këtë pajisje.": "Review the account currently signed in on this device.",
   "Sesioni aktual": "Current session",
   "I identifikuar": "Signed in",

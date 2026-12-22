@@ -177,7 +177,9 @@ export default function AcademicPlanning({ token, role, view }) {
   const semesterOptions = useMemo(() => {
     const course = options.courses.find(item => String(item.id) === assignmentForm.course_id);
     return course
-      ? options.semesters.filter(item => item.number === course.semester_number)
+      ? options.semesters.filter(
+          item => item.number === ((course.semester_number - 1) % 2) + 1
+        )
       : options.semesters;
   }, [options, assignmentForm.course_id]);
 

@@ -97,18 +97,7 @@ function Metric({ icon: Icon, label, value, detail, tone }) {
 
 function Login({ onLogin, onMfaSetup, onMfaVerify, onAuthenticated, busy, error, language = "sq" }) {
   const t = value => translate(value, language);
-  if (user?.must_change_password) return <main className="login-shell"><section className="login-card">
-    <div className="login-heading"><span className="eyebrow"><ShieldCheck size={14}/> APAS · SIGURIA E LLOGARISË</span><h1>{t("Ndrysho fjalëkalimin")}</h1><p>{t("Përpara se të përdorësh APAS, vendos një fjalëkalim personal dhe të sigurt.")}</p></div>
-    <form className="login-form" onSubmit={submitFirstPassword}>
-      <label>{t("Fjalëkalimi i përkohshëm")}<input type="password" autoComplete="current-password" minLength="1" value={firstPassword.current_password} onChange={e=>setFirstPassword(v=>({...v,current_password:e.target.value}))} required /></label>
-      <label>{t("Fjalëkalimi i ri")}<input type="password" autoComplete="new-password" minLength="12" maxLength="72" value={firstPassword.new_password} onChange={e=>setFirstPassword(v=>({...v,new_password:e.target.value}))} required /></label>
-      <label>{t("Konfirmo fjalëkalimin e ri")}<input type="password" autoComplete="new-password" minLength="12" maxLength="72" value={firstPassword.confirm_password} onChange={e=>setFirstPassword(v=>({...v,confirm_password:e.target.value}))} required /></label>
-      <p className="login-foot">{t("Përdor të paktën 12 karaktere. Mos përdor fjalëkalimin e përkohshëm si fjalëkalim të ri.")}</p>
-      {firstPasswordError && <div className="form-error" role="alert">{firstPasswordError}</div>}
-      <button className="login-submit" type="submit" disabled={firstPasswordBusy}>{firstPasswordBusy ? t("Duke ruajtur...") : t("Ruaj fjalëkalimin dhe vazhdo")}</button>
-      <button className="secondary-button" type="button" onClick={logout}>{t("Dil nga APAS")}</button>
-    </form>
-  </section></main>;
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -1113,7 +1102,7 @@ export default function App() {
       ["full_name", "email", "student_number", "program_id", "enrollment_year"],
       ["Emër Mbiemër", "student@universiteti.edu.al", "2026-001", "", "2026"]
     ];
-    const csv = rows.map(row => row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\\r\\n");
+    const csv = rows.map(row => row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\r\n");
     const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -1331,6 +1320,19 @@ export default function App() {
   const isProfessor = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Professor";
   const isDirector = (typeof user?.role === "string" ? user.role : user?.role?.name) === "AcademicDirector";
   const t = value => translate(value, language);
+  if (user?.must_change_password) return <main className="login-shell"><section className="login-card">
+    <div className="login-heading"><span className="eyebrow"><ShieldCheck size={14}/> APAS · SIGURIA E LLOGARISË</span><h1>{t("Ndrysho fjalëkalimin")}</h1><p>{t("Përpara se të përdorësh APAS, vendos një fjalëkalim personal dhe të sigurt.")}</p></div>
+    <form className="login-form" onSubmit={submitFirstPassword}>
+      <label>{t("Fjalëkalimi i përkohshëm")}<input type="password" autoComplete="current-password" minLength="1" value={firstPassword.current_password} onChange={e=>setFirstPassword(v=>({...v,current_password:e.target.value}))} required /></label>
+      <label>{t("Fjalëkalimi i ri")}<input type="password" autoComplete="new-password" minLength="12" maxLength="72" value={firstPassword.new_password} onChange={e=>setFirstPassword(v=>({...v,new_password:e.target.value}))} required /></label>
+      <label>{t("Konfirmo fjalëkalimin e ri")}<input type="password" autoComplete="new-password" minLength="12" maxLength="72" value={firstPassword.confirm_password} onChange={e=>setFirstPassword(v=>({...v,confirm_password:e.target.value}))} required /></label>
+      <p className="login-foot">{t("Përdor të paktën 12 karaktere. Mos përdor fjalëkalimin e përkohshëm si fjalëkalim të ri.")}</p>
+      {firstPasswordError && <div className="form-error" role="alert">{firstPasswordError}</div>}
+      <button className="login-submit" type="submit" disabled={firstPasswordBusy}>{firstPasswordBusy ? t("Duke ruajtur...") : t("Ruaj fjalëkalimin dhe vazhdo")}</button>
+      <button className="secondary-button" type="button" onClick={logout}>{t("Dil nga APAS")}</button>
+    </form>
+  </section></main>;
+
   const professorStudents = professorAssignments.flatMap(course => course.students.map(student => ({ ...student, course_id: course.course_id, course_name: course.course_name, course_code: course.course_code, semester_number: course.semester_number, academic_year: course.academic_year, credits: course.credits })));
   const filteredProfessorCourses = professorAssignments.filter(course => professorCourseFilter === "all" || String(course.assignment_id) === professorCourseFilter);
   const selectedEnrollmentStudent = adminStudents.find(item => String(item.id) === String(enrollmentForm.student_id));

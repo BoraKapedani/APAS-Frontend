@@ -266,6 +266,12 @@ export default function App() {
   const [sessionsBusy, setSessionsBusy] = useState(false);
   const [sessionsError, setSessionsError] = useState("");
   const [revokingSessionId, setRevokingSessionId] = useState("");
+  const [securityEvents, setSecurityEvents] = useState([]);
+  const [securityEventsBusy, setSecurityEventsBusy] = useState(false);
+  const [securityEventsError, setSecurityEventsError] = useState("");
+  const [securityEventFilter, setSecurityEventFilter] = useState("all");
+  const [securityResultFilter, setSecurityResultFilter] = useState("all");
+  const [securitySearch, setSecuritySearch] = useState("");
   const [announcements, setAnnouncements] = useState([]);
   const [announcementCourses, setAnnouncementCourses] = useState([]);
   const [announcementBusy, setAnnouncementBusy] = useState(false);
@@ -315,6 +321,24 @@ export default function App() {
     if (token && activePage === "Cilësimet") refreshSessions(token);
   }, [token, activePage, refreshSessions]);
 
+  const refreshSecurityEvents = useCallback(async (activeToken = token) => {
+    if (!activeToken) return;
+    setSecurityEventsBusy(true);
+    setSecurityEventsError("");
+    try {
+      const result = await apiRequest("/auth/audit-events?limit=100", activeToken);
+      setSecurityEvents(Array.isArray(result) ? result : []);
+    } catch (err) {
+      setSecurityEventsError(err.message || "Regjistrat e sigurisë nuk u ngarkuan.");
+    } finally {
+      setSecurityEventsBusy(false);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    if (token && activePage === "Monitorimi i Sigurisë") refreshSecurityEvents(token);
+  }, [token, activePage, refreshSecurityEvents]);
+
   const logout = useCallback(() => {
     const activeToken = token || sessionStorage.getItem("apas_access_token");
 
@@ -359,6 +383,11 @@ export default function App() {
     setDataError("");
     setSessions([]);
     setSessionsError("");
+    setSecurityEvents([]);
+    setSecurityEventsError("");
+    setSecuritySearch("");
+    setSecurityEventFilter("all");
+    setSecurityResultFilter("all");
   }, [token]);
 
   const loadDashboard = useCallback(async (activeToken) => {
@@ -372,7 +401,7 @@ export default function App() {
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Regjistrimet", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Regjistrimet");
+        setActivePage(["Regjistrimet", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
         const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           apiRequest("/students?limit=100", activeToken),
@@ -1105,11 +1134,27 @@ export default function App() {
     return matchesSearch && matchesSemester && matchesProgram;
   });
 
+  const visibleSecurityEvents = securityEvents.filter(item => {
+    const matchesEvent = securityEventFilter === "all" || item.event_type === securityEventFilter;
+    const matchesResult = securityResultFilter === "all"
+      || (securityResultFilter === "success" ? item.success : !item.success);
+    const details = item.details_json || "";
+    const searchable = [
+      item.event_type, item.user_id, item.user_name, item.user_email,
+      item.ip_address, item.user_agent, details
+    ].join(" ").toLowerCase();
+    return matchesEvent && matchesResult && (!securitySearch.trim()
+      || searchable.includes(securitySearch.trim().toLowerCase()));
+  });
+  const securityFailedEvents = securityEvents.filter(item => !item.success).length;
+  const securitySuccessfulLogins = securityEvents.filter(item => item.event_type === "login_success").length;
+  const securityRevocations = securityEvents.filter(item => item.event_type === "session_revoked").length;
+
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">{t("MENUJA")}</div>
-      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{t(label)}</span></a>)}</nav>
+      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{t(label)}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <button type="button" className={activePage==="Cilësimet"?"nav-item active":"nav-item"} onClick={()=>setActivePage("Cilësimet")}><Settings size={18}/><span>{t("Cilësimet")}</span></button>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>{t("Dil")}</button>
@@ -1118,7 +1163,7 @@ export default function App() {
     </aside>
     <main className="main-content">
       <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? "Paneli i departamentit" : "Paneli akademik")}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? t("Menaxhimi i regjistrimeve akademike të studentëve.") : isDirector ? t("Treguesit e performancës akademike për departamentin tënd.") : isProfessor ? t("Lëndët e caktuara dhe vlerësimi i studentëve.") : activePage==="Notat e Mia"?t("Të gjitha lëndët e regjistruara dhe rezultatet e tyre."):activePage==="Profili Im"?t("Të dhënat personale dhe programi yt i studimit."):activePage==="Analiza Akademike"?t("Analizë e notave, krediteve dhe ecurisë sipas semestrave."):activePage==="Caktimet"?t("Menaxhimi i caktimeve pedagog–lëndë–semesër."):activePage==="Orari Mësimor"?t("Orari javor i leksioneve, seminareve dhe laboratorëve."):activePage==="Provimet"?t("Kalendari i provimeve dhe afatet e vlerësimit."):activePage==="Njoftimet"?t("Njoftimet akademike për lëndët dhe periudhën tënde."):"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
+      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? t("Menaxhimi i regjistrimeve akademike të studentëve.") : isDirector ? t("Treguesit e performancës akademike për departamentin tënd.") : isProfessor ? t("Lëndët e caktuara dhe vlerësimi i studentëve.") : activePage==="Notat e Mia"?t("Të gjitha lëndët e regjistruara dhe rezultatet e tyre."):activePage==="Profili Im"?t("Të dhënat personale dhe programi yt i studimit."):activePage==="Analiza Akademike"?t("Analizë e notave, krediteve dhe ecurisë sipas semestrave."):activePage==="Caktimet"?t("Menaxhimi i caktimeve pedagog–lëndë–semesër."):activePage==="Orari Mësimor"?t("Orari javor i leksioneve, seminareve dhe laboratorëve."):activePage==="Provimet"?t("Kalendari i provimeve dhe afatet e vlerësimit."):activePage==="Njoftimet"?t("Njoftimet akademike për lëndët dhe periudhën tënde."):"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>{t("Provo përsëri")}</button></div>}
       {["Caktimet", "Orari Mësimor", "Provimet"].includes(activePage) && <AcademicPlanning
         token={token}
@@ -1300,6 +1345,95 @@ export default function App() {
           </tbody></table></div>
         </article>
         <p className="analysis-note">Shënim: Mesatarja e notave në kartën e parë është aritmetike; grafiku i ecurisë përdor mesataren e ponderuar sipas krediteve ECTS. Norma e kalueshmërisë llogaritet mbi notat e regjistruara.</p>
+      </section>}
+      {activePage === "Monitorimi i Sigurisë" && isAdmin && <section className="security-monitoring-page">
+        <div className="security-monitoring-toolbar">
+          <div>
+            <span className="eyebrow">{t("QENDRA E SIGURISE")}</span>
+            <h2>{t("Monitorimi i Sigurisë")}</h2>
+            <p>{t("Vëzhgo hyrjet, verifikimet MFA, tentativat e dështuara dhe revokimet e sesioneve.")}</p>
+          </div>
+          <button type="button" className="secondary-action" onClick={() => refreshSecurityEvents()} disabled={securityEventsBusy}>
+            <RefreshCw size={15} className={securityEventsBusy ? "spin" : ""}/>
+            {securityEventsBusy ? t("Duke rifreskuar...") : t("Rifresko regjistrat")}
+          </button>
+        </div>
+
+        {securityEventsError && <div className="form-error" role="alert">{securityEventsError}</div>}
+
+        <div className="security-monitoring-metrics">
+          <Metric icon={ShieldCheck} label={t("Ngjarje të fundit")} value={securityEvents.length} detail={t("Regjistrat e fundit të auditimit")} tone="navy"/>
+          <Metric icon={CheckCircle2} label={t("Hyrje të suksesshme")} value={securitySuccessfulLogins} detail={t("Autentifikime të përfunduara")} tone="green"/>
+          <Metric icon={Activity} label={t("Ngjarje të pasuksesshme")} value={securityFailedEvents} detail={t("Kërkojnë shqyrtim")} tone="orange"/>
+          <Metric icon={LockKeyhole} label={t("Sesione të revokuara")} value={securityRevocations} detail={t("Revokime të regjistruara")} tone="purple"/>
+        </div>
+
+        <article className="panel security-monitoring-panel">
+          <div className="security-monitoring-panel-heading">
+            <div>
+              <h3>{t("Regjistri i ngjarjeve")}</h3>
+              <p>{t("Shfaqen deri në 100 ngjarjet më të fundit. Të dhënat janë të kufizuara për Administratorin.")}</p>
+            </div>
+            <span className="security-event-count">{visibleSecurityEvents.length} / {securityEvents.length}</span>
+          </div>
+
+          <div className="security-monitoring-filters">
+            <input
+              type="search"
+              value={securitySearch}
+              onChange={event => setSecuritySearch(event.target.value)}
+              placeholder={t("Kërko sipas përdoruesit, IP-së ose ngjarjes...")}
+              aria-label={t("Kërko regjistrat e sigurisë")}
+            />
+            <select value={securityEventFilter} onChange={event => setSecurityEventFilter(event.target.value)} aria-label={t("Filtro sipas ngjarjes")}>
+              <option value="all">{t("Të gjitha ngjarjet")}</option>
+              <option value="login_success">login_success</option>
+              <option value="login_failed">login_failed</option>
+              <option value="login_rate_limited">login_rate_limited</option>
+              <option value="mfa_challenge_issued">mfa_challenge_issued</option>
+              <option value="mfa_verification_failed">mfa_verification_failed</option>
+              <option value="session_revoked">session_revoked</option>
+              <option value="logout">logout</option>
+            </select>
+            <select value={securityResultFilter} onChange={event => setSecurityResultFilter(event.target.value)} aria-label={t("Filtro sipas rezultatit")}>
+              <option value="all">{t("Të gjitha rezultatet")}</option>
+              <option value="success">{t("Suksese")}</option>
+              <option value="failed">{t("Dështime")}</option>
+            </select>
+          </div>
+
+          <div className="table-scroll security-event-table-wrap">
+            <table className="security-event-table">
+              <thead><tr>
+                <th>{t("Data / Ora")}</th>
+                <th>{t("Ngjarja")}</th>
+                <th>{t("Përdoruesi")}</th>
+                <th>{t("Rezultati")}</th>
+                <th>IP</th>
+                <th>{t("Shfletuesi / Pajisja")}</th>
+                <th>{t("Detajet")}</th>
+              </tr></thead>
+              <tbody>
+                {visibleSecurityEvents.map(item => {
+                  let details = {};
+                  try { details = item.details_json ? JSON.parse(item.details_json) : {}; } catch {}
+                  const detailText = Object.entries(details).map(([key, value]) => key + ": " + String(value)).join(" · ");
+                  return <tr key={item.id}>
+                    <td>{new Date(item.created_at).toLocaleString(language === "en" ? "en-GB" : "sq-AL", { dateStyle: "medium", timeStyle: "short" })}</td>
+                    <td><code className="security-event-type">{item.event_type}</code></td>
+                    <td><strong>{item.user_name || item.user_email || (item.user_id ? "User #" + item.user_id : "—")}</strong><small>{item.user_email && item.user_name ? item.user_email : item.user_id ? "ID: " + item.user_id : t("Pa përdorues të lidhur")}</small></td>
+                    <td><span className={item.success ? "security-event-result success" : "security-event-result failed"}>{item.success ? t("Sukses") : t("Dështoi")}</span></td>
+                    <td>{item.ip_address || "—"}</td>
+                    <td><span className="security-event-agent" title={item.user_agent || ""}>{item.user_agent || "—"}</span></td>
+                    <td><span className="security-event-details" title={detailText}>{detailText || "—"}</span></td>
+                  </tr>;
+                })}
+                {!visibleSecurityEvents.length && <tr><td colSpan="7" className="empty-cell">{securityEventsBusy ? t("Po ngarkohen regjistrat...") : t("Nuk u gjetën ngjarje sipas filtrave.")}</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          <p className="security-monitoring-note">{t("Shënim: regjistrat përmbajnë metadata të hyrjeve dhe veprimeve. Fjalëkalimet, kodet MFA dhe token-et nuk shfaqen këtu.")}</p>
+        </article>
       </section>}
       {activePage === "Cilësimet" && <section className="account-settings-page">
         <div className="settings-toolbar">

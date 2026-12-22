@@ -3822,3 +3822,18 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
   .metric-card{min-height:78px}
   .topbar>div:first-child strong{font-size:11px}
 }
+
+
+/* Responsive navigation contrast in Light Mode */
+@media(max-width:1024px){
+  :root[data-theme="light"] .sidebar{
+    border-bottom:1px solid #E1E8F0;
+    box-shadow:0 8px 24px #24456A0D;
+  }
+  :root[data-theme="light"] .sidebar nav{
+    scrollbar-color:#C4D2E2 transparent;
+  }
+  :root[data-theme="light"] .sidebar nav::-webkit-scrollbar-thumb{
+    background:#C4D2E2;
+  }
+}

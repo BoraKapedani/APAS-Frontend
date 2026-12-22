@@ -315,15 +315,15 @@ export default function App() {
     if (token && activePage === "Cilësimet") refreshSessions(token);
   }, [token, activePage, refreshSessions]);
 
-  const logout = useCallback(async () => {
+  const logout = useCallback(() => {
     const activeToken = token || sessionStorage.getItem("apas_access_token");
+
+    // Revoke on the server in the background, but never wait before clearing
+    // local credentials and private UI state (especially after a 401 response).
     if (activeToken) {
-      try {
-        await apiRequest("/auth/logout", activeToken, { method: "POST" });
-      } catch {
-        // Clear local state even when the token already expired or was revoked.
-      }
+      void apiRequest("/auth/logout", activeToken, { method: "POST" }).catch(() => {});
     }
+
     sessionStorage.removeItem("apas_access_token");
     sessionStorage.removeItem("apas_active_page");
     setToken("");

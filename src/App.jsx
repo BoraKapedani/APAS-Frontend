@@ -95,27 +95,119 @@ function Metric({ icon: Icon, label, value, detail, tone }) {
   </article>;
 }
 
-function Login({ onLogin, busy, error, language = "sq" }) {
+function Login({ onLogin, onMfaSetup, onMfaVerify, onAuthenticated, busy, error, language = "sq" }) {
   const t = value => translate(value, language);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  function submit(event) {
+  const [step, setStep] = useState("credentials");
+  const [mfaTicket, setMfaTicket] = useState("");
+  const [mfaSetup, setMfaSetup] = useState(null);
+  const [verificationCode, setVerificationCode] = useState("");
+  const [localError, setLocalError] = useState("");
+  const [pendingAuthentication, setPendingAuthentication] = useState(null);
+
+  async function submitCredentials(event) {
     event.preventDefault();
-    onLogin(email, password);
+    setLocalError("");
+    try {
+      const result = await onLogin(email, password);
+      if (result?.access_token) {
+        onAuthenticated(result);
+        return;
+      }
+      if (!result?.mfa_ticket) throw new Error(t("Përgjigjja e autentifikimit nuk është e plotë."));
+      setMfaTicket(result.mfa_ticket);
+      if (result.mfa_setup_required) {
+        const setup = await onMfaSetup(result.mfa_ticket);
+        setMfaSetup(setup);
+        setStep("setup");
+      } else if (result.mfa_required) {
+        setStep("verify");
+      } else {
+        throw new Error(t("Nuk u konfirmua mënyra e autentifikimit."));
+      }
+    } catch (err) {
+      setLocalError(err.message || t("Hyrja nuk u krye."));
+    }
   }
+
+  async function submitMfa(event) {
+    event.preventDefault();
+    setLocalError("");
+    try {
+      const result = await onMfaVerify(mfaTicket, verificationCode.trim());
+      if (result?.recovery_codes?.length) {
+        setPendingAuthentication(result);
+        setStep("recovery");
+      } else {
+        onAuthenticated(result);
+      }
+    } catch (err) {
+      setLocalError(err.message || t("Kodi nuk u verifikua."));
+    }
+  }
+
+  function returnToCredentials() {
+    setStep("credentials");
+    setMfaTicket("");
+    setMfaSetup(null);
+    setVerificationCode("");
+    setPendingAuthentication(null);
+    setLocalError("");
+  }
+
   return <main className="login-page">
     <section className="login-card">
       <div className="login-brand"><div className="brand-logo"><GraduationCap size={29} /></div><div><b>APAS</b><small>Academic Performance Analytics System</small></div></div>
-      <div className="login-heading"><span className="eyebrow">{t("MIRË SE ERDHËT")}</span><h1>{t("Hyr në llogarinë tënde")}</h1><p>{t("Menaxho dhe ndiq performancën tënde akademike.")}</p></div>
-      <form onSubmit={submit} className="login-form">
-        <label htmlFor="email">{t("Email")}</label>
-        <div className="login-input"><Mail size={17}/><input id="email" type="email" autoComplete="username" placeholder="email@universiteti.edu.al" value={email} onChange={e=>setEmail(e.target.value)} required /></div>
-        <label htmlFor="password">{t("Fjalëkalimi")}</label>
-        <div className="login-input"><LockKeyhole size={17}/><input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder={t("Shkruaj fjalëkalimin")} value={password} onChange={e=>setPassword(e.target.value)} required/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)}>{showPassword ? t("Fshih") : t("Shfaq")}</button></div>
-        {error && <div className="login-error" role="alert">{error}</div>}
-        <button className="login-submit" type="submit" disabled={busy}>{busy ? t("Duke u lidhur...") : t("Hyr në sistem")}</button>
-      </form>
+
+      {step === "credentials" && <>
+        <div className="login-heading"><span className="eyebrow">{t("MIRË SE ERDHËT")}</span><h1>{t("Hyr në llogarinë tënde")}</h1><p>{t("Menaxho dhe ndiq performancën tënde akademike.")}</p></div>
+        <form onSubmit={submitCredentials} className="login-form">
+          <label htmlFor="email">{t("Email")}</label>
+          <div className="login-input"><Mail size={17}/><input id="email" type="email" autoComplete="username" placeholder="email@universiteti.edu.al" value={email} onChange={e=>setEmail(e.target.value)} required /></div>
+          <label htmlFor="password">{t("Fjalëkalimi")}</label>
+          <div className="login-input"><LockKeyhole size={17}/><input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder={t("Shkruaj fjalëkalimin")} value={password} onChange={e=>setPassword(e.target.value)} required/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)}>{showPassword ? t("Fshih") : t("Shfaq")}</button></div>
+          {(localError || error) && <div className="login-error" role="alert">{localError || error}</div>}
+          <button className="login-submit" type="submit" disabled={busy}>{busy ? t("Duke u lidhur...") : t("Hyr në sistem")}</button>
+        </form>
+      </>}
+
+      {(step === "setup" || step === "verify") && <>
+        <div className="login-heading">
+          <span className="eyebrow"><ShieldCheck size={14}/> {t("VERIFIKIM I SIGURISË")}</span>
+          <h1>{step === "setup" ? t("Aktivizo autentifikimin me dy faktorë") : t("Konfirmo hyrjen")}</h1>
+          <p>{step === "setup" ? t("Llogaria jote kërkon një faktor të dytë. Lidhe një aplikacion autentifikimi përpara se të vazhdosh.") : t("Hap aplikacionin tënd të autentifikimit dhe shkruaj kodin aktual.")}</p>
+        </div>
+        {step === "setup" && mfaSetup && <div className="login-mfa-setup">
+          <div className="login-mfa-qr"><img src={mfaSetup.qr_code_data_uri} alt={t("Kodi QR për konfigurimin e autentifikimit")} /></div>
+          <p>{t("Skano kodin QR me aplikacionin tënd të autentifikimit.")}</p>
+          <label>{t("Çelësi manual")}</label>
+          <code className="login-mfa-secret">{mfaSetup.manual_secret}</code>
+          <small>{t("Ruaje këtë çelës në vend të sigurt. Mos e ndaj me askënd.")}</small>
+        </div>}
+        <form onSubmit={submitMfa} className="login-form">
+          <label htmlFor="mfa-code">{t("Kodi 6-shifror ose kodi i rikuperimit")}</label>
+          <div className="login-input"><ShieldCheck size={17}/><input id="mfa-code" type="text" inputMode="text" autoComplete="one-time-code" autoFocus maxLength={32} placeholder="000000" value={verificationCode} onChange={e=>setVerificationCode(e.target.value)} required /></div>
+          {(localError || error) && <div className="login-error" role="alert">{localError || error}</div>}
+          <button className="login-submit" type="submit" disabled={busy || verificationCode.trim().length < 6}>{busy ? t("Duke verifikuar...") : t("Verifiko dhe vazhdo")}</button>
+          <button type="button" className="login-back-button" onClick={returnToCredentials} disabled={busy}>{t("Kthehu te hyrja")}</button>
+        </form>
+      </>}
+
+      {step === "recovery" && pendingAuthentication && <>
+        <div className="login-heading">
+          <span className="eyebrow"><ShieldCheck size={14}/> {t("AUTENTIFIKIMI U AKTIVIZUA")}</span>
+          <h1>{t("Kodet e rikuperimit")}</h1>
+          <p>{t("Këto kode shfaqen vetëm një herë. Ruaji në një vend të sigurt, të ndarë nga pajisja jote.")}</p>
+        </div>
+        <div className="login-recovery-grid">
+          {pendingAuthentication.recovery_codes.map(code=><code key={code}>{code}</code>)}
+        </div>
+        <div className="login-mfa-note">{t("Çdo kod mund të përdoret vetëm një herë në rast se nuk ke qasje te aplikacioni i autentifikimit.")}</div>
+        <button className="login-submit" type="button" onClick={()=>onAuthenticated(pendingAuthentication)}>{t("I ruajta kodet – vazhdo në APAS")}</button>
+      </>}
+
       <p className="login-foot">{t("Të dhënat e hyrjes verifikohen në mënyrë të sigurt nga APAS API.")}</p>
     </section>
   </main>;
@@ -429,14 +521,58 @@ export default function App() {
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.detail || "Email ose fjalëkalim i pasaktë.");
-      sessionStorage.setItem("apas_access_token", body.access_token);
-      setToken(body.access_token);
-      setUser(body.user);
+      return body;
     } catch (err) {
       setError(err.message || "Nuk u arrit lidhja me serverin.");
+      throw err;
     } finally {
       setBusy(false);
     }
+  }
+
+  async function handleMfaSetup(mfaTicket) {
+    setBusy(true);
+    setError("");
+    try {
+      return await apiRequest("/auth/mfa/setup", null, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mfa_ticket: mfaTicket })
+      });
+    } catch (err) {
+      setError(err.message || "Nuk u përgatit konfigurimi MFA.");
+      throw err;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleMfaVerify(mfaTicket, code) {
+    setBusy(true);
+    setError("");
+    try {
+      return await apiRequest("/auth/mfa/verify", null, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mfa_ticket: mfaTicket, code })
+      });
+    } catch (err) {
+      setError(err.message || "Kodi nuk u verifikua.");
+      throw err;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function completeLogin(authentication) {
+    if (!authentication?.access_token || !authentication?.user) {
+      setError("Përgjigjja e autentifikimit nuk përmban sesion të vlefshëm.");
+      return;
+    }
+    sessionStorage.setItem("apas_access_token", authentication.access_token);
+    setToken(authentication.access_token);
+    setUser(authentication.user);
+    setError("");
   }
 
   async function loadDirectorDashboard(filters = directorFilters) {
@@ -888,7 +1024,7 @@ export default function App() {
     };
   }, [grades]);
 
-  if (!token) return <Login onLogin={handleLogin} busy={busy} error={error} language={language} />;
+  if (!token) return <Login onLogin={handleLogin} onMfaSetup={handleMfaSetup} onMfaVerify={handleMfaVerify} onAuthenticated={completeLogin} busy={busy} error={error} language={language} />;
 
   const fullName = user?.full_name || "Student";
   const initials = fullName.split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();

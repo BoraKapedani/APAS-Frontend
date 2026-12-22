@@ -925,7 +925,7 @@ export default function App() {
     <main className="main-content">
       <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? "Paneli i departamentit" : "Paneli akademik")}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
       {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isDirector ? "Treguesit e performancës akademike për departamentin tënd." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":activePage==="Caktimet"?"Menaxhimi i caktimeve pedagog–lëndë–semesër.":activePage==="Orari Mësimor"?"Orari javor i leksioneve, seminareve dhe laboratorëve.":activePage==="Provimet"?"Kalendari i provimeve dhe afatet e vlerësimit.":activePage==="Njoftimet"?"Njoftimet akademike për lëndët dhe periudhën tënde.":"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>}
-      {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
+      {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>{t("Provo përsëri")}</button></div>}
       {["Caktimet", "Orari Mësimor", "Provimet"].includes(activePage) && <AcademicPlanning
         token={token}
         language={language}
@@ -933,50 +933,50 @@ export default function App() {
         view={activePage}
       />}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
-        <div className="admin-enrollment-heading"><div><h2>Llogaritë e përdoruesve</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>+ Përdorues i ri</button></div>
+        <div className="admin-enrollment-heading"><div><h2>{t("Llogaritë e përdoruesve")}</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>{t("+ Përdorues i ri")}</button></div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
-        <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>Emri</th><th>Email</th><th>Roli</th><th>Statusi</th><th>Veprime</th></tr></thead><tbody>
+        <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Emri")}</th><th>Email</th><th>{t("Roli")}</th><th>{t("Statusi")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
           {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv"}</span></td><td><div className="row-actions"><button onClick={()=>openEditUser(item)} disabled={enrollmentBusy}>Ndrysho</button><button className={item.is_active?"danger-action":""} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id}>{item.is_active?"Çaktivizo":"Aktivizo"}</button></div></td></tr>)}
-          {!adminUsers.length && <tr><td colSpan="5" className="empty-cell">Nuk ka përdorues për t’u shfaqur.</td></tr>}
+          {!adminUsers.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka përdorues për t’u shfaqur.")}</td></tr>}
         </tbody></table></div>
         <p className="admin-table-note">Llogaria jote nuk mund të çaktivizohet nga ky panel. Çaktivizimi nuk fshin të dhënat akademike të përdoruesit.</p>
       </section>}
       {userModalOpen && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setUserModalOpen(false);}}>
         <section className="enrollment-modal" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
-          <div className="modal-heading"><div><span className="eyebrow">ADMINISTRIMI</span><h2 id="user-modal-title">{editingUser ? "Ndrysho përdoruesin" : "Krijo përdorues të ri"}</h2></div><button className="modal-close" onClick={()=>setUserModalOpen(false)} aria-label="Mbyll">×</button></div>
+          <div className="modal-heading"><div><span className="eyebrow">{t("ADMINISTRIMI")}</span><h2 id="user-modal-title">{editingUser ? "Ndrysho përdoruesin" : "Krijo përdorues të ri"}</h2></div><button className="modal-close" onClick={()=>setUserModalOpen(false)} aria-label="Mbyll">×</button></div>
           <form onSubmit={saveUser}>
-            <label>Emri i plotë<input required minLength="2" maxLength="120" value={userForm.full_name} onChange={e=>setUserForm(v=>({...v,full_name:e.target.value}))} placeholder="Emër Mbiemër"/></label>
+            <label>{t("Emri i plotë")}<input required minLength="2" maxLength="120" value={userForm.full_name} onChange={e=>setUserForm(v=>({...v,full_name:e.target.value}))} placeholder="Emër Mbiemër"/></label>
             <label>Email<input required type="email" value={userForm.email} onChange={e=>setUserForm(v=>({...v,email:e.target.value}))} placeholder="email@universiteti.edu.al"/></label>
             {!editingUser && <label>Fjalëkalimi fillestar<input required type="password" minLength="12" maxLength="72" value={userForm.password} onChange={e=>setUserForm(v=>({...v,password:e.target.value}))} placeholder="Të paktën 12 karaktere"/></label>}
-            <label>Roli<select disabled={!!editingUser} value={userForm.role_name} onChange={e=>setUserForm(v=>({...v,role_name:e.target.value}))}><option value="Student">Student</option><option value="Professor">Professor</option><option value="AcademicDirector">Drejtor Akademik</option><option value="Administrator">Administrator</option></select></label>
+            <label>{t("Roli")}<select disabled={!!editingUser} value={userForm.role_name} onChange={e=>setUserForm(v=>({...v,role_name:e.target.value}))}><option value="Student">Student</option><option value="Professor">Professor</option><option value="AcademicDirector">{t("Drejtor Akademik")}</option><option value="Administrator">Administrator</option></select></label>
             {userForm.role_name==="Student" && <>
-              <label>Programi i studimit<select required value={userForm.program_id} onChange={e=>setUserForm(v=>({...v,program_id:e.target.value}))}><option value="">Zgjidh programin</option>{adminPrograms.map(p=><option key={p.id} value={p.id}>{p.name} · {p.degree_level}</option>)}</select></label>
-              <label>Numri i studentit<input required maxLength="30" value={userForm.student_number} onChange={e=>setUserForm(v=>({...v,student_number:e.target.value}))} placeholder="p.sh. 2026-001"/></label>
-              <label>Viti i regjistrimit<input required type="number" min="1900" max="2100" value={userForm.enrollment_year} onChange={e=>setUserForm(v=>({...v,enrollment_year:e.target.value}))}/></label>
+              <label>{t("Programi i studimit")}<select required value={userForm.program_id} onChange={e=>setUserForm(v=>({...v,program_id:e.target.value}))}><option value="">{t("Zgjidh programin")}</option>{adminPrograms.map(p=><option key={p.id} value={p.id}>{p.name} · {p.degree_level}</option>)}</select></label>
+              <label>{t("Numri i studentit")}<input required maxLength="30" value={userForm.student_number} onChange={e=>setUserForm(v=>({...v,student_number:e.target.value}))} placeholder="p.sh. 2026-001"/></label>
+              <label>{t("Viti i regjistrimit")}<input required type="number" min="1900" max="2100" value={userForm.enrollment_year} onChange={e=>setUserForm(v=>({...v,enrollment_year:e.target.value}))}/></label>
             </>}
-            {(userForm.role_name==="Professor" || userForm.role_name==="AcademicDirector") && <label>Departamenti<select required value={userForm.department_id} onChange={e=>setUserForm(v=>({...v,department_id:e.target.value}))}><option value="">Zgjidh departamentin</option>{adminDepartments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
+            {(userForm.role_name==="Professor" || userForm.role_name==="AcademicDirector") && <label>{t("Departamenti")}<select required value={userForm.department_id} onChange={e=>setUserForm(v=>({...v,department_id:e.target.value}))}><option value="">{t("Zgjidh departamentin")}</option>{adminDepartments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
             <p className="modal-hint">Për Student, Professor dhe Drejtor Akademik krijohet edhe profili përkatës. Fjalëkalimi duhet të ketë të paktën 12 karaktere.</p>
             {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
-            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setUserModalOpen(false)} disabled={enrollmentBusy}>Anulo</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":editingUser?"Ruaj ndryshimet":"Krijo përdoruesin"}</button></div>
+            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setUserModalOpen(false)} disabled={enrollmentBusy}>{t("Anulo")}</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":editingUser?"Ruaj ndryshimet":"Krijo përdoruesin"}</button></div>
           </form>
         </section>
       </div>}
       {isAdmin && activePage === "Regjistrimet" && <section className="panel admin-enrollments-panel">
         <div className="admin-enrollment-heading">
-          <div><h2>Regjistrimet e studentëve</h2><p>{adminFilteredEnrollments.length} nga {adminEnrollments.length} regjistrime</p></div>
-          <button className="primary-action" onClick={() => { setEnrollmentForm({student_id:"",course_id:"",semester_id:""}); setEnrollmentError(""); setEnrollmentModal({mode:"create"}); }}>+ Regjistrim i ri</button>
+          <div><h2>{t("Regjistrimet e studentëve")}</h2><p>{adminFilteredEnrollments.length} nga {adminEnrollments.length} regjistrime</p></div>
+          <button className="primary-action" onClick={() => { setEnrollmentForm({student_id:"",course_id:"",semester_id:""}); setEnrollmentError(""); setEnrollmentModal({mode:"create"}); }}>{t("+ Regjistrim i ri")}</button>
         </div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
         <div className="admin-enrollment-filters">
           <input value={adminSearch} onChange={e=>setAdminSearch(e.target.value)} placeholder="Kërko student, numër ose lëndë..." aria-label="Kërko regjistrime"/>
-          <select value={adminProgram} onChange={e=>setAdminProgram(e.target.value)} aria-label="Filtro sipas programit"><option value="all">Të gjitha programet</option>{[...new Map(adminEnrollments.map(x=>[x.program_id,x.program_name])).entries()].map(([id,name])=><option key={id} value={String(id)}>{name}</option>)}</select>
-          <select value={adminSemester} onChange={e=>setAdminSemester(e.target.value)} aria-label="Filtro sipas semestrit"><option value="all">Të gjithë semestrat</option>{[...new Map(adminEnrollments.map(x=>[x.semester_id, "Semestri "+x.semester_number+" · "+x.academic_year])).entries()].map(([id,name])=><option key={id} value={String(id)}>{name}</option>)}</select>
+          <select value={adminProgram} onChange={e=>setAdminProgram(e.target.value)} aria-label="Filtro sipas programit"><option value="all">{t("Të gjitha programet")}</option>{[...new Map(adminEnrollments.map(x=>[x.program_id,x.program_name])).entries()].map(([id,name])=><option key={id} value={String(id)}>{name}</option>)}</select>
+          <select value={adminSemester} onChange={e=>setAdminSemester(e.target.value)} aria-label="Filtro sipas semestrit"><option value="all">{t("Të gjithë semestrat")}</option>{[...new Map(adminEnrollments.map(x=>[x.semester_id, "Semestri "+x.semester_number+" · "+x.academic_year])).entries()].map(([id,name])=><option key={id} value={String(id)}>{name}</option>)}</select>
         </div>
-        <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>Studenti</th><th>Programi</th><th>Kodi</th><th>Lënda</th><th>ECTS</th><th>Semestri</th><th>Nota</th><th>Veprime</th></tr></thead><tbody>
-          {adminFilteredEnrollments.map(item=><tr key={item.id}><td><b>{item.student_name}</b><small>{item.student_number}</small></td><td>{item.program_name}</td><td>{item.course_code}</td><td>{item.course_name}</td><td>{item.credits}</td><td>{item.semester_number}</td><td>{item.grade ?? "—"}</td><td><div className="row-actions"><button onClick={()=>{setEnrollmentForm({student_id:String(item.student_id),course_id:String(item.course_id),semester_id:String(item.semester_id)});setEnrollmentError("");setEnrollmentModal({mode:"edit",id:item.id});}}>Ndrysho</button><button className="danger-action" onClick={()=>{setDeleteEnrollment(item);setEnrollmentError("");}} disabled={enrollmentBusy || item.grade !== null}>Fshi</button></div></td></tr>)}
-          {!adminFilteredEnrollments.length && <tr><td colSpan="8" className="empty-cell">Nuk u gjetën regjistrime.</td></tr>}
+        <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Studenti")}</th><th>{t("Programi")}</th><th>{t("Kodi")}</th><th>{t("Lënda")}</th><th>{t("ECTS")}</th><th>{t("Semestri")}</th><th>{t("Nota")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
+          {adminFilteredEnrollments.map(item=><tr key={item.id}><td><b>{item.student_name}</b><small>{item.student_number}</small></td><td>{item.program_name}</td><td>{item.course_code}</td><td>{item.course_name}</td><td>{item.credits}</td><td>{item.semester_number}</td><td>{item.grade ?? "—"}</td><td><div className="row-actions"><button onClick={()=>{setEnrollmentForm({student_id:String(item.student_id),course_id:String(item.course_id),semester_id:String(item.semester_id)});setEnrollmentError("");setEnrollmentModal({mode:"edit",id:item.id});}}>Ndrysho</button><button className="danger-action" onClick={()=>{setDeleteEnrollment(item);setEnrollmentError("");}} disabled={enrollmentBusy || item.grade !== null}>{t("Fshi")}</button></div></td></tr>)}
+          {!adminFilteredEnrollments.length && <tr><td colSpan="8" className="empty-cell">{t("Nuk u gjetën regjistrime.")}</td></tr>}
         </tbody></table></div>
         <p className="admin-table-note">Regjistrimet me notë të regjistruar nuk mund të ndryshohen ose fshihen. Kurse dhe semestra kontrollohen nga Backend-i.</p>
       </section>}
@@ -984,27 +984,27 @@ export default function App() {
         <section className="enrollment-modal delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-description">
           <div className="delete-modal-icon"><span>!</span></div>
           <div className="delete-modal-copy">
-            <span className="eyebrow">KONFIRMIMI I VEPRIMIT</span>
-            <h2 id="delete-modal-title">Fshi regjistrimin?</h2>
-            <p id="delete-modal-description">Je duke fshirë regjistrimin e <strong>{deleteEnrollment.student_name}</strong> në lëndën <strong>{deleteEnrollment.course_name}</strong>. Ky veprim nuk mund të zhbëhet.</p>
+            <span className="eyebrow">{t("KONFIRMIMI I VEPRIMIT")}</span>
+            <h2 id="delete-modal-title">{t("Fshi regjistrimin?")}</h2>
+            <p id="delete-modal-description">{t("Je duke fshirë regjistrimin e")} <strong>{deleteEnrollment.student_name}</strong> {t("në lëndën")} <strong>{deleteEnrollment.course_name}</strong>{t(". Ky veprim nuk mund të zhbëhet.")}</p>
           </div>
           {enrollmentError && <div className="form-error">{enrollmentError}</div>}
           <div className="modal-actions">
-            <button type="button" className="secondary-action" onClick={()=>setDeleteEnrollment(null)} disabled={enrollmentBusy}>Anulo</button>
+            <button type="button" className="secondary-action" onClick={()=>setDeleteEnrollment(null)} disabled={enrollmentBusy}>{t("Anulo")}</button>
             <button type="button" className="delete-confirm-button" onClick={removeEnrollment} disabled={enrollmentBusy}>{enrollmentBusy?"Duke fshirë...":"Po, fshije regjistrimin"}</button>
           </div>
         </section>
       </div>}
       {enrollmentModal && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setEnrollmentModal(null);}}>
         <section className="enrollment-modal" role="dialog" aria-modal="true" aria-labelledby="enrollment-modal-title">
-          <div className="modal-heading"><div><span className="eyebrow">ADMINISTRIMI</span><h2 id="enrollment-modal-title">{enrollmentModal.mode==="edit"?"Ndrysho regjistrimin":"Krijo regjistrim të ri"}</h2></div><button className="modal-close" onClick={()=>setEnrollmentModal(null)} aria-label="Mbyll">×</button></div>
+          <div className="modal-heading"><div><span className="eyebrow">{t("ADMINISTRIMI")}</span><h2 id="enrollment-modal-title">{enrollmentModal.mode==="edit"?"Ndrysho regjistrimin":"Krijo regjistrim të ri"}</h2></div><button className="modal-close" onClick={()=>setEnrollmentModal(null)} aria-label="Mbyll">×</button></div>
           <form onSubmit={saveEnrollment}>
-            {enrollmentModal.mode==="create" && <label>Studenti<select required value={enrollmentForm.student_id} onChange={e=>setEnrollmentForm(v=>({...v,student_id:e.target.value}))}><option value="">Zgjidh studentin</option>{adminStudents.map(s=><option key={s.id} value={s.id}>{s.full_name} · {s.student_number}</option>)}</select></label>}
-            <label>Lënda<select required value={enrollmentForm.course_id} onChange={e=>setEnrollmentForm(v=>({...v,course_id:e.target.value,semester_id:""}))}><option value="">Zgjidh lëndën</option>{availableEnrollmentCourses.map(course=><option key={course.id} value={course.id}>{course.code} · {course.name} ({course.credits} ECTS)</option>)}</select></label>
-            <label>Semestri<select required value={enrollmentForm.semester_id} onChange={e=>setEnrollmentForm(v=>({...v,semester_id:e.target.value}))}><option value="">Zgjidh semestrin</option>{availableEnrollmentSemesters.map(semester=><option key={semester.id} value={semester.id}>Semestri {semester.number} · {semester.academic_year}{semester.is_current?" (Aktual)":""}</option>)}</select></label>
+            {enrollmentModal.mode==="create" && <label>{t("Studenti")}<select required value={enrollmentForm.student_id} onChange={e=>setEnrollmentForm(v=>({...v,student_id:e.target.value}))}><option value="">{t("Zgjidh studentin")}</option>{adminStudents.map(s=><option key={s.id} value={s.id}>{s.full_name} · {s.student_number}</option>)}</select></label>}
+            <label>{t("Lënda")}<select required value={enrollmentForm.course_id} onChange={e=>setEnrollmentForm(v=>({...v,course_id:e.target.value,semester_id:""}))}><option value="">{t("Zgjidh lëndën")}</option>{availableEnrollmentCourses.map(course=><option key={course.id} value={course.id}>{course.code} · {course.name} ({course.credits} ECTS)</option>)}</select></label>
+            <label>{t("Semestri")}<select required value={enrollmentForm.semester_id} onChange={e=>setEnrollmentForm(v=>({...v,semester_id:e.target.value}))}><option value="">{t("Zgjidh semestrin")}</option>{availableEnrollmentSemesters.map(semester=><option key={semester.id} value={semester.id}>Semestri {semester.number} · {semester.academic_year}{semester.is_current?" (Aktual)":""}</option>)}</select></label>
             {enrollmentError && <div className="form-error">{enrollmentError}</div>}
-            <p className="modal-hint">Backend-i verifikon programin, semestrin dhe dublikatat përpara ruajtjes.</p>
-            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setEnrollmentModal(null)}>Anulo</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":"Ruaj regjistrimin"}</button></div>
+            <p className="modal-hint">{t("Backend-i verifikon programin, semestrin dhe dublikatat përpara ruajtjes.")}</p>
+            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setEnrollmentModal(null)}>{t("Anulo")}</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":"Ruaj regjistrimin"}</button></div>
           </form>
         </section>
       </div>}
@@ -1012,48 +1012,48 @@ export default function App() {
         <section className="enrollment-modal delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-enrollment-title" aria-describedby="delete-enrollment-description">
           <div className="delete-modal-icon"><span>!</span></div>
           <div className="delete-modal-copy">
-            <span className="eyebrow">KONFIRMIMI I VEPRIMIT</span>
-            <h2 id="delete-enrollment-title">Fshi regjistrimin?</h2>
-            <p id="delete-enrollment-description">Je duke fshirë regjistrimin e <strong>{deleteEnrollment.student_name}</strong> në lëndën <strong>{deleteEnrollment.course_name}</strong>. Ky veprim nuk mund të zhbëhet.</p>
+            <span className="eyebrow">{t("KONFIRMIMI I VEPRIMIT")}</span>
+            <h2 id="delete-enrollment-title">{t("Fshi regjistrimin?")}</h2>
+            <p id="delete-enrollment-description">{t("Je duke fshirë regjistrimin e")} <strong>{deleteEnrollment.student_name}</strong> {t("në lëndën")} <strong>{deleteEnrollment.course_name}</strong>{t(". Ky veprim nuk mund të zhbëhet.")}</p>
           </div>
           {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
           <div className="modal-actions">
-            <button type="button" className="secondary-action" onClick={()=>{setDeleteEnrollment(null);setEnrollmentError("");}} disabled={enrollmentBusy}>Anulo</button>
+            <button type="button" className="secondary-action" onClick={()=>{setDeleteEnrollment(null);setEnrollmentError("");}} disabled={enrollmentBusy}>{t("Anulo")}</button>
             <button type="button" className="delete-confirm-button" onClick={removeEnrollment} disabled={enrollmentBusy}>{enrollmentBusy?"Duke fshirë...":"Po, fshi regjistrimin"}</button>
           </div>
         </section>
       </div>}
       {isProfessor && activePage === "Lëndët e Mia" && <section className="panel professor-panel">
-        <div className="admin-enrollment-heading"><div><h2>Lëndët e caktuara</h2><p>{professorAssignments.length} lëndë · {professorStudents.length} regjistrime studentore</p></div><select value={professorCourseFilter} onChange={e=>setProfessorCourseFilter(e.target.value)} aria-label="Filtro lëndët"><option value="all">Të gjitha lëndët</option>{professorAssignments.map(course=><option key={course.assignment_id} value={String(course.assignment_id)}>{course.course_code} · {course.course_name}</option>)}</select></div>
+        <div className="admin-enrollment-heading"><div><h2>{t("Lëndët e caktuara")}</h2><p>{professorAssignments.length} lëndë · {professorStudents.length} regjistrime studentore</p></div><select value={professorCourseFilter} onChange={e=>setProfessorCourseFilter(e.target.value)} aria-label="Filtro lëndët"><option value="all">{t("Të gjitha lëndët")}</option>{professorAssignments.map(course=><option key={course.assignment_id} value={String(course.assignment_id)}>{course.course_code} · {course.course_name}</option>)}</select></div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
         {filteredProfessorCourses.map(course=><article className="professor-course-card" key={course.assignment_id}>
           <div className="professor-course-heading"><div><span className="eyebrow">{course.course_code} · {course.credits} ECTS</span><h3>{course.course_name}</h3><p>Viti {course.academic_year} · Semestri {course.semester_number}</p></div><span className="status-pill pending">{course.students.length} studentë</span></div>
-          <div className="table-scroll"><table className="admin-enrollment-table professor-student-table"><thead><tr><th>Studenti</th><th>Numri</th><th>Nota</th><th>Veprimi</th></tr></thead><tbody>
+          <div className="table-scroll"><table className="admin-enrollment-table professor-student-table"><thead><tr><th>{t("Studenti")}</th><th>{t("Numri")}</th><th>{t("Nota")}</th><th>{t("Veprimi")}</th></tr></thead><tbody>
             {course.students.map(student=><tr key={student.enrollment_id}><td><b>{student.student_name}</b></td><td>{student.student_number}</td><td>{student.grade ?? "Pa notë"}</td><td><button className="row-action-button" onClick={()=>openProfessorGrade(student)}>{student.grade_id ? "Ndrysho notën" : "Regjistro notën"}</button></td></tr>)}
-            {!course.students.length && <tr><td colSpan="4" className="empty-cell">Nuk ka studentë të regjistruar në këtë lëndë.</td></tr>}
+            {!course.students.length && <tr><td colSpan="4" className="empty-cell">{t("Nuk ka studentë të regjistruar në këtë lëndë.")}</td></tr>}
           </tbody></table></div>
         </article>)}
-        {!filteredProfessorCourses.length && <div className="empty-cell">Nuk ka lëndë të caktuara për t’u shfaqur.</div>}
-        <p className="admin-table-note">Notat lejohen vetëm për studentët e regjistruar në lëndët dhe semestrat që të janë caktuar.</p>
+        {!filteredProfessorCourses.length && <div className="empty-cell">{t("Nuk ka lëndë të caktuara për t’u shfaqur.")}</div>}
+        <p className="admin-table-note">{t("Notat lejohen vetëm për studentët e regjistruar në lëndët dhe semestrat që të janë caktuar.")}</p>
       </section>}
       {isProfessor && gradeForm.enrollment_id && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setGradeForm({enrollment_id:"",value:"10",grade_id:null});}}>
         <section className="enrollment-modal professor-grade-modal" role="dialog" aria-modal="true" aria-labelledby="professor-grade-title">
-          <div className="modal-heading"><div><span className="eyebrow">VLERËSIMI AKADEMIK</span><h2 id="professor-grade-title">{gradeForm.grade_id ? "Përditëso notën" : "Regjistro notë"}</h2><p className="modal-hint">{professorStudents.find(student=>String(student.enrollment_id)===gradeForm.enrollment_id)?.student_name || "Studenti"} · {professorStudents.find(student=>String(student.enrollment_id)===gradeForm.enrollment_id)?.course_name || "Lënda"}</p></div><button type="button" className="modal-close" onClick={()=>setGradeForm({enrollment_id:"",value:"10",grade_id:null})} disabled={enrollmentBusy} aria-label="Mbyll">×</button></div>
+          <div className="modal-heading"><div><span className="eyebrow">{t("VLERËSIMI AKADEMIK")}</span><h2 id="professor-grade-title">{gradeForm.grade_id ? "Përditëso notën" : "Regjistro notë"}</h2><p className="modal-hint">{professorStudents.find(student=>String(student.enrollment_id)===gradeForm.enrollment_id)?.student_name || "Studenti"} · {professorStudents.find(student=>String(student.enrollment_id)===gradeForm.enrollment_id)?.course_name || "Lënda"}</p></div><button type="button" className="modal-close" onClick={()=>setGradeForm({enrollment_id:"",value:"10",grade_id:null})} disabled={enrollmentBusy} aria-label="Mbyll">×</button></div>
           {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
           <form onSubmit={saveProfessorGrade}>
-            <label>Nota<select autoFocus value={gradeForm.value} onChange={e=>setGradeForm(v=>({...v,value:e.target.value}))}>{[4,5,6,7,8,9,10].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setGradeForm({enrollment_id:"",value:"10",grade_id:null})} disabled={enrollmentBusy}>Anulo</button><button className="primary-action" type="submit" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":"Ruaj notën"}</button></div>
+            <label>{t("Nota")}<select autoFocus value={gradeForm.value} onChange={e=>setGradeForm(v=>({...v,value:e.target.value}))}>{[4,5,6,7,8,9,10].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
+            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setGradeForm({enrollment_id:"",value:"10",grade_id:null})} disabled={enrollmentBusy}>{t("Anulo")}</button><button className="primary-action" type="submit" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":"Ruaj notën"}</button></div>
           </form>
         </section>
       </div>}
       {isDirector && activePage === "Analiza Departamentale" && <section className="academic-analysis">
         <article className="panel director-filter-panel">
-          <div className="admin-enrollment-heading"><div><h2>Filtrat e analizës</h2><p>Përzgjidh periudhën dhe programin brenda departamentit tënd.</p></div><div className="director-report-actions"><button className="secondary-action" onClick={exportDirectorReport} disabled={!directorDashboard}>Eksporto Excel (.xls)</button><button className="secondary-action" onClick={openDirectorReport} disabled={!directorDashboard}>Printo / Ruaj PDF</button><button className="secondary-action" onClick={()=>{const reset={academic_year_id:"all",semester_id:"all",program_id:"all"};setDirectorFilters(reset);loadDirectorDashboard(reset);}} disabled={loadingData}>Pastro filtrat</button></div></div>
+          <div className="admin-enrollment-heading"><div><h2>{t("Filtrat e analizës")}</h2><p>{t("Përzgjidh periudhën dhe programin brenda departamentit tënd.")}</p></div><div className="director-report-actions"><button className="secondary-action" onClick={exportDirectorReport} disabled={!directorDashboard}>{t("Eksporto Excel (.xls)")}</button><button className="secondary-action" onClick={openDirectorReport} disabled={!directorDashboard}>{t("Printo / Ruaj PDF")}</button><button className="secondary-action" onClick={()=>{const reset={academic_year_id:"all",semester_id:"all",program_id:"all"};setDirectorFilters(reset);loadDirectorDashboard(reset);}} disabled={loadingData}>{t("Pastro filtrat")}</button></div></div>
           <div className="admin-enrollment-filters">
-            <select value={directorFilters.academic_year_id} onChange={e=>setDirectorFilters(v=>({...v,academic_year_id:e.target.value,semester_id:"all"}))} aria-label="Viti akademik"><option value="all">Të gjitha vitet akademike</option>{(directorDashboard?.filters?.academic_years||[]).map(y=><option key={y.id} value={String(y.id)}>{y.label}{y.is_current?" · Aktual":""}</option>)}</select>
-            <select value={directorFilters.semester_id} onChange={e=>setDirectorFilters(v=>({...v,semester_id:e.target.value}))} aria-label="Semestri"><option value="all">Të gjithë semestrat</option>{(directorDashboard?.filters?.semesters||[]).filter(s=>directorFilters.academic_year_id==="all"||String(s.academic_year_id)===directorFilters.academic_year_id).map(s=><option key={s.id} value={String(s.id)}>{s.academic_year} · Semestri {s.number}</option>)}</select>
-            <select value={directorFilters.program_id} onChange={e=>setDirectorFilters(v=>({...v,program_id:e.target.value}))} aria-label="Programi i studimit"><option value="all">Të gjitha programet</option>{(directorDashboard?.filters?.programs||[]).map(p=><option key={p.id} value={String(p.id)}>{p.name} · {p.degree_level}</option>)}</select>
+            <select value={directorFilters.academic_year_id} onChange={e=>setDirectorFilters(v=>({...v,academic_year_id:e.target.value,semester_id:"all"}))} aria-label="Viti akademik"><option value="all">{t("Të gjitha vitet akademike")}</option>{(directorDashboard?.filters?.academic_years||[]).map(y=><option key={y.id} value={String(y.id)}>{y.label}{y.is_current?" · Aktual":""}</option>)}</select>
+            <select value={directorFilters.semester_id} onChange={e=>setDirectorFilters(v=>({...v,semester_id:e.target.value}))} aria-label="Semestri"><option value="all">{t("Të gjithë semestrat")}</option>{(directorDashboard?.filters?.semesters||[]).filter(s=>directorFilters.academic_year_id==="all"||String(s.academic_year_id)===directorFilters.academic_year_id).map(s=><option key={s.id} value={String(s.id)}>{s.academic_year} · Semestri {s.number}</option>)}</select>
+            <select value={directorFilters.program_id} onChange={e=>setDirectorFilters(v=>({...v,program_id:e.target.value}))} aria-label="Programi i studimit"><option value="all">{t("Të gjitha programet")}</option>{(directorDashboard?.filters?.programs||[]).map(p=><option key={p.id} value={String(p.id)}>{p.name} · {p.degree_level}</option>)}</select>
             <button className="primary-action" onClick={()=>loadDirectorDashboard()} disabled={loadingData}>{loadingData?"Duke analizuar...":"Apliko filtrat"}</button>
           </div>
         </article>
@@ -1070,36 +1070,36 @@ export default function App() {
           <Metric icon={GraduationCap} label="Studentë të analizuar" value={directorDashboard?.students?.length ?? "—"} detail="Sipas programit të departamentit" tone="purple"/>
         </div>
         <div className="analysis-grid director-trends">
-          <article className="panel"><div className="panel-title"><TrendingUp/><div><h2>Ecuria e mesatares</h2><p>Mesatarja e ponderuar sipas vitit dhe semestrit</p></div></div>
-            <div className="analysis-bar-chart">{(directorDashboard?.semester_performance||[]).some(item=>item.weighted_average!=null) ? <ResponsiveContainer width="100%" height="100%"><BarChart data={(directorDashboard?.semester_performance||[]).filter(item=>item.weighted_average!=null).map(item=>({...item,period:item.academic_year+" · S"+item.semester_number}))}><CartesianGrid stroke="#263750" strokeDasharray="4 5"/><XAxis dataKey="period" tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><YAxis domain={[4,10]} tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><Tooltip contentStyle={{background:"#17263C",border:"1px solid #304764",borderRadius:10,color:"#E6EDF7",boxShadow:"0 10px 30px #0005"}} labelStyle={{color:"#E6EDF7"}} itemStyle={{color:"#BFDBFE"}}/><Bar dataKey="weighted_average" name="Mesatarja e ponderuar" fill="#3B82F6" radius={[6,6,0,0]}/></BarChart></ResponsiveContainer>:<div className="empty-chart">Nuk ka ende nota të mjaftueshme për krahasim.</div>}</div>
+          <article className="panel"><div className="panel-title"><TrendingUp/><div><h2>{t("Ecuria e mesatares")}</h2><p>{t("Mesatarja e ponderuar sipas vitit dhe semestrit")}</p></div></div>
+            <div className="analysis-bar-chart">{(directorDashboard?.semester_performance||[]).some(item=>item.weighted_average!=null) ? <ResponsiveContainer width="100%" height="100%"><BarChart data={(directorDashboard?.semester_performance||[]).filter(item=>item.weighted_average!=null).map(item=>({...item,period:item.academic_year+" · S"+item.semester_number}))}><CartesianGrid stroke="#263750" strokeDasharray="4 5"/><XAxis dataKey="period" tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><YAxis domain={[4,10]} tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><Tooltip contentStyle={{background:"#17263C",border:"1px solid #304764",borderRadius:10,color:"#E6EDF7",boxShadow:"0 10px 30px #0005"}} labelStyle={{color:"#E6EDF7"}} itemStyle={{color:"#BFDBFE"}}/><Bar dataKey="weighted_average" name="Mesatarja e ponderuar" fill="#3B82F6" radius={[6,6,0,0]}/></BarChart></ResponsiveContainer>:<div className="empty-chart">{t("Nuk ka ende nota të mjaftueshme për krahasim.")}</div>}</div>
           </article>
-          <article className="panel"><div className="panel-title"><Target/><div><h2>Kalueshmëria sipas semestrave</h2><p>Përqindja e lëndëve të kaluara</p></div></div>
-            <div className="analysis-bar-chart">{(directorDashboard?.semester_performance||[]).some(item=>item.pass_rate!=null) ? <ResponsiveContainer width="100%" height="100%"><BarChart data={(directorDashboard?.semester_performance||[]).filter(item=>item.pass_rate!=null).map(item=>({...item,period:item.academic_year+" · S"+item.semester_number}))}><CartesianGrid stroke="#263750" strokeDasharray="4 5"/><XAxis dataKey="period" tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><YAxis domain={[0,100]} tickFormatter={value=>value+"%"} tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><Tooltip formatter={value=>value+"%"}/><Bar dataKey="pass_rate" name="Kalueshmëria" fill="#3B82F6" radius={[6,6,0,0]}/></BarChart></ResponsiveContainer>:<div className="empty-chart">Kalueshmëria do të shfaqet pasi të regjistrohen nota.</div>}</div>
+          <article className="panel"><div className="panel-title"><Target/><div><h2>{t("Kalueshmëria sipas semestrave")}</h2><p>{t("Përqindja e lëndëve të kaluara")}</p></div></div>
+            <div className="analysis-bar-chart">{(directorDashboard?.semester_performance||[]).some(item=>item.pass_rate!=null) ? <ResponsiveContainer width="100%" height="100%"><BarChart data={(directorDashboard?.semester_performance||[]).filter(item=>item.pass_rate!=null).map(item=>({...item,period:item.academic_year+" · S"+item.semester_number}))}><CartesianGrid stroke="#263750" strokeDasharray="4 5"/><XAxis dataKey="period" tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><YAxis domain={[0,100]} tickFormatter={value=>value+"%"} tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><Tooltip formatter={value=>value+"%"}/><Bar dataKey="pass_rate" name="Kalueshmëria" fill="#3B82F6" radius={[6,6,0,0]}/></BarChart></ResponsiveContainer>:<div className="empty-chart">{t("Kalueshmëria do të shfaqet pasi të regjistrohen nota.")}</div>}</div>
           </article>
         </div>
-        <article className="panel semester-analysis"><div className="panel-title"><CalendarDays/><div><h2>Krahasimi i programeve sipas semestrave</h2><p>Mesatarja dhe kalueshmëria për çdo program në çdo periudhë akademike</p></div></div>
-          <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>Viti akademik</th><th>Semestri</th><th>Programi</th><th>Regjistrime</th><th>Të vlerësuara</th><th>Të kaluara</th><th>Të pakaluara</th><th>Mesatarja</th><th>Kalueshmëria</th></tr></thead><tbody>
+        <article className="panel semester-analysis"><div className="panel-title"><CalendarDays/><div><h2>{t("Krahasimi i programeve sipas semestrave")}</h2><p>{t("Mesatarja dhe kalueshmëria për çdo program në çdo periudhë akademike")}</p></div></div>
+          <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Viti akademik")}</th><th>{t("Semestri")}</th><th>{t("Programi")}</th><th>{t("Regjistrime")}</th><th>{t("Të vlerësuara")}</th><th>{t("Të kaluara")}</th><th>{t("Të pakaluara")}</th><th>{t("Mesatarja")}</th><th>{t("Kalueshmëria")}</th></tr></thead><tbody>
             {(directorDashboard?.semester_program_performance || []).map((item,index)=><tr key={item.academic_year+"-"+item.semester_number+"-"+item.program_id}><td>{item.academic_year}</td><td>{item.semester_number}</td><td><b>{item.program_name}</b></td><td>{item.enrollment_count}</td><td>{item.graded_courses}</td><td>{item.passed_courses}</td><td>{item.failed_courses}</td><td>{item.weighted_average ?? "—"}</td><td>{item.pass_rate == null ? "—" : item.pass_rate + "%"}</td></tr>)}
-            {!directorDashboard?.semester_program_performance?.length && <tr><td colSpan="9" className="empty-cell">Nuk ka ende të dhëna për krahasim sipas semestrave dhe programeve.</td></tr>}
+            {!directorDashboard?.semester_program_performance?.length && <tr><td colSpan="9" className="empty-cell">{t("Nuk ka ende të dhëna për krahasim sipas semestrave dhe programeve.")}</td></tr>}
           </tbody></table></div>
-          <p className="admin-table-note">Krahasimi bazohet vetëm në regjistrimet dhe notat e regjistruara për secilin semestër.</p>
+          <p className="admin-table-note">{t("Krahasimi bazohet vetëm në regjistrimet dhe notat e regjistruara për secilin semestër.")}</p>
         </article>
-        <article className="panel semester-analysis"><div className="panel-title"><BookOpen/><div><h2>Raport sipas programeve të studimit</h2><p>Krahasimi i rezultateve akademike për programet e departamentit</p></div></div>
-          <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>Programi</th><th>Niveli</th><th>Studentë</th><th>Regjistrime</th><th>Të vlerësuara</th><th>Të kaluara</th><th>Të pakaluara</th><th>Mesatarja</th><th>Kalueshmëria</th></tr></thead><tbody>
+        <article className="panel semester-analysis"><div className="panel-title"><BookOpen/><div><h2>{t("Raport sipas programeve të studimit")}</h2><p>{t("Krahasimi i rezultateve akademike për programet e departamentit")}</p></div></div>
+          <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Programi")}</th><th>{t("Niveli")}</th><th>{t("Studentë")}</th><th>{t("Regjistrime")}</th><th>{t("Të vlerësuara")}</th><th>{t("Të kaluara")}</th><th>{t("Të pakaluara")}</th><th>{t("Mesatarja")}</th><th>{t("Kalueshmëria")}</th></tr></thead><tbody>
             {(directorDashboard?.program_performance || []).map(item=><tr key={item.program_id}><td><b>{item.program_name}</b></td><td>{item.degree_level}</td><td>{item.student_count}</td><td>{item.enrollment_count}</td><td>{item.graded_courses}</td><td>{item.passed_courses}</td><td>{item.failed_courses}</td><td>{item.weighted_average ?? "—"}</td><td>{item.pass_rate == null ? "—" : item.pass_rate + "%"}</td></tr>)}
-            {!directorDashboard?.program_performance?.length && <tr><td colSpan="9" className="empty-cell">Nuk ka të dhëna për programet e këtij departamenti.</td></tr>}
+            {!directorDashboard?.program_performance?.length && <tr><td colSpan="9" className="empty-cell">{t("Nuk ka të dhëna për programet e këtij departamenti.")}</td></tr>}
           </tbody></table></div>
         </article>
-        <article className="panel semester-analysis"><div className="panel-title"><GraduationCap/><div><h2>Performanca sipas studentëve</h2><p>{directorDashboard?.department_name || "Departamenti"} · mesatare e ponderuar dhe kredite</p></div></div>
-          <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>Studenti</th><th>Numri</th><th>Programi</th><th>Regjistrime</th><th>Të vlerësuara</th><th>Të kaluara</th><th>Të pakaluara</th><th>ECTS të fituara</th><th>Mesatarja</th><th>Kalueshmëria</th></tr></thead><tbody>
+        <article className="panel semester-analysis"><div className="panel-title"><GraduationCap/><div><h2>{t("Performanca sipas studentëve")}</h2><p>{directorDashboard?.department_name || "Departamenti"} · mesatare e ponderuar dhe kredite</p></div></div>
+          <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Studenti")}</th><th>{t("Numri")}</th><th>{t("Programi")}</th><th>{t("Regjistrime")}</th><th>{t("Të vlerësuara")}</th><th>{t("Të kaluara")}</th><th>{t("Të pakaluara")}</th><th>{t("ECTS të fituara")}</th><th>{t("Mesatarja")}</th><th>{t("Kalueshmëria")}</th></tr></thead><tbody>
             {(directorDashboard?.students || []).map(item=><tr key={item.student_id}><td><b>{item.full_name}</b></td><td>{item.student_number}</td><td>{item.program_name}</td><td>{item.total_courses}</td><td>{item.graded_courses}</td><td>{item.passed_courses}</td><td>{item.failed_courses}</td><td>{item.earned_credits}</td><td>{item.weighted_average ?? "—"}</td><td>{item.pass_rate == null ? "—" : item.pass_rate + "%"}</td></tr>)}
-            {!directorDashboard?.students?.length && <tr><td colSpan="10" className="empty-cell">Nuk ka ende të dhëna studentore për këtë departament.</td></tr>}
+            {!directorDashboard?.students?.length && <tr><td colSpan="10" className="empty-cell">{t("Nuk ka ende të dhëna studentore për këtë departament.")}</td></tr>}
           </tbody></table></div>
-          <p className="admin-table-note">Të dhënat kufizohen nga Backend-i te departamenti i caktuar në profilin e Drejtorit Akademik.</p>
+          <p className="admin-table-note">{t("Të dhënat kufizohen nga Backend-i te departamenti i caktuar në profilin e Drejtorit Akademik.")}</p>
         </article>
       </section>}
       {activePage === "Analiza Akademike" && <section className="academic-analysis">
-        <div className="analysis-report-toolbar"><div><span className="eyebrow">RAPORTIM AKADEMIK</span><p>Shkarko një përmbledhje të përditësuar të performancës dhe progresit tënd.</p></div><button className="primary-action" onClick={openStudentReport}><Download size={16}/> Shkarko raportin PDF</button></div>
+        <div className="analysis-report-toolbar"><div><span className="eyebrow">{t("RAPORTIM AKADEMIK")}</span><p>{t("Shkarko një përmbledhje të përditësuar të performancës dhe progresit tënd.")}</p></div><button className="primary-action" onClick={openStudentReport}><Download size={16}/> {t("Shkarko raportin PDF")}</button></div>
         <div className="analysis-metrics">
           <Metric icon={TrendingUp} label="Mesatarja e notave" value={analytics.gradeAverage ?? "—"} detail="Mesatare aritmetike e notave të regjistruara" tone="navy"/>
           <Metric icon={Target} label="Norma e kalueshmërisë" value={analytics.passRate === null ? "—" : analytics.passRate + "%"} detail={analytics.passed + " lëndë të kaluara"} tone="green"/>
@@ -1107,17 +1107,17 @@ export default function App() {
           <Metric icon={GraduationCap} label="ECTS të fituara" value={summary?.earned_credits ?? "—"} detail="Nga lëndët e kaluara" tone="purple"/>
         </div>
         <div className="analysis-grid">
-          <article className="panel"><div className="panel-title"><TrendingUp/><div><h2>Ecuria e mesatares</h2><p>Mesatarja e ponderuar sipas semestrave</p></div></div>
-            <div className="area-chart">{chartSemesters.length ? <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartSemesters}><defs><linearGradient id="analysisFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3478d4" stopOpacity={.25}/><stop offset="100%" stopColor="#3478d4" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#263750" strokeDasharray="4 5"/><XAxis dataKey="semester" tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><YAxis domain={[4,10]} tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><Tooltip contentStyle={{background:"#17263C",border:"1px solid #304764",borderRadius:10,color:"#E6EDF7",boxShadow:"0 10px 30px #0005"}} labelStyle={{color:"#E6EDF7"}} itemStyle={{color:"#BFDBFE"}}/><Area type="monotone" dataKey="average" name="Mesatarja" stroke="#60A5FA" strokeWidth={3} fill="url(#analysisFill)"/></AreaChart></ResponsiveContainer>:<div className="empty-chart">Grafiku do të plotësohet pasi të regjistrohen nota në semestra të tjerë.</div>}</div>
+          <article className="panel"><div className="panel-title"><TrendingUp/><div><h2>{t("Ecuria e mesatares")}</h2><p>{t("Mesatarja e ponderuar sipas semestrave")}</p></div></div>
+            <div className="area-chart">{chartSemesters.length ? <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartSemesters}><defs><linearGradient id="analysisFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3478d4" stopOpacity={.25}/><stop offset="100%" stopColor="#3478d4" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#263750" strokeDasharray="4 5"/><XAxis dataKey="semester" tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><YAxis domain={[4,10]} tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><Tooltip contentStyle={{background:"#17263C",border:"1px solid #304764",borderRadius:10,color:"#E6EDF7",boxShadow:"0 10px 30px #0005"}} labelStyle={{color:"#E6EDF7"}} itemStyle={{color:"#BFDBFE"}}/><Area type="monotone" dataKey="average" name="Mesatarja" stroke="#60A5FA" strokeWidth={3} fill="url(#analysisFill)"/></AreaChart></ResponsiveContainer>:<div className="empty-chart">{t("Grafiku do të plotësohet pasi të regjistrohen nota në semestra të tjerë.")}</div>}</div>
           </article>
-          <article className="panel"><div className="panel-title"><ChartNoAxesCombined/><div><h2>Shpërndarja e notave</h2><p>Numri i notave për secilën vlerë</p></div></div>
-            <div className="analysis-bar-chart">{grades.length ? <ResponsiveContainer width="100%" height="100%"><BarChart data={analytics.gradeCounts}><CartesianGrid stroke="#263750" strokeDasharray="4 5"/><XAxis dataKey="grade" tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><YAxis allowDecimals={false} tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><Tooltip contentStyle={{background:"#17263C",border:"1px solid #304764",borderRadius:10,color:"#E6EDF7",boxShadow:"0 10px 30px #0005"}} labelStyle={{color:"#E6EDF7"}} itemStyle={{color:"#BFDBFE"}}/><Bar dataKey="count" name="Numri i notave" fill="#3B82F6" radius={[6,6,0,0]}/></BarChart></ResponsiveContainer>:<div className="empty-chart">Nuk ka ende nota për analizë.</div>}</div>
+          <article className="panel"><div className="panel-title"><ChartNoAxesCombined/><div><h2>{t("Shpërndarja e notave")}</h2><p>{t("Numri i notave për secilën vlerë")}</p></div></div>
+            <div className="analysis-bar-chart">{grades.length ? <ResponsiveContainer width="100%" height="100%"><BarChart data={analytics.gradeCounts}><CartesianGrid stroke="#263750" strokeDasharray="4 5"/><XAxis dataKey="grade" tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><YAxis allowDecimals={false} tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><Tooltip contentStyle={{background:"#17263C",border:"1px solid #304764",borderRadius:10,color:"#E6EDF7",boxShadow:"0 10px 30px #0005"}} labelStyle={{color:"#E6EDF7"}} itemStyle={{color:"#BFDBFE"}}/><Bar dataKey="count" name="Numri i notave" fill="#3B82F6" radius={[6,6,0,0]}/></BarChart></ResponsiveContainer>:<div className="empty-chart">{t("Nuk ka ende nota për analizë.")}</div>}</div>
           </article>
         </div>
-        <article className="panel semester-analysis"><div className="panel-title"><CalendarDays/><div><h2>Përmbledhje sipas semestrave</h2><p>Krahasimi i lëndëve dhe krediteve</p></div></div>
-          <div className="table-scroll"><table><thead><tr><th>Viti akademik</th><th>Semestri</th><th>Lëndë</th><th>Të vlerësuara</th><th>ECTS të fituara</th><th>Mesatarja</th></tr></thead><tbody>
+        <article className="panel semester-analysis"><div className="panel-title"><CalendarDays/><div><h2>{t("Përmbledhje sipas semestrave")}</h2><p>{t("Krahasimi i lëndëve dhe krediteve")}</p></div></div>
+          <div className="table-scroll"><table><thead><tr><th>{t("Viti akademik")}</th><th>{t("Semestri")}</th><th>Lëndë</th><th>{t("Të vlerësuara")}</th><th>{t("ECTS të fituara")}</th><th>{t("Mesatarja")}</th></tr></thead><tbody>
             {performance.map((item,index)=><tr key={item.academic_year+"-"+item.semester_number}><td>{item.academic_year}</td><td>{item.semester_number}</td><td>{item.total_courses}</td><td>{item.graded_courses}</td><td>{item.earned_credits}</td><td>{item.weighted_average ?? "—"}</td></tr>)}
-            {!performance.length&&<tr><td colSpan="6" className="empty-cell">Nuk ka ende të dhëna sipas semestrave.</td></tr>}
+            {!performance.length&&<tr><td colSpan="6" className="empty-cell">{t("Nuk ka ende të dhëna sipas semestrave.")}</td></tr>}
           </tbody></table></div>
         </article>
         <p className="analysis-note">Shënim: Mesatarja e notave në kartën e parë është aritmetike; grafiku i ecurisë përdor mesataren e ponderuar sipas krediteve ECTS. Norma e kalueshmërisë llogaritet mbi notat e regjistruara.</p>
@@ -1310,7 +1310,7 @@ export default function App() {
         {announcementBusy && !announcements.length && <div className="panel announcement-empty announcement-loading">
           <span className="announcement-empty-icon"><RefreshCw size={25} className="spin"/></span>
           <h3>{t("Po ngarkohen njoftimet")}</h3>
-          <p>Po marrim përditësimet akademike për llogarinë tënde.</p>
+          <p>{t("Po marrim përditësimet akademike për llogarinë tënde.")}</p>
         </div>}
         {!announcementBusy && !announcementError && !announcements.length && <div className="panel announcement-empty">
           <span className="announcement-empty-icon"><Bell size={25}/></span>
@@ -1322,13 +1322,13 @@ export default function App() {
       </section>}
       {avatarPickerOpen && <div className="modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setAvatarPickerOpen(false);}}>
         <section className="modal-card avatar-picker-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title">
-          <div className="modal-header"><div><span className="eyebrow">PERSONALIZO PROFILIN</span><h2 id="avatar-picker-title">Zgjidh avatarin tënd</h2><p>Avatarët e APAS ruhen në profilin tënd.</p></div><button type="button" className="modal-close" onClick={()=>setAvatarPickerOpen(false)}>×</button></div>
+          <div className="modal-header"><div><span className="eyebrow">{t("PERSONALIZO PROFILIN")}</span><h2 id="avatar-picker-title">{t("Zgjidh avatarin tënd")}</h2><p>{t("Avatarët e APAS ruhen në profilin tënd.")}</p></div><button type="button" className="modal-close" onClick={()=>setAvatarPickerOpen(false)}>×</button></div>
           <div className="avatar-gallery">
             {profileAvatars.map(avatar=><button type="button" key={avatar.key} className={"avatar-choice "+(accountProfile?.profile_avatar_key===avatar.key?"selected":"")} onClick={()=>saveStudentAvatar(avatar.key)} disabled={avatarBusy}>
               <span className="avatar-choice-image" style={{background:avatar.color}}>{avatar.emoji}</span><span>{avatar.label}</span>
             </button>)}
           </div>
-          <div className="avatar-picker-footer"><button type="button" className="secondary-button" onClick={()=>saveStudentAvatar(null)} disabled={avatarBusy}>Përdor inicialet</button><span>{avatarBusy?"Duke ruajtur...":"Përzgjedhja ruhet automatikisht."}</span></div>
+          <div className="avatar-picker-footer"><button type="button" className="secondary-button" onClick={()=>saveStudentAvatar(null)} disabled={avatarBusy}>{t("Përdor inicialet")}</button><span>{avatarBusy?"Duke ruajtur...":"Përzgjedhja ruhet automatikisht."}</span></div>
         </section>
       </div>}
       {activePage === "Profili Im" && !isStudent && <section className="student-profile-layout">
@@ -1341,13 +1341,13 @@ export default function App() {
                 : <div className="student-profile-photo student-profile-photo-placeholder">{(accountProfile?.full_name||fullName).trim().split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</div>}
               <button type="button" className="profile-avatar-action" title="Zgjidh avatar nga APAS" onClick={()=>setAvatarPickerOpen(true)}><Star size={15}/></button>
             </div>
-            <div className="student-profile-name"><span className="eyebrow">PROFILI I LLOGARISË</span><h2>{accountProfile?.full_name||fullName}</h2><p>{accountProfile?.role_name||user?.role||"Përdorues"}</p><span className="student-profile-status"><i/> Llogari aktive</span></div>
+            <div className="student-profile-name"><span className="eyebrow">{t("PROFILI I LLOGARISË")}</span><h2>{accountProfile?.full_name||fullName}</h2><p>{accountProfile?.role_name||user?.role||"Përdorues"}</p><span className="student-profile-status"><i/> {t("Llogari aktive")}</span></div>
           </div>
-          <div className="student-profile-photo-note">Zgjidh një avatar nga galeria e APAS ose përdor inicialet.</div>
+          <div className="student-profile-photo-note">{t("Zgjidh një avatar nga galeria e APAS ose përdor inicialet.")}</div>
         </article>
         <section className="panel student-profile-section">
-          <div className="student-profile-section-heading"><div><span className="eyebrow">TË DHËNAT E LLOGARISË</span><h3>Informacion personal</h3></div><CircleUserRound size={20}/></div>
-          <div className="student-profile-info-grid"><div><span>Emri i plotë</span><strong>{accountProfile?.full_name||fullName}</strong></div><div><span>Email</span><strong>{accountProfile?.email||user?.email||"—"}</strong></div><div><span>Roli në sistem</span><strong>{accountProfile?.role_name||user?.role||"—"}</strong></div>{(accountProfile?.role_name==="Professor"||accountProfile?.role_name==="AcademicDirector")&&<div><span>Departamenti</span><strong>{accountProfile?.department_name||"Nuk është caktuar"}</strong></div>}{accountProfile?.role_name==="Administrator"&&<div><span>Fusha e aksesit</span><strong>Administrimi i sistemit APAS</strong></div>}</div>
+          <div className="student-profile-section-heading"><div><span className="eyebrow">{t("TË DHËNAT E LLOGARISË")}</span><h3>{t("Informacion personal")}</h3></div><CircleUserRound size={20}/></div>
+          <div className="student-profile-info-grid"><div><span>{t("Emri i plotë")}</span><strong>{accountProfile?.full_name||fullName}</strong></div><div><span>Email</span><strong>{accountProfile?.email||user?.email||"—"}</strong></div><div><span>{t("Roli në sistem")}</span><strong>{accountProfile?.role_name||user?.role||"—"}</strong></div>{(accountProfile?.role_name==="Professor"||accountProfile?.role_name==="AcademicDirector")&&<div><span>{t("Departamenti")}</span><strong>{accountProfile?.department_name||"Nuk është caktuar"}</strong></div>}{accountProfile?.role_name==="Administrator"&&<div><span>{t("Fusha e aksesit")}</span><strong>{t("Administrimi i sistemit APAS")}</strong></div>}</div>
         </section>
       </section>}
       {activePage === "Profili Im" && isStudent && <section className="student-profile-layout">
@@ -1375,46 +1375,46 @@ export default function App() {
               </label>
             </div>
             <div className="student-profile-name">
-              <span className="eyebrow">PROFILI STUDENTOR</span>
+              <span className="eyebrow">{t("PROFILI STUDENTOR")}</span>
               <h2>{studentProfile?.full_name || fullName}</h2>
               <p>{studentProfile?.program_name || "Programi i studimit"} <span>·</span> {studentProfile?.degree_level || "Student"}</p>
-              <span className="student-profile-status"><i/> Llogari aktive</span>
+              <span className="student-profile-status"><i/> {t("Llogari aktive")}</span>
             </div>
           </div>
-          <div className="student-profile-photo-note">Foto personale ose avatar nga galeria APAS · JPG, PNG ose WEBP deri në 5 MB</div>
+          <div className="student-profile-photo-note">{t("Foto personale ose avatar nga galeria APAS · JPG, PNG ose WEBP deri në 5 MB")}</div>
         </article>
         <section className="panel student-profile-section">
-          <div className="student-profile-section-heading"><div><span className="eyebrow">TË DHËNAT E LLOGARISË</span><h3>Informacion personal</h3></div><CircleUserRound size={20}/></div>
+          <div className="student-profile-section-heading"><div><span className="eyebrow">{t("TË DHËNAT E LLOGARISË")}</span><h3>{t("Informacion personal")}</h3></div><CircleUserRound size={20}/></div>
           <div className="student-profile-info-grid">
             <div><span>Email</span><strong>{studentProfile?.email || user?.email || "—"}</strong></div>
-            <div><span>Numri i studentit</span><strong>{studentProfile?.student_number || "—"}</strong></div>
-            <div><span>Viti i regjistrimit</span><strong>{studentProfile?.enrollment_year || "—"}</strong></div>
-            <div><span>Niveli i studimit</span><strong>{studentProfile?.degree_level || "—"}</strong></div>
+            <div><span>{t("Numri i studentit")}</span><strong>{studentProfile?.student_number || "—"}</strong></div>
+            <div><span>{t("Viti i regjistrimit")}</span><strong>{studentProfile?.enrollment_year || "—"}</strong></div>
+            <div><span>{t("Niveli i studimit")}</span><strong>{studentProfile?.degree_level || "—"}</strong></div>
           </div>
         </section>
         <section className="panel student-profile-section">
-          <div className="student-profile-section-heading"><div><span className="eyebrow">TË DHËNAT AKADEMIKE</span><h3>Programi i studimit</h3></div><GraduationCap size={21}/></div>
-          <div className="student-profile-program"><span>PROGRAMI</span><strong>{studentProfile?.program_name || "—"}</strong></div>
+          <div className="student-profile-section-heading"><div><span className="eyebrow">{t("TË DHËNAT AKADEMIKE")}</span><h3>{t("Programi i studimit")}</h3></div><GraduationCap size={21}/></div>
+          <div className="student-profile-program"><span>{t("PROGRAMI")}</span><strong>{studentProfile?.program_name || "—"}</strong></div>
           <div className="student-profile-info-grid">
-            <div><span>Fakulteti</span><strong>{studentProfile?.faculty_name || "—"}</strong></div>
-            <div><span>Departamenti</span><strong>{studentProfile?.department_name || "—"}</strong></div>
+            <div><span>{t("Fakulteti")}</span><strong>{studentProfile?.faculty_name || "—"}</strong></div>
+            <div><span>{t("Departamenti")}</span><strong>{studentProfile?.department_name || "—"}</strong></div>
           </div>
         </section>
       </section>}
       {activePage === "Notat e Mia" && <section className="panel enrollments-panel">
         <div className="enrollment-toolbar">
-          <div><h2>Lëndët e regjistruara</h2><p>{enrollments.length} lëndë gjithsej</p></div>
+          <div><h2>{t("Lëndët e regjistruara")}</h2><p>{enrollments.length} lëndë gjithsej</p></div>
           <select value={semesterFilter} onChange={e=>setSemesterFilter(e.target.value)} aria-label="Filtro sipas semestrit">
             <option value="all">Të gjitha semestrat</option>
             {[...new Set(enrollments.map(item=>item.semester_number))].sort((a,b)=>a-b).map(n=><option key={n} value={String(n)}>Semestri {n}</option>)}
           </select>
         </div>
-        <div className="table-scroll"><table className="enrollment-table"><thead><tr><th>Kodi</th><th>Lënda</th><th>ECTS</th><th>Viti akademik</th><th>Semestri</th><th>Nota</th><th>Statusi</th></tr></thead>
+        <div className="table-scroll"><table className="enrollment-table"><thead><tr><th>{t("Kodi")}</th><th>{t("Lënda")}</th><th>{t("ECTS")}</th><th>{t("Viti akademik")}</th><th>{t("Semestri")}</th><th>{t("Nota")}</th><th>{t("Statusi")}</th></tr></thead>
           <tbody>{enrollments.filter(item=>semesterFilter==="all"||String(item.semester_number)===semesterFilter).map(item=><tr key={item.enrollment_id}>
             <td>{item.course_code}</td><td><b>{item.course_name}</b></td><td>{item.credits}</td><td>{item.academic_year}</td><td>{item.semester_number}</td>
             <td>{item.grade ?? "—"}</td><td><span className={"status-pill "+(item.status==="Kaluar"?"passed":item.status==="Pa kaluar"?"failed":"pending")}>{item.status}</span></td>
           </tr>)}
-          {enrollments.length===0&&<tr><td colSpan="7" className="empty-cell">Nuk ka regjistrime për t'u shfaqur.</td></tr>}</tbody></table></div>
+          {enrollments.length===0&&<tr><td colSpan="7" className="empty-cell">{t("Nuk ka regjistrime për t'u shfaqur.")}</td></tr>}</tbody></table></div>
       </section>}
       {activePage === "Dashboard" && <>
       <section className="metrics">
@@ -1424,25 +1424,25 @@ export default function App() {
         <Metric icon={ClipboardList} label="Lëndë pa notë" value={summary?.ungraded_courses ?? "—"} detail="Në pritje të vlerësimit" tone="orange"/>
       </section>
       <section className="charts">
-        <article className="panel"><div className="panel-title"><TrendingUp/><div><h2>Ecuria akademike</h2><p>Mesatarja sipas semestrave</p></div></div>
-          <div className="area-chart">{chartSemesters.length ? <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartSemesters}><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3478d4" stopOpacity={.25}/><stop offset="100%" stopColor="#3478d4" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#263750" strokeDasharray="4 5"/><XAxis dataKey="semester" tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><YAxis domain={[4,10]} tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><Tooltip contentStyle={{background:"#17263C",border:"1px solid #304764",borderRadius:10,color:"#E6EDF7",boxShadow:"0 10px 30px #0005"}} labelStyle={{color:"#E6EDF7"}} itemStyle={{color:"#BFDBFE"}}/><Area type="monotone" dataKey="average" name="Mesatarja" stroke="#60A5FA" strokeWidth={3} fill="url(#fill)"/></AreaChart></ResponsiveContainer>:<div className="empty-chart">Nuk ka ende nota të mjaftueshme për të paraqitur ecurinë.</div>}</div>
+        <article className="panel"><div className="panel-title"><TrendingUp/><div><h2>{t("Ecuria akademike")}</h2><p>{t("Mesatarja sipas semestrave")}</p></div></div>
+          <div className="area-chart">{chartSemesters.length ? <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartSemesters}><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3478d4" stopOpacity={.25}/><stop offset="100%" stopColor="#3478d4" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#263750" strokeDasharray="4 5"/><XAxis dataKey="semester" tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><YAxis domain={[4,10]} tick={{fill:"#91A3BA",fontSize:10}} axisLine={{stroke:"#30445F"}} tickLine={{stroke:"#30445F"}}/><Tooltip contentStyle={{background:"#17263C",border:"1px solid #304764",borderRadius:10,color:"#E6EDF7",boxShadow:"0 10px 30px #0005"}} labelStyle={{color:"#E6EDF7"}} itemStyle={{color:"#BFDBFE"}}/><Area type="monotone" dataKey="average" name="Mesatarja" stroke="#60A5FA" strokeWidth={3} fill="url(#fill)"/></AreaChart></ResponsiveContainer>:<div className="empty-chart">{t("Nuk ka ende nota të mjaftueshme për të paraqitur ecurinë.")}</div>}</div>
         </article>
-        <article className="panel"><div className="panel-title"><ChartNoAxesCombined/><div><h2>Shpërndarja e notave</h2><p>Numri i notave sipas vlerës</p></div></div>
-          <div className="distribution">{gradeDistribution.length ? <><div className="donut"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={gradeDistribution} dataKey="value" innerRadius="62%" outerRadius="88%" paddingAngle={3}>{gradeDistribution.map(g=><Cell key={g.name} fill={g.color}/>)}</Pie><Tooltip contentStyle={{background:"#17263C",border:"1px solid #304764",borderRadius:10,color:"#E6EDF7",boxShadow:"0 10px 30px #0005"}} labelStyle={{color:"#E6EDF7"}} itemStyle={{color:"#BFDBFE"}}/></PieChart></ResponsiveContainer><b>{grades.length}<small>Nota</small></b></div><div className="legend">{gradeDistribution.map(g=><span key={g.name}><i style={{background:g.color}}/>{g.name} · {g.value}</span>)}</div></>:<div className="empty-chart">Notat do të shfaqen këtu pasi të regjistrohen.</div>}</div>
+        <article className="panel"><div className="panel-title"><ChartNoAxesCombined/><div><h2>{t("Shpërndarja e notave")}</h2><p>{t("Numri i notave sipas vlerës")}</p></div></div>
+          <div className="distribution">{gradeDistribution.length ? <><div className="donut"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={gradeDistribution} dataKey="value" innerRadius="62%" outerRadius="88%" paddingAngle={3}>{gradeDistribution.map(g=><Cell key={g.name} fill={g.color}/>)}</Pie><Tooltip contentStyle={{background:"#17263C",border:"1px solid #304764",borderRadius:10,color:"#E6EDF7",boxShadow:"0 10px 30px #0005"}} labelStyle={{color:"#E6EDF7"}} itemStyle={{color:"#BFDBFE"}}/></PieChart></ResponsiveContainer><b>{grades.length}<small>{t("Nota")}</small></b></div><div className="legend">{gradeDistribution.map(g=><span key={g.name}><i style={{background:g.color}}/>{g.name} · {g.value}</span>)}</div></>:<div className="empty-chart">{t("Notat do të shfaqen këtu pasi të regjistrohen.")}</div>}</div>
         </article>
       </section>
       <section className="bottom">
-        <article className="panel program-progress-panel"><div className="panel-title"><Target/><div><h2>Progresi drejt përfundimit</h2><p>{programProgress?.program_name || "Programi i studimit"} · {programProgress?.degree_level || ""}</p></div></div>
+        <article className="panel program-progress-panel"><div className="panel-title"><Target/><div><h2>{t("Progresi drejt përfundimit")}</h2><p>{programProgress?.program_name || "Programi i studimit"} · {programProgress?.degree_level || ""}</p></div></div>
           <div className="progress"><div className="ring">{programProgress?.completion_percent ?? 0}<small>%</small></div><div><b>{programProgress?.earned_credits ?? 0} / {programProgress?.total_program_credits ?? 0} ECTS</b><p>{programProgress?.remaining_credits ?? 0} ECTS të mbetura për t'u përfunduar sipas katalogut aktual të programit.</p></div></div>
-          <div className="progress-stats"><span><b>{programProgress?.completed_courses ?? 0}</b> Lëndë të përfunduara</span><span><b>{programProgress?.failed_courses ?? 0}</b> Pa kaluar</span><span><b>{programProgress?.pending_courses ?? 0}</b> Në pritje</span><span><b>{programProgress?.not_enrolled_courses ?? 0}</b> Pa regjistrim</span></div>
-          <div className="table-scroll"><table><thead><tr><th>Kodi</th><th>Lënda</th><th>ECTS</th><th>Semestri</th><th>Statusi</th></tr></thead><tbody>{(programProgress?.courses || []).slice(0, showAllProgramCourses ? undefined : 6).map(course=><tr key={course.course_id}><td>{course.course_code}</td><td><b>{course.course_name}</b></td><td>{course.credits}</td><td>{course.semester_number}</td><td><span className={"status-pill "+(course.status==="Përfunduar"?"passed":course.status==="Pa kaluar"?"failed":"pending")}>{course.status}</span></td></tr>)}{!programProgress?.courses?.length&&<tr><td colSpan="5" className="empty-cell">Nuk ka lëndë të regjistruara në katalogun e këtij programi.</td></tr>}</tbody></table></div>{(programProgress?.courses?.length || 0)>6&&<button type="button" className="show-more-button" onClick={()=>setShowAllProgramCourses(value=>!value)}>{showAllProgramCourses ? "Shfaq më pak" : "Shfaq të gjitha lëndët ("+programProgress.courses.length+")"}</button>}
+          <div className="progress-stats"><span><b>{programProgress?.completed_courses ?? 0}</b> {t("Lëndë të përfunduara")}</span><span><b>{programProgress?.failed_courses ?? 0}</b> {t("Pa kaluar")}</span><span><b>{programProgress?.pending_courses ?? 0}</b> {t("Në pritje")}</span><span><b>{programProgress?.not_enrolled_courses ?? 0}</b> {t("Pa regjistrim")}</span></div>
+          <div className="table-scroll"><table><thead><tr><th>{t("Kodi")}</th><th>{t("Lënda")}</th><th>{t("ECTS")}</th><th>{t("Semestri")}</th><th>{t("Statusi")}</th></tr></thead><tbody>{(programProgress?.courses || []).slice(0, showAllProgramCourses ? undefined : 6).map(course=><tr key={course.course_id}><td>{course.course_code}</td><td><b>{course.course_name}</b></td><td>{course.credits}</td><td>{course.semester_number}</td><td><span className={"status-pill "+(course.status==="Përfunduar"?"passed":course.status==="Pa kaluar"?"failed":"pending")}>{course.status}</span></td></tr>)}{!programProgress?.courses?.length&&<tr><td colSpan="5" className="empty-cell">{t("Nuk ka lëndë të regjistruara në katalogun e këtij programi.")}</td></tr>}</tbody></table></div>{(programProgress?.courses?.length || 0)>6&&<button type="button" className="show-more-button" onClick={()=>setShowAllProgramCourses(value=>!value)}>{showAllProgramCourses ? "Shfaq më pak" : "Shfaq të gjitha lëndët ("+programProgress.courses.length+")"}</button>}
           <p className="progress-note">Llogaritja bazohet në katalogun e lëndëve të regjistruara në APAS. Përqindja pasqyron kreditet e kaluara kundrejt totalit të krediteve të katalogut.</p>
         </article>
-        <article className="panel facts"><div className="panel-title"><ClipboardList/><div><h2>Të dhënat kryesore</h2><p>Gjendja akademike</p></div></div><p>Regjistrime totale <b>{summary?.total_enrollments ?? "—"}</b></p><p>Kredite të vlerësuara <b>{summary?.graded_credits ?? "—"}</b></p><p>Numri i studentit <b>{summary?.student_number ?? "—"}</b></p></article>
-        <article className="panel grades"><div className="panel-title"><Star/><div><h2>Notat e mia</h2><p>Rezultatet e regjistruara</p></div></div><div className="table-scroll"><table><thead><tr><th>Lënda</th><th>Notë</th><th>Semestri</th></tr></thead><tbody>{recentGrades.length ? recentGrades.slice(0,6).map(g=><tr key={g.id}><td><b>{g.course_name}</b><small>{g.course_code}</small></td><td><em>{g.value}</em></td><td>{g.semester_number}</td></tr>):<tr><td colSpan="3" className="empty-cell">Nuk ka ende nota të regjistruara.</td></tr>}</tbody></table></div></article>
+        <article className="panel facts"><div className="panel-title"><ClipboardList/><div><h2>{t("Të dhënat kryesore")}</h2><p>{t("Gjendja akademike")}</p></div></div><p>{t("Regjistrime totale")} <b>{summary?.total_enrollments ?? "—"}</b></p><p>{t("Kredite të vlerësuara")} <b>{summary?.graded_credits ?? "—"}</b></p><p>{t("Numri i studentit")} <b>{summary?.student_number ?? "—"}</b></p></article>
+        <article className="panel grades"><div className="panel-title"><Star/><div><h2>{t("Notat e mia")}</h2><p>{t("Rezultatet e regjistruara")}</p></div></div><div className="table-scroll"><table><thead><tr><th>{t("Lënda")}</th><th>{t("Notë")}</th><th>{t("Semestri")}</th></tr></thead><tbody>{recentGrades.length ? recentGrades.slice(0,6).map(g=><tr key={g.id}><td><b>{g.course_name}</b><small>{g.course_code}</small></td><td><em>{g.value}</em></td><td>{g.semester_number}</td></tr>):<tr><td colSpan="3" className="empty-cell">{t("Nuk ka ende nota të regjistruara.")}</td></tr>}</tbody></table></div></article>
       </section>
       </>}
-      <footer>APAS · Academic Performance Analytics System <span>Të dhëna të marra nga APAS API</span></footer>
+      <footer>{t("APAS · Academic Performance Analytics System")} <span>{t("Të dhëna të marra nga APAS API")}</span></footer>
     </main>
   </div>;
 }

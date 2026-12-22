@@ -361,7 +361,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
 
     {view === "Caktimet" && canManage && <>
       <article className="panel planning-panel">
-        <div className="panel-title"><GraduationCap/><div><h3>Cakto pedagog në lëndë</h3><p>Zgjidh pedagogun, lëndën dhe semestrin përkatës.</p></div></div>
+        <div className="panel-title"><GraduationCap/><div><h3>{t("Cakto pedagog në lëndë")}</h3><p>{t("Zgjidh pedagogun, lëndën dhe semestrin përkatës.")}</p></div></div>
         <form className="planning-form planning-form-grid" onSubmit={createAssignment}>
           <Field label={t("Pedagogu")}>
             <select required value={assignmentForm.professor_id} onChange={e=>setAssignmentForm({ professor_id:e.target.value, course_id:"", semester_id:"" })}>
@@ -371,13 +371,13 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
           </Field>
           <Field label={t("Lënda")}>
             <select required value={assignmentForm.course_id} onChange={e=>setAssignmentForm(v=>({ ...v, course_id:e.target.value, semester_id:"" }))}>
-              <option value="">Zgjidh lëndën</option>
+              <option value="">{t("Zgjidh lëndën")}</option>
               {courseOptions.map(item=><option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}
             </select>
           </Field>
           <Field label={t("Semestri")}>
             <select required value={assignmentForm.semester_id} onChange={e=>setAssignmentForm(v=>({ ...v, semester_id:e.target.value }))}>
-              <option value="">Zgjidh semestrin</option>
+              <option value="">{t("Zgjidh semestrin")}</option>
               {semesterOptions.map(item=><option key={item.id} value={item.id}>{item.academic_year} · Semestri {item.number}{item.is_current?" · Aktual":""}</option>)}
             </select>
           </Field>
@@ -385,12 +385,12 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
         </form>
       </article>
       <article className="panel planning-panel">
-        <div className="panel-title"><ClipboardList/><div><h3>Caktimet ekzistuese</h3><p>{assignments.length} {t("caktime të regjistruara")}</p></div></div>
+        <div className="panel-title"><ClipboardList/><div><h3>{t("Caktimet ekzistuese")}</h3><p>{assignments.length} {t("caktime të regjistruara")}</p></div></div>
         <div className="table-scroll"><table className="admin-enrollment-table">
           <thead><tr><th>{t("Pedagogu")}</th><th>{t("Lënda")}</th><th>{t("Semestri")}</th><th>{t("Viti akademik")}</th><th>{t("Veprime")}</th></tr></thead>
           <tbody>{assignments.map(item=><tr key={item.id}>
             <td><b>{item.professor_name}</b></td><td>{item.course_code} · {item.course_name}</td>
-            <td>Semestri {item.semester_number}</td><td>{item.academic_year}</td>
+            <td>{t("Semestri")} {item.semester_number}</td><td>{item.academic_year}</td>
             <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/assignments/"+item.id,"Të fshihet caktimi i pedagogut?","Caktimi u fshi.")}><Trash2 size={13}/> {t("Fshi")}</button></td>
           </tr>)}
           {!assignments.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka ende caktime pedagogësh.")}</td></tr>}</tbody>
@@ -400,7 +400,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
 
     {view === "Orari Mësimor" && <>
       {canManage && <article className="panel planning-panel">
-        <div className="panel-title"><CalendarDays/><div><h3>Shto orar mësimor</h3><p>Orari lidhet me një caktim ekzistues pedagog–lëndë–semesër.</p></div></div>
+        <div className="panel-title"><CalendarDays/><div><h3>{t("Shto orar mësimor")}</h3><p>{t("Orari lidhet me një caktim ekzistues pedagog–lëndë–semesër.")}</p></div></div>
         <form className="planning-form planning-form-grid" onSubmit={createSchedule}>
           <Field label={t("Lënda dhe pedagogu")}>
             <select required value={scheduleForm.assignment_id} onChange={e=>setScheduleForm(v=>({ ...v, assignment_id:e.target.value }))}>
@@ -441,18 +441,18 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
       <article className="panel planning-panel planning-schedule-panel">
         <div className="panel-title">
           <CalendarDays/>
-          <div><h3>Orari javor</h3><p>Seancat mësimore sipas ditës, orarit dhe ambientit.</p></div>
+          <div><h3>{t("Orari javor")}</h3><p>{t("Seancat mësimore sipas ditës, orarit dhe ambientit.")}</p></div>
         </div>
         {schedule.length ? <div className="table-scroll planning-schedule-table-wrap">
           <table className="admin-enrollment-table planning-schedule-table">
-            <thead><tr><th>{t("Dita")}</th><th>{t("Ora")}</th><th>Lënda</th><th>Pedagogu</th><th>{t("Ambienti")}</th><th>{t("Aktiviteti")}</th><th>{t("Periudha akademike")}</th>{canManage && <th>Veprime</th>}</tr></thead>
+            <thead><tr><th>{t("Dita")}</th><th>{t("Ora")}</th><th>{t("Lënda")}</th><th>{t("Pedagogu")}</th><th>{t("Ambienti")}</th><th>{t("Aktiviteti")}</th><th>{t("Periudha akademike")}</th>{canManage && <th>{t("Veprime")}</th>}</tr></thead>
             <tbody>{schedule.map(item=><tr key={item.id}>
-              <td><span className="planning-day-label">{DAYS.find(([value])=>value===item.day_of_week)?.[1] || item.day_of_week}</span></td>
+              <td><span className="planning-day-label">{t(DAYS.find(([value])=>value===item.day_of_week)?.[1] || String(item.day_of_week))}</span></td>
               <td><span className="planning-time-label"><Clock3 size={14}/>{formatTime(item.start_time)}–{formatTime(item.end_time)}</span></td>
               <td><div className="planning-course-cell"><span>{item.course_code}</span><strong>{item.course_name}</strong></div></td>
               <td>{item.professor_name}</td>
               <td><span className="planning-room-label"><MapPin size={14}/>{item.room}</span></td>
-              <td><span className={"planning-type-pill " + String(item.session_type || "").toLowerCase()}>{SESSION_TYPES.find(([value])=>value===item.session_type)?.[1] || item.session_type}</span></td>
+              <td><span className={"planning-type-pill " + String(item.session_type || "").toLowerCase()}>{t(SESSION_TYPES.find(([value])=>value===item.session_type)?.[1] || item.session_type)}</span></td>
               <td><span className="planning-period-label">{item.academic_year}</span><small className="planning-period-detail">Semestri {item.semester_number}</small></td>
               {canManage && <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,"Të hiqet kjo seancë nga orari?","Seanca u hoq nga orari.")}><Trash2 size={13}/> {t("Hiq")}</button></td>}
             </tr>)}</tbody>
@@ -461,7 +461,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
           <span className="planning-schedule-empty-icon"><CalendarDays size={25}/></span>
           <div>
             <span className="eyebrow">{t("ORARI JAVOR")}</span>
-            <h4>Nuk ka ende orar të publikuar</h4>
+            <h4>{t("Nuk ka ende orar të publikuar")}</h4>
             <p>{isStudent
               ? t("Për momentin nuk ka seanca mësimore të publikuara për lëndët ku je i regjistruar. Kur orari të jetë gati, do të shfaqet këtu.")
               : isProfessor
@@ -476,9 +476,9 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
       {canCreateExam && <article className="panel planning-panel">
         <div className="panel-title"><ClipboardList/><div><h3>{editingExamId ? t("Përditëso provim") : t("Regjistro provim")}</h3><p>{isProfessor ? t("Provimi ruhet si draft dhe dërgohet për publikim.") : t("Krijo një provim si draft; publikoje pasi të jetë verifikuar.")}</p></div></div>
         <form className="planning-form planning-form-grid" onSubmit={createExam}>
-          <Field label="Lënda dhe pedagogu">
+          <Field label={t("Lënda dhe pedagogu")}>
             <select required disabled={Boolean(editingExamId)} value={examForm.assignment_id} onChange={e=>setExamForm(v=>({ ...v, assignment_id:e.target.value }))}>
-              <option value="">{assignments.length ? "Zgjidh caktimin" : "Nuk ka caktime. Krijo fillimisht te Caktimet."}</option>
+              <option value="">{assignments.length ? "t("Zgjidh caktimin") : t("Nuk ka caktime. Krijo fillimisht te Caktimet.")}</option>
               {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.academic_year}/S{item.semester_number}</option>)}
             </select>
           </Field>
@@ -488,9 +488,9 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             </select>
           </Field>
           <Field label={t("Data")}><input type="date" required min={todayISO()} value={examForm.exam_date} onChange={e=>setExamForm(v=>({ ...v, exam_date:e.target.value }))}/></Field>
-          <Field label="Ora e fillimit"><input type="time" required value={examForm.start_time} onChange={e=>setExamForm(v=>({ ...v, start_time:e.target.value }))}/></Field>
-          <Field label="Ora e përfundimit"><input type="time" required value={examForm.end_time} onChange={e=>setExamForm(v=>({ ...v, end_time:e.target.value }))}/></Field>
-          <Field label="Salla"><input required maxLength="100" value={examForm.room} onChange={e=>setExamForm(v=>({ ...v, room:e.target.value }))} placeholder={t("p.sh. Amfiteatri 1")}/></Field>
+          <Field label={t("Ora e fillimit")}><input type="time" required value={examForm.start_time} onChange={e=>setExamForm(v=>({ ...v, start_time:e.target.value }))}/></Field>
+          <Field label={t("Ora e përfundimit")}><input type="time" required value={examForm.end_time} onChange={e=>setExamForm(v=>({ ...v, end_time:e.target.value }))}/></Field>
+          <Field label={t("Salla")}><input required maxLength="100" value={examForm.room} onChange={e=>setExamForm(v=>({ ...v, room:e.target.value }))} placeholder={t("p.sh. Amfiteatri 1")}/></Field>
           <Field label={t("Shënime (opsionale)")}><input maxLength="1000" value={examForm.notes} onChange={e=>setExamForm(v=>({ ...v, notes:e.target.value }))} placeholder={t("Informacion shtesë")}/></Field>
           <div className="planning-form-action">
             {editingExamId && <button type="button" className="secondary-action" onClick={()=>{setEditingExamId(null);setExamForm({assignment_id:"",exam_type:"FINAL",exam_date:todayISO(),start_time:"09:00",end_time:"11:00",room:"",notes:""});}} disabled={busy}>{t("Anulo editimin")}</button>}
@@ -499,14 +499,14 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
         </form>
       </article>}
       <article className="panel planning-panel">
-        <div className="panel-title"><ClipboardList/><div><h3>Kalendari i provimeve</h3><p>{exams.length} {t("provime të disponueshme")}</p></div></div>
+        <div className="panel-title"><ClipboardList/><div><h3>{t("Kalendari i provimeve")}</h3><p>{exams.length} {t("provime të disponueshme")}</p></div></div>
         <div className="table-scroll"><table className="admin-enrollment-table">
-          <thead><tr><th>{t("Data")}</th><th>Ora</th><th>Lënda</th><th>Pedagogu</th><th>{t("Salla")}</th><th>{t("Lloji")}</th><th>{t("Statusi")}</th>{(canManage || isProfessor) && <th>Veprime</th>}</tr></thead>
+          <thead><tr><th>{t("Data")}</th><th>{t("Ora")}</th><th>Lënda</th><th>Pedagogu</th><th>{t("Salla")}</th><th>{t("Lloji")}</th><th>{t("Statusi")}</th>{(canManage || isProfessor) && <th>Veprime</th>}</tr></thead>
           <tbody>{exams.map(item=><tr key={item.id}>
             <td><b>{formatDate(item.exam_date, language)}</b></td>
             <td>{formatTime(item.start_time)}–{formatTime(item.end_time)}</td>
             <td>{item.course_code} · {item.course_name}</td><td>{item.professor_name}</td><td>{item.room}</td>
-            <td>{EXAM_TYPES.find(([value])=>value===item.exam_type)?.[1] || item.exam_type}</td>
+            <td>{t(EXAM_TYPES.find(([value])=>value===item.exam_type)?.[1] || item.exam_type)}</td>
             <td><span className={"status-pill " + (item.status==="PUBLISHED" ? "passed" : item.status==="CANCELLED" ? "failed" : "pending")}>{item.status==="PUBLISHED"?t("Publikuar"):item.status==="CANCELLED"?t("Anuluar"):t("Draft")}</span></td>
             {(canManage || isProfessor) && <td className="planning-actions">
               {item.status==="DRAFT" && <button type="button" className="row-action-button" disabled={busy} onClick={()=>editExam(item)}>{t("Modifiko")}</button>}
@@ -522,10 +522,10 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
     <p className="planning-footnote">
       {view === "Orari Mësimor"
         ? isStudent
-          ? "Ky orar përfshin vetëm seancat e publikuara për lëndët në të cilat je i regjistruar."
+          ? t("Ky orar përfshin vetëm seancat e publikuara për lëndët në të cilat je i regjistruar.")
           : isProfessor
-            ? "Orari përfshin vetëm lëndët e caktuara për ty."
-            : "Seancat e orarit kufizohen sipas rolit dhe departamentit. Konfliktet e orarit kontrollohen para ruajtjes."
+            ? t("Orari përfshin vetëm lëndët e caktuara për ty.")
+            : t("Seancat e orarit kufizohen sipas rolit dhe departamentit. Konfliktet e orarit kontrollohen para ruajtjes.")
         : isStudent
           ? t("Shfaqen vetëm provimet e publikuara për lëndët në të cilat je i regjistruar.")
           : isProfessor

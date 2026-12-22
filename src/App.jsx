@@ -946,9 +946,9 @@ export default function App() {
         <section className="enrollment-modal" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
           <div className="modal-heading"><div><span className="eyebrow">{t("ADMINISTRIMI")}</span><h2 id="user-modal-title">{editingUser ? t("Ndrysho përdoruesin") : t("Krijo përdorues të ri")}</h2></div><button className="modal-close" onClick={()=>setUserModalOpen(false)} aria-label="Mbyll">×</button></div>
           <form onSubmit={saveUser}>
-            <label>{t("Emri i plotë")}<input required minLength="2" maxLength="120" value={userForm.full_name} onChange={e=>setUserForm(v=>({...v,full_name:e.target.value}))} placeholder="Emër Mbiemër"/></label>
+            <label>{t("Emri i plotë")}<input required minLength="2" maxLength="120" value={userForm.full_name} onChange={e=>setUserForm(v=>({...v,full_name:e.target.value}))} placeholder={t("Emër Mbiemër")}/></label>
             <label>Email<input required type="email" value={userForm.email} onChange={e=>setUserForm(v=>({...v,email:e.target.value}))} placeholder="email@universiteti.edu.al"/></label>
-            {!editingUser && <label>{t("Fjalëkalimi fillestar")}<input required type="password" minLength="12" maxLength="72" value={userForm.password} onChange={e=>setUserForm(v=>({...v,password:e.target.value}))} placeholder="Të paktën 12 karaktere"/></label>}
+            {!editingUser && <label>{t("Fjalëkalimi fillestar")}<input required type="password" minLength="12" maxLength="72" value={userForm.password} onChange={e=>setUserForm(v=>({...v,password:e.target.value}))} placeholder={t("Të paktën 12 karaktere")}/></label>}
             <label>{t("Roli")}<select disabled={!!editingUser} value={userForm.role_name} onChange={e=>setUserForm(v=>({...v,role_name:e.target.value}))}><option value="Student">Student</option><option value="Professor">Professor</option><option value="AcademicDirector">{t("Drejtor Akademik")}</option><option value="Administrator">Administrator</option></select></label>
             {userForm.role_name==="Student" && <>
               <label>{t("Programi i studimit")}<select required value={userForm.program_id} onChange={e=>setUserForm(v=>({...v,program_id:e.target.value}))}><option value="">{t("Zgjidh programin")}</option>{adminPrograms.map(p=><option key={p.id} value={p.id}>{p.name} · {p.degree_level}</option>)}</select></label>
@@ -970,7 +970,7 @@ export default function App() {
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
         <div className="admin-enrollment-filters">
-          <input value={adminSearch} onChange={e=>setAdminSearch(e.target.value)} placeholder="Kërko student, numër ose lëndë..." aria-label="Kërko regjistrime"/>
+          <input value={adminSearch} onChange={e=>setAdminSearch(e.target.value)} placeholder={t("Kërko student, numër ose lëndë...")} aria-label={t("Kërko regjistrime")}/>
           <select value={adminProgram} onChange={e=>setAdminProgram(e.target.value)} aria-label="Filtro sipas programit"><option value="all">{t("Të gjitha programet")}</option>{[...new Map(adminEnrollments.map(x=>[x.program_id,x.program_name])).entries()].map(([id,name])=><option key={id} value={String(id)}>{name}</option>)}</select>
           <select value={adminSemester} onChange={e=>setAdminSemester(e.target.value)} aria-label="Filtro sipas semestrit"><option value="all">{t("Të gjithë semestrat")}</option>{[...new Map(adminEnrollments.map(x=>[x.semester_id, "Semestri "+x.semester_number+" · "+x.academic_year])).entries()].map(([id,name])=><option key={id} value={String(id)}>{name}</option>)}</select>
         </div>
@@ -1024,7 +1024,7 @@ export default function App() {
         </section>
       </div>}
       {isProfessor && activePage === "Lëndët e Mia" && <section className="panel professor-panel">
-        <div className="admin-enrollment-heading"><div><h2>{t("Lëndët e caktuara")}</h2><p>{professorAssignments.length} lëndë · {professorStudents.length} regjistrime studentore</p></div><select value={professorCourseFilter} onChange={e=>setProfessorCourseFilter(e.target.value)} aria-label="Filtro lëndët"><option value="all">{t("Të gjitha lëndët")}</option>{professorAssignments.map(course=><option key={course.assignment_id} value={String(course.assignment_id)}>{course.course_code} · {course.course_name}</option>)}</select></div>
+        <div className="admin-enrollment-heading"><div><h2>{t("Lëndët e caktuara")}</h2><p>{professorAssignments.length} lëndë · {professorStudents.length} regjistrime studentore</p></div><select value={professorCourseFilter} onChange={e=>setProfessorCourseFilter(e.target.value)} aria-label={t("Filtro lëndët")}><option value="all">{t("Të gjitha lëndët")}</option>{professorAssignments.map(course=><option key={course.assignment_id} value={String(course.assignment_id)}>{course.course_code} · {course.course_name}</option>)}</select></div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
         {filteredProfessorCourses.map(course=><article className="professor-course-card" key={course.assignment_id}>
@@ -1058,16 +1058,16 @@ export default function App() {
           </div>
         </article>
         <div className="analysis-metrics">
-          <Metric icon={GraduationCap} label="Studentë në departament" value={directorDashboard?.student_count ?? "—"} detail={directorDashboard?.department_name || "Departamenti"} tone="navy"/>
-          <Metric icon={ClipboardList} label="Regjistrime gjithsej" value={directorDashboard?.enrollment_count ?? "—"} detail="Lëndë të regjistruara nga studentët" tone="purple"/>
+          <Metric icon={GraduationCap} label={t("Studentë në departament")} value={directorDashboard?.student_count ?? "—"} detail={directorDashboard?.department_name || "Departamenti"} tone="navy"/>
+          <Metric icon={ClipboardList} label="Regjistrime gjithsej" value={directorDashboard?.enrollment_count ?? "—"} detail={t("Lëndë të regjistruara nga studentët")} tone="purple"/>
           <Metric icon={TrendingUp} label="Mesatarja e departamentit" value={directorDashboard?.department_average ?? "—"} detail="Mesatare e ponderuar sipas ECTS" tone="green"/>
-          <Metric icon={Target} label="Norma e kalueshmërisë" value={directorDashboard?.pass_rate == null ? "—" : directorDashboard.pass_rate + "%"} detail={`${directorDashboard?.passed_courses ?? 0} lëndë të kaluara`} tone="orange"/>
+          <Metric icon={Target} label={t("Norma e kalueshmërisë")} value={directorDashboard?.pass_rate == null ? "—" : directorDashboard.pass_rate + "%"} detail={`${directorDashboard?.passed_courses ?? 0} lëndë të kaluara`} tone="orange"/>
         </div>
         <div className="analysis-metrics">
-          <Metric icon={BookOpen} label="Lëndë të vlerësuara" value={directorDashboard?.graded_courses ?? "—"} detail="Nota të regjistruara" tone="navy"/>
-          <Metric icon={Activity} label="Lëndë të kaluara" value={directorDashboard?.passed_courses ?? "—"} detail="Nota 5–10" tone="green"/>
-          <Metric icon={Activity} label="Lëndë të pakaluara" value={directorDashboard?.failed_courses ?? "—"} detail="Nota nën 5" tone="orange"/>
-          <Metric icon={GraduationCap} label="Studentë të analizuar" value={directorDashboard?.students?.length ?? "—"} detail="Sipas programit të departamentit" tone="purple"/>
+          <Metric icon={BookOpen} label={t("Lëndë të vlerësuara")} value={directorDashboard?.graded_courses ?? "—"} detail={t("Nota të regjistruara")} tone="navy"/>
+          <Metric icon={Activity} label={t("Lëndë të kaluara")} value={directorDashboard?.passed_courses ?? "—"} detail="Nota 5–10" tone="green"/>
+          <Metric icon={Activity} label={t("Lëndë të pakaluara")} value={directorDashboard?.failed_courses ?? "—"} detail={t("Nota nën 5")} tone="orange"/>
+          <Metric icon={GraduationCap} label={t("Studentë të analizuar")} value={directorDashboard?.students?.length ?? "—"} detail={t("Sipas programit të departamentit")} tone="purple"/>
         </div>
         <div className="analysis-grid director-trends">
           <article className="panel"><div className="panel-title"><TrendingUp/><div><h2>{t("Ecuria e mesatares")}</h2><p>{t("Mesatarja e ponderuar sipas vitit dhe semestrit")}</p></div></div>
@@ -1101,10 +1101,10 @@ export default function App() {
       {activePage === "Analiza Akademike" && <section className="academic-analysis">
         <div className="analysis-report-toolbar"><div><span className="eyebrow">{t("RAPORTIM AKADEMIK")}</span><p>{t("Shkarko një përmbledhje të përditësuar të performancës dhe progresit tënd.")}</p></div><button className="primary-action" onClick={openStudentReport}><Download size={16}/> {t("Shkarko raportin PDF")}</button></div>
         <div className="analysis-metrics">
-          <Metric icon={TrendingUp} label="Mesatarja e notave" value={analytics.gradeAverage ?? "—"} detail="Mesatare aritmetike e notave të regjistruara" tone="navy"/>
-          <Metric icon={Target} label="Norma e kalueshmërisë" value={analytics.passRate === null ? "—" : analytics.passRate + "%"} detail={analytics.passed + " lëndë të kaluara"} tone="green"/>
-          <Metric icon={Activity} label="Lëndë të pakaluara" value={analytics.failed} detail="Nota më e vogël se 5" tone="orange"/>
-          <Metric icon={GraduationCap} label="ECTS të fituara" value={summary?.earned_credits ?? "—"} detail="Nga lëndët e kaluara" tone="purple"/>
+          <Metric icon={TrendingUp} label="Mesatarja e notave" value={analytics.gradeAverage ?? "—"} detail={t("Mesatare aritmetike e notave të regjistruara")} tone="navy"/>
+          <Metric icon={Target} label={t("Norma e kalueshmërisë")} value={analytics.passRate === null ? "—" : analytics.passRate + "%"} detail={analytics.passed + " lëndë të kaluara"} tone="green"/>
+          <Metric icon={Activity} label={t("Lëndë të pakaluara")} value={analytics.failed} detail={t("Nota më e vogël se 5")} tone="orange"/>
+          <Metric icon={GraduationCap} label={t("ECTS të fituara")} value={summary?.earned_credits ?? "—"} detail={t("Nga lëndët e kaluara")} tone="purple"/>
         </div>
         <div className="analysis-grid">
           <article className="panel"><div className="panel-title"><TrendingUp/><div><h2>{t("Ecuria e mesatares")}</h2><p>{t("Mesatarja e ponderuar sipas semestrave")}</p></div></div>
@@ -1419,9 +1419,9 @@ export default function App() {
       {activePage === "Dashboard" && <>
       <section className="metrics">
         <Metric icon={GraduationCap} label="Mesatarja e ponderuar" value={summary?.weighted_average ?? "—"} detail="Llogaritur sipas krediteve ECTS" tone="navy"/>
-        <Metric icon={Star} label="ECTS të fituara" value={summary?.earned_credits ?? "—"} detail="Kredite nga lëndët e kaluara" tone="purple"/>
-        <Metric icon={BookOpen} label="Lëndë me notë" value={summary?.graded_courses ?? "—"} detail="Lëndë të vlerësuara" tone="green"/>
-        <Metric icon={ClipboardList} label="Lëndë pa notë" value={summary?.ungraded_courses ?? "—"} detail="Në pritje të vlerësimit" tone="orange"/>
+        <Metric icon={Star} label={t("ECTS të fituara")} value={summary?.earned_credits ?? "—"} detail={t("Kredite nga lëndët e kaluara")} tone="purple"/>
+        <Metric icon={BookOpen} label={t("Lëndë me notë")} value={summary?.graded_courses ?? "—"} detail={t("Lëndë të vlerësuara")} tone="green"/>
+        <Metric icon={ClipboardList} label={t("Lëndë pa notë")} value={summary?.ungraded_courses ?? "—"} detail={t("Në pritje të vlerësimit")} tone="orange"/>
       </section>
       <section className="charts">
         <article className="panel"><div className="panel-title"><TrendingUp/><div><h2>{t("Ecuria akademike")}</h2><p>{t("Mesatarja sipas semestrave")}</p></div></div>

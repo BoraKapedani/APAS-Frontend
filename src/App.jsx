@@ -262,6 +262,10 @@ export default function App() {
   const [loadingData, setLoadingData] = useState(false);
   const [error, setError] = useState("");
   const [dataError, setDataError] = useState("");
+  const [sessions, setSessions] = useState([]);
+  const [sessionsBusy, setSessionsBusy] = useState(false);
+  const [sessionsError, setSessionsError] = useState("");
+  const [revokingSessionId, setRevokingSessionId] = useState("");
   const [announcements, setAnnouncements] = useState([]);
   const [announcementCourses, setAnnouncementCourses] = useState([]);
   const [announcementBusy, setAnnouncementBusy] = useState(false);
@@ -278,6 +282,38 @@ export default function App() {
     document.documentElement.lang = language === "en" ? "en" : "sq";
     localStorage.setItem("apas_language", language);
   }, [language]);
+
+  const refreshSessions = useCallback(async (activeToken = token) => {
+    if (!activeToken) return;
+    setSessionsBusy(true);
+    setSessionsError("");
+    try {
+      const result = await apiRequest("/auth/sessions", activeToken);
+      setSessions(Array.isArray(result) ? result : []);
+    } catch (err) {
+      setSessionsError(err.message || "Sesionet nuk u ngarkuan.");
+    } finally {
+      setSessionsBusy(false);
+    }
+  }, [token]);
+
+  const revokeSession = useCallback(async (sessionId) => {
+    if (!token || !sessionId) return;
+    setRevokingSessionId(sessionId);
+    setSessionsError("");
+    try {
+      await apiRequest("/auth/sessions/" + encodeURIComponent(sessionId), token, { method: "DELETE" });
+      await refreshSessions(token);
+    } catch (err) {
+      setSessionsError(err.message || "Sesioni nuk u revokua.");
+    } finally {
+      setRevokingSessionId("");
+    }
+  }, [token, refreshSessions]);
+
+  useEffect(() => {
+    if (token && activePage === "Cilësimet") refreshSessions(token);
+  }, [token, activePage, refreshSessions]);
 
   const logout = useCallback(async () => {
     const activeToken = token || sessionStorage.getItem("apas_access_token");
@@ -321,6 +357,8 @@ export default function App() {
     setActivePage("Dashboard");
     setError("");
     setDataError("");
+    setSessions([]);
+    setSessionsError("");
   }, [token]);
 
   const loadDashboard = useCallback(async (activeToken) => {
@@ -1336,6 +1374,27 @@ export default function App() {
             <div className="settings-security-info">
               <div><strong>{t("Sesioni aktual")}</strong><span><i/> {t("I identifikuar")}</span></div>
               <p>{t("Dalja nga llogaria mbyll sesionin aktual dhe heq kredencialin e ruajtur për këtë sesion të shfletuesit.")}</p>
+            </div>
+            <div className="settings-session-heading">
+              <strong>{t("Sesione aktive")}</strong>
+              <button type="button" className="secondary-button" onClick={() => refreshSessions()} disabled={sessionsBusy}>
+                <RefreshCw size={14}/>{sessionsBusy ? t("Duke ngarkuar...") : t("Rifresko")}
+              </button>
+            </div>
+            {sessionsError && <div className="form-error" role="alert">{sessionsError}</div>}
+            <div className="settings-session-list">
+              {sessions.map(item => <div className="settings-preference-row" key={item.session_id}>
+                <span className="settings-preference-icon"><ShieldCheck size={16}/></span>
+                <div className="settings-session-details">
+                  <strong>{item.is_current ? t("Kjo pajisje · sesioni aktual") : t("Sesioni tjetër")}</strong>
+                  <small>{t("Hyrja")}: {new Date(item.created_at).toLocaleString(language === "en" ? "en-GB" : "sq-AL", { dateStyle: "medium", timeStyle: "short" })}</small>
+                  <small>{item.ip_address ? "IP: " + item.ip_address : ""}{item.user_agent ? " · " + item.user_agent : ""}</small>
+                </div>
+                {!item.is_current && <button type="button" className="secondary-button" onClick={() => revokeSession(item.session_id)} disabled={revokingSessionId === item.session_id}>
+                  {revokingSessionId === item.session_id ? t("Duke revokuar...") : t("Revoko")}
+                </button>}
+              </div>)}
+              {!sessionsBusy && sessions.length === 0 && <p className="admin-table-note">{t("Nuk ka sesione aktive për t’u shfaqur.")}</p>}
             </div>
             <button type="button" className="settings-logout-button" onClick={logout}><LogOut size={15}/> {t("Dil nga APAS")}</button>
           </article>

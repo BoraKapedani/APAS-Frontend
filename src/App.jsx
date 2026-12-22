@@ -1309,17 +1309,7 @@ export default function App() {
       gradeCounts
     };
   }, [grades]);
-
   if (!token) return <Login onLogin={handleLogin} onMfaSetup={handleMfaSetup} onMfaVerify={handleMfaVerify} onAuthenticated={completeLogin} busy={busy} error={error} language={language} />;
-
-  const fullName = user?.full_name || "Student";
-  const initials = fullName.split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
-  const currentYear = performance.length ? performance[performance.length - 1].academic_year : "2026–2027";
-  const isStudent = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Student";
-  const isAdmin = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Administrator";
-  const isProfessor = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Professor";
-  const isDirector = (typeof user?.role === "string" ? user.role : user?.role?.name) === "AcademicDirector";
-  const t = value => translate(value, language);
   if (user?.must_change_password) return <main className="login-shell"><section className="login-card">
     <div className="login-heading"><span className="eyebrow"><ShieldCheck size={14}/> APAS · SIGURIA E LLOGARISË</span><h1>{t("Ndrysho fjalëkalimin")}</h1><p>{t("Përpara se të përdorësh APAS, vendos një fjalëkalim personal dhe të sigurt.")}</p></div>
     <form className="login-form" onSubmit={submitFirstPassword}>
@@ -1332,6 +1322,18 @@ export default function App() {
       <button className="secondary-button" type="button" onClick={logout}>{t("Dil nga APAS")}</button>
     </form>
   </section></main>;
+
+
+
+  const fullName = user?.full_name || "Student";
+  const initials = fullName.split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
+  const currentYear = performance.length ? performance[performance.length - 1].academic_year : "2026–2027";
+  const isStudent = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Student";
+  const isAdmin = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Administrator";
+  const isProfessor = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Professor";
+  const isDirector = (typeof user?.role === "string" ? user.role : user?.role?.name) === "AcademicDirector";
+  const t = value => translate(value, language);
+
 
   const professorStudents = professorAssignments.flatMap(course => course.students.map(student => ({ ...student, course_id: course.course_id, course_name: course.course_name, course_code: course.course_code, semester_number: course.semester_number, academic_year: course.academic_year, credits: course.credits })));
   const filteredProfessorCourses = professorAssignments.filter(course => professorCourseFilter === "all" || String(course.assignment_id) === professorCourseFilter);

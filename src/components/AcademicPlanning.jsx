@@ -166,15 +166,13 @@ export default function AcademicPlanning({ token, role, view }) {
     load(true);
   }, [load]);
 
-  const courseOptions = useMemo(() => {
-    const selected = assignmentForm.professor_id
-      ? options.courses.filter(course => {
-          const professor = options.professors.find(item => String(item.id) === assignmentForm.professor_id);
-          return !professor || professor.department_id === course.department_id;
-        })
-      : options.courses;
-    return selected;
-  }, [options, assignmentForm.professor_id]);
+  // The API already scopes AcademicDirector options to their department.
+  // Administrators are allowed to assign across departments, so do not
+  // apply an additional client-side department filter here.
+  const courseOptions = useMemo(
+    () => options.courses,
+    [options.courses]
+  );
 
   const semesterOptions = useMemo(() => {
     const course = options.courses.find(item => String(item.id) === assignmentForm.course_id);

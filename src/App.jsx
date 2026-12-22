@@ -923,8 +923,8 @@ export default function App() {
       </div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? "Paneli i departamentit" : "Paneli akademik")}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isDirector ? "Treguesit e performancës akademike për departamentin tënd." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":activePage==="Caktimet"?"Menaxhimi i caktimeve pedagog–lëndë–semesër.":activePage==="Orari Mësimor"?"Orari javor i leksioneve, seminareve dhe laboratorëve.":activePage==="Provimet"?"Kalendari i provimeve dhe afatet e vlerësimit.":activePage==="Njoftimet"?"Njoftimet akademike për lëndët dhe periudhën tënde.":"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>}
+      <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? t("Paneli i departamentit") : t("Paneli akademik"))}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
+      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? t("ADMINISTRIMI") : isDirector ? t("ANALIZA E DEPARTAMENTIT") : t("PËRSHËNDETJE"))}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? t("Menaxhimi i regjistrimeve akademike të studentëve.") : isDirector ? t("Treguesit e performancës akademike për departamentin tënd.") : isProfessor ? t("Lëndët e caktuara dhe vlerësimi i studentëve.") : activePage==="Notat e Mia"?t("Të gjitha lëndët e regjistruara dhe rezultatet e tyre."):activePage==="Profili Im"?t("Të dhënat personale dhe programi yt i studimit."):activePage==="Analiza Akademike"?t("Analizë e notave, krediteve dhe ecurisë sipas semestrave."):activePage==="Caktimet"?t("Menaxhimi i caktimeve pedagog–lëndë–semesër."):activePage==="Orari Mësimor"?t("Orari javor i leksioneve, seminareve dhe laboratorëve."):activePage==="Provimet"?t("Kalendari i provimeve dhe afatet e vlerësimit."):activePage==="Njoftimet"?t("Njoftimet akademike për lëndët dhe periudhën tënde."):"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>{t("Provo përsëri")}</button></div>}
       {["Caktimet", "Orari Mësimor", "Provimet"].includes(activePage) && <AcademicPlanning
         token={token}
@@ -937,14 +937,14 @@ export default function App() {
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
         <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Emri")}</th><th>Email</th><th>{t("Roli")}</th><th>{t("Statusi")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
-          {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv"}</span></td><td><div className="row-actions"><button onClick={()=>openEditUser(item)} disabled={enrollmentBusy}>{t("Ndrysho")}</button><button className={item.is_active?"danger-action":""} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id}>{item.is_active?"Çaktivizo":"Aktivizo"}</button></div></td></tr>)}
+          {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv"}</span></td><td><div className="row-actions"><button onClick={()=>openEditUser(item)} disabled={enrollmentBusy}>{t("Ndrysho")}</button><button className={item.is_active?"danger-action":""} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id}>{item.is_active?t("Çaktivizo"):"Aktivizo"}</button></div></td></tr>)}
           {!adminUsers.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka përdorues për t’u shfaqur.")}</td></tr>}
         </tbody></table></div>
         <p className="admin-table-note">Llogaria jote nuk mund të çaktivizohet nga ky panel. Çaktivizimi nuk fshin të dhënat akademike të përdoruesit.</p>
       </section>}
       {userModalOpen && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setUserModalOpen(false);}}>
         <section className="enrollment-modal" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
-          <div className="modal-heading"><div><span className="eyebrow">{t("ADMINISTRIMI")}</span><h2 id="user-modal-title">{editingUser ? "Ndrysho përdoruesin" : "Krijo përdorues të ri"}</h2></div><button className="modal-close" onClick={()=>setUserModalOpen(false)} aria-label="Mbyll">×</button></div>
+          <div className="modal-heading"><div><span className="eyebrow">{t("ADMINISTRIMI")}</span><h2 id="user-modal-title">{editingUser ? t("Ndrysho përdoruesin") : t("Krijo përdorues të ri")}</h2></div><button className="modal-close" onClick={()=>setUserModalOpen(false)} aria-label="Mbyll">×</button></div>
           <form onSubmit={saveUser}>
             <label>{t("Emri i plotë")}<input required minLength="2" maxLength="120" value={userForm.full_name} onChange={e=>setUserForm(v=>({...v,full_name:e.target.value}))} placeholder="Emër Mbiemër"/></label>
             <label>Email<input required type="email" value={userForm.email} onChange={e=>setUserForm(v=>({...v,email:e.target.value}))} placeholder="email@universiteti.edu.al"/></label>
@@ -958,7 +958,7 @@ export default function App() {
             {(userForm.role_name==="Professor" || userForm.role_name==="AcademicDirector") && <label>{t("Departamenti")}<select required value={userForm.department_id} onChange={e=>setUserForm(v=>({...v,department_id:e.target.value}))}><option value="">{t("Zgjidh departamentin")}</option>{adminDepartments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
             <p className="modal-hint">Për Student, Professor dhe Drejtor Akademik krijohet edhe profili përkatës. Fjalëkalimi duhet të ketë të paktën 12 karaktere.</p>
             {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
-            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setUserModalOpen(false)} disabled={enrollmentBusy}>{t("Anulo")}</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":editingUser?"Ruaj ndryshimet":"Krijo përdoruesin"}</button></div>
+            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setUserModalOpen(false)} disabled={enrollmentBusy}>{t("Anulo")}</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":editingUser?t("Ruaj ndryshimet"):t("Krijo përdoruesin")}</button></div>
           </form>
         </section>
       </div>}
@@ -991,13 +991,13 @@ export default function App() {
           {enrollmentError && <div className="form-error">{enrollmentError}</div>}
           <div className="modal-actions">
             <button type="button" className="secondary-action" onClick={()=>setDeleteEnrollment(null)} disabled={enrollmentBusy}>{t("Anulo")}</button>
-            <button type="button" className="delete-confirm-button" onClick={removeEnrollment} disabled={enrollmentBusy}>{enrollmentBusy?"Duke fshirë...":"Po, fshije regjistrimin"}</button>
+            <button type="button" className="delete-confirm-button" onClick={removeEnrollment} disabled={enrollmentBusy}>{enrollmentBusy?t("Duke fshirë..."):"Po, fshije regjistrimin"}</button>
           </div>
         </section>
       </div>}
       {enrollmentModal && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setEnrollmentModal(null);}}>
         <section className="enrollment-modal" role="dialog" aria-modal="true" aria-labelledby="enrollment-modal-title">
-          <div className="modal-heading"><div><span className="eyebrow">{t("ADMINISTRIMI")}</span><h2 id="enrollment-modal-title">{enrollmentModal.mode==="edit"?"Ndrysho regjistrimin":"Krijo regjistrim të ri"}</h2></div><button className="modal-close" onClick={()=>setEnrollmentModal(null)} aria-label="Mbyll">×</button></div>
+          <div className="modal-heading"><div><span className="eyebrow">{t("ADMINISTRIMI")}</span><h2 id="enrollment-modal-title">{enrollmentModal.mode==="edit"?"Ndrysho regjistrimin":t("Krijo regjistrim të ri")}</h2></div><button className="modal-close" onClick={()=>setEnrollmentModal(null)} aria-label="Mbyll">×</button></div>
           <form onSubmit={saveEnrollment}>
             {enrollmentModal.mode==="create" && <label>{t("Studenti")}<select required value={enrollmentForm.student_id} onChange={e=>setEnrollmentForm(v=>({...v,student_id:e.target.value}))}><option value="">{t("Zgjidh studentin")}</option>{adminStudents.map(s=><option key={s.id} value={s.id}>{s.full_name} · {s.student_number}</option>)}</select></label>}
             <label>{t("Lënda")}<select required value={enrollmentForm.course_id} onChange={e=>setEnrollmentForm(v=>({...v,course_id:e.target.value,semester_id:""}))}><option value="">{t("Zgjidh lëndën")}</option>{availableEnrollmentCourses.map(course=><option key={course.id} value={course.id}>{course.code} · {course.name} ({course.credits} ECTS)</option>)}</select></label>
@@ -1019,7 +1019,7 @@ export default function App() {
           {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
           <div className="modal-actions">
             <button type="button" className="secondary-action" onClick={()=>{setDeleteEnrollment(null);setEnrollmentError("");}} disabled={enrollmentBusy}>{t("Anulo")}</button>
-            <button type="button" className="delete-confirm-button" onClick={removeEnrollment} disabled={enrollmentBusy}>{enrollmentBusy?"Duke fshirë...":"Po, fshi regjistrimin"}</button>
+            <button type="button" className="delete-confirm-button" onClick={removeEnrollment} disabled={enrollmentBusy}>{enrollmentBusy?t("Duke fshirë..."):"Po, fshi regjistrimin"}</button>
           </div>
         </section>
       </div>}
@@ -1030,7 +1030,7 @@ export default function App() {
         {filteredProfessorCourses.map(course=><article className="professor-course-card" key={course.assignment_id}>
           <div className="professor-course-heading"><div><span className="eyebrow">{course.course_code} · {course.credits} ECTS</span><h3>{course.course_name}</h3><p>Viti {course.academic_year} · Semestri {course.semester_number}</p></div><span className="status-pill pending">{course.students.length} studentë</span></div>
           <div className="table-scroll"><table className="admin-enrollment-table professor-student-table"><thead><tr><th>{t("Studenti")}</th><th>{t("Numri")}</th><th>{t("Nota")}</th><th>{t("Veprimi")}</th></tr></thead><tbody>
-            {course.students.map(student=><tr key={student.enrollment_id}><td><b>{student.student_name}</b></td><td>{student.student_number}</td><td>{student.grade ?? "Pa notë"}</td><td><button className="row-action-button" onClick={()=>openProfessorGrade(student)}>{student.grade_id ? "Ndrysho notën" : "Regjistro notën"}</button></td></tr>)}
+            {course.students.map(student=><tr key={student.enrollment_id}><td><b>{student.student_name}</b></td><td>{student.student_number}</td><td>{student.grade ?? t("Pa notë")}</td><td><button className="row-action-button" onClick={()=>openProfessorGrade(student)}>{student.grade_id ? t("Ndrysho notën") : t("Regjistro notën")}</button></td></tr>)}
             {!course.students.length && <tr><td colSpan="4" className="empty-cell">{t("Nuk ka studentë të regjistruar në këtë lëndë.")}</td></tr>}
           </tbody></table></div>
         </article>)}
@@ -1039,11 +1039,11 @@ export default function App() {
       </section>}
       {isProfessor && gradeForm.enrollment_id && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setGradeForm({enrollment_id:"",value:"10",grade_id:null});}}>
         <section className="enrollment-modal professor-grade-modal" role="dialog" aria-modal="true" aria-labelledby="professor-grade-title">
-          <div className="modal-heading"><div><span className="eyebrow">{t("VLERËSIMI AKADEMIK")}</span><h2 id="professor-grade-title">{gradeForm.grade_id ? "Përditëso notën" : "Regjistro notë"}</h2><p className="modal-hint">{professorStudents.find(student=>String(student.enrollment_id)===gradeForm.enrollment_id)?.student_name || "Studenti"} · {professorStudents.find(student=>String(student.enrollment_id)===gradeForm.enrollment_id)?.course_name || "Lënda"}</p></div><button type="button" className="modal-close" onClick={()=>setGradeForm({enrollment_id:"",value:"10",grade_id:null})} disabled={enrollmentBusy} aria-label="Mbyll">×</button></div>
+          <div className="modal-heading"><div><span className="eyebrow">{t("VLERËSIMI AKADEMIK")}</span><h2 id="professor-grade-title">{gradeForm.grade_id ? t("Përditëso notën") : t("Regjistro notë")}</h2><p className="modal-hint">{professorStudents.find(student=>String(student.enrollment_id)===gradeForm.enrollment_id)?.student_name || "Studenti"} · {professorStudents.find(student=>String(student.enrollment_id)===gradeForm.enrollment_id)?.course_name || "Lënda"}</p></div><button type="button" className="modal-close" onClick={()=>setGradeForm({enrollment_id:"",value:"10",grade_id:null})} disabled={enrollmentBusy} aria-label="Mbyll">×</button></div>
           {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
           <form onSubmit={saveProfessorGrade}>
             <label>{t("Nota")}<select autoFocus value={gradeForm.value} onChange={e=>setGradeForm(v=>({...v,value:e.target.value}))}>{[4,5,6,7,8,9,10].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setGradeForm({enrollment_id:"",value:"10",grade_id:null})} disabled={enrollmentBusy}>{t("Anulo")}</button><button className="primary-action" type="submit" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":"Ruaj notën"}</button></div>
+            <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setGradeForm({enrollment_id:"",value:"10",grade_id:null})} disabled={enrollmentBusy}>{t("Anulo")}</button><button className="primary-action" type="submit" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":t("Ruaj notën")}</button></div>
           </form>
         </section>
       </div>}
@@ -1149,7 +1149,7 @@ export default function App() {
               <div><span>{t("Emri i plotë")}</span><strong>{accountProfile?.full_name || fullName}</strong></div>
               <div><span>{t("Adresa e email-it")}</span><strong>{accountProfile?.email || user?.email || "—"}</strong></div>
               <div><span>{t("Roli në sistem")}</span><strong>{accountProfile?.role_name || user?.role || "—"}</strong></div>
-              <div><span>{t(isStudent ? "Fakulteti" : "Departamenti")}</span><strong>{isStudent ? studentProfile?.faculty_name || "—" : accountProfile?.department_name || "—"}</strong></div>
+              <div><span>{t(isStudent ? t("Fakulteti") : t("Departamenti"))}</span><strong>{isStudent ? studentProfile?.faculty_name || "—" : accountProfile?.department_name || "—"}</strong></div>
               {isStudent && <div className="settings-detail-wide"><span>{t("Programi i studimit")}</span><strong>{studentProfile?.program_name || "—"}</strong></div>}
             </div>
             <div className="settings-card-actions">
@@ -1165,7 +1165,7 @@ export default function App() {
             </div>
             <div className="settings-preference-row">
               <span className="settings-preference-icon"><Palette size={17}/></span>
-              <div><strong>{t("Ngjyra e ndërfaqes")}</strong><small>{t(theme === "dark" ? "Tema e errët" : "Tema e çelët")}</small></div>
+              <div><strong>{t("Ngjyra e ndërfaqes")}</strong><small>{t(theme === "dark" ? t("Tema e errët") : t("Tema e çelët"))}</small></div>
               <select className="settings-preference-select" aria-label={t("Ngjyra e ndërfaqes")} value={theme} onChange={event=>setTheme(event.target.value)}>
                 <option value="dark">{t("Tema e errët")}</option>
                 <option value="light">{t("Tema e çelët")}</option>
@@ -1173,7 +1173,7 @@ export default function App() {
             </div>
             <div className="settings-preference-row">
               <span className="settings-preference-icon"><Globe2 size={17}/></span>
-              <div><strong>{t("Gjuha")}</strong><small>{t(language === "en" ? "Anglisht" : "Shqip")}</small></div>
+              <div><strong>{t("Gjuha")}</strong><small>{t(language === "en" ? t("Anglisht") : t("Shqip"))}</small></div>
               <select className="settings-preference-select" aria-label={t("Gjuha")} value={language} onChange={event=>setLanguage(event.target.value)}>
                 <option value="sq">{t("Shqip")}</option>
                 <option value="en">{t("Anglisht")}</option>
@@ -1435,7 +1435,7 @@ export default function App() {
         <article className="panel program-progress-panel"><div className="panel-title"><Target/><div><h2>{t("Progresi drejt përfundimit")}</h2><p>{programProgress?.program_name || "Programi i studimit"} · {programProgress?.degree_level || ""}</p></div></div>
           <div className="progress"><div className="ring">{programProgress?.completion_percent ?? 0}<small>%</small></div><div><b>{programProgress?.earned_credits ?? 0} / {programProgress?.total_program_credits ?? 0} ECTS</b><p>{programProgress?.remaining_credits ?? 0} ECTS të mbetura për t'u përfunduar sipas katalogut aktual të programit.</p></div></div>
           <div className="progress-stats"><span><b>{programProgress?.completed_courses ?? 0}</b> {t("Lëndë të përfunduara")}</span><span><b>{programProgress?.failed_courses ?? 0}</b> {t("Pa kaluar")}</span><span><b>{programProgress?.pending_courses ?? 0}</b> {t("Në pritje")}</span><span><b>{programProgress?.not_enrolled_courses ?? 0}</b> {t("Pa regjistrim")}</span></div>
-          <div className="table-scroll"><table><thead><tr><th>{t("Kodi")}</th><th>{t("Lënda")}</th><th>{t("ECTS")}</th><th>{t("Semestri")}</th><th>{t("Statusi")}</th></tr></thead><tbody>{(programProgress?.courses || []).slice(0, showAllProgramCourses ? undefined : 6).map(course=><tr key={course.course_id}><td>{course.course_code}</td><td><b>{course.course_name}</b></td><td>{course.credits}</td><td>{course.semester_number}</td><td><span className={"status-pill "+(course.status==="Përfunduar"?"passed":course.status==="Pa kaluar"?"failed":"pending")}>{course.status}</span></td></tr>)}{!programProgress?.courses?.length&&<tr><td colSpan="5" className="empty-cell">{t("Nuk ka lëndë të regjistruara në katalogun e këtij programi.")}</td></tr>}</tbody></table></div>{(programProgress?.courses?.length || 0)>6&&<button type="button" className="show-more-button" onClick={()=>setShowAllProgramCourses(value=>!value)}>{showAllProgramCourses ? "Shfaq më pak" : "Shfaq të gjitha lëndët ("+programProgress.courses.length+")"}</button>}
+          <div className="table-scroll"><table><thead><tr><th>{t("Kodi")}</th><th>{t("Lënda")}</th><th>{t("ECTS")}</th><th>{t("Semestri")}</th><th>{t("Statusi")}</th></tr></thead><tbody>{(programProgress?.courses || []).slice(0, showAllProgramCourses ? undefined : 6).map(course=><tr key={course.course_id}><td>{course.course_code}</td><td><b>{course.course_name}</b></td><td>{course.credits}</td><td>{course.semester_number}</td><td><span className={"status-pill "+(course.status==="Përfunduar"?"passed":course.status==="Pa kaluar"?"failed":"pending")}>{course.status}</span></td></tr>)}{!programProgress?.courses?.length&&<tr><td colSpan="5" className="empty-cell">{t("Nuk ka lëndë të regjistruara në katalogun e këtij programi.")}</td></tr>}</tbody></table></div>{(programProgress?.courses?.length || 0)>6&&<button type="button" className="show-more-button" onClick={()=>setShowAllProgramCourses(value=>!value)}>{showAllProgramCourses ? t("Shfaq më pak") : t("Shfaq të gjitha lëndët (")+programProgress.courses.length+")"}</button>}
           <p className="progress-note">Llogaritja bazohet në katalogun e lëndëve të regjistruara në APAS. Përqindja pasqyron kreditet e kaluara kundrejt totalit të krediteve të katalogut.</p>
         </article>
         <article className="panel facts"><div className="panel-title"><ClipboardList/><div><h2>{t("Të dhënat kryesore")}</h2><p>{t("Gjendja akademike")}</p></div></div><p>{t("Regjistrime totale")} <b>{summary?.total_enrollments ?? "—"}</b></p><p>{t("Kredite të vlerësuara")} <b>{summary?.graded_credits ?? "—"}</b></p><p>{t("Numri i studentit")} <b>{summary?.student_number ?? "—"}</b></p></article>

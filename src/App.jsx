@@ -504,7 +504,7 @@ export default function App() {
     ).join("");
 
     const emptyRow = '<tr><td colspan="9" class="empty">Nuk ka të dhëna për këtë përzgjedhje.</td></tr>';
-    const generated = new Date().toLocaleDateString("sq-AL");
+    const generated = new Date().toLocaleDateString(language === "en" ? "en-GB" : "sq-AL");
 
     return "<!doctype html><html lang='sq'><head><meta charset='utf-8'>" +
       "<title>Raport APAS - " + esc(report.department_name) + "</title>" +
@@ -600,7 +600,7 @@ export default function App() {
     const esc = value => String(value ?? "—").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     const semesterRows = performance.map(item => "<tr><td>" + esc(item.academic_year) + "</td><td>" + esc(item.semester_number) + "</td><td>" + (item.total_courses ?? 0) + "</td><td>" + (item.graded_courses ?? 0) + "</td><td>" + (item.earned_credits ?? 0) + "</td><td>" + esc(item.weighted_average) + "</td></tr>").join("");
     const gradeRows = Object.entries(analytics.gradeCounts).filter(([,item])=>item.count>0).map(([,item])=>"<tr><td>"+item.grade+"</td><td>"+item.count+"</td></tr>").join("");
-    const generated = new Date().toLocaleDateString("sq-AL");
+    const generated = new Date().toLocaleDateString(language === "en" ? "en-GB" : "sq-AL");
     reportWindow.document.write("<!doctype html><html lang='sq'><head><meta charset='utf-8'><title>APAS - Raport studentor</title><style>body{font-family:Arial,sans-serif;color:#24364b;margin:32px;line-height:1.5}header{display:flex;justify-content:space-between;border-bottom:3px solid #3478d4;padding-bottom:14px}.brand{font-size:25px;font-weight:800;color:#285b91}h1{margin:28px 0 5px;color:#1c3552}p{color:#657991}.meta,.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.meta div,.metrics div{padding:12px;border:1px solid #dce5ef;border-radius:7px;background:#f6f9fc}.meta small,.metrics small{display:block;color:#71839a;font-size:10px;text-transform:uppercase}.metrics strong{display:block;font-size:22px;color:#285b91;margin-top:5px}h2{font-size:16px;margin:25px 0 8px;color:#285b91}table{width:100%;border-collapse:collapse;margin:10px 0 20px;font-size:12px}th{background:#244f78;color:white;text-align:left}th,td{padding:9px;border-bottom:1px solid #e1e8ef}footer{margin-top:30px;padding-top:12px;border-top:1px solid #dce5ef;color:#8292a5;font-size:10px}@media print{body{margin:12mm}}</style></head><body><header><div class='brand'>APAS.</div><div>RAPORT PERSONAL AKADEMIK<br>Gjeneruar më "+generated+"</div></header><h1>Raporti im akademik</h1><p>"+esc(studentProfile?.full_name||fullName)+" · "+esc(studentProfile?.student_number)+" · "+esc(studentProfile?.program_name)+"</p><section class='meta'><div><small>Viti i regjistrimit</small><b>"+esc(studentProfile?.enrollment_year)+"</b></div><div><small>Niveli i studimit</small><b>"+esc(studentProfile?.degree_level)+"</b></div><div><small>Viti akademik</small><b>"+esc(currentYear)+"</b></div></section><section class='metrics'><div><small>Mesatarja e ponderuar</small><strong>"+esc(summary?.weighted_average)+"</strong></div><div><small>ECTS të fituara</small><strong>"+esc(summary?.earned_credits??0)+"</strong></div><div><small>Kalueshmëria</small><strong>"+(analytics.passRate===null?"—":analytics.passRate+"%")+"</strong></div></section><h2>Përmbledhje sipas semestrave</h2><table><thead><tr><th>Viti akademik</th><th>Semestri</th><th>Lëndë</th><th>Të vlerësuara</th><th>ECTS të fituara</th><th>Mesatarja</th></tr></thead><tbody>"+(semesterRows||"<tr><td colspan='6'>Nuk ka të dhëna për semestrat.</td></tr>")+"</tbody></table><h2>Shpërndarja e notave</h2><table><thead><tr><th>Nota</th><th>Numri i rezultateve</th></tr></thead><tbody>"+(gradeRows||"<tr><td colspan='2'>Nuk ka nota të regjistruara.</td></tr>")+"</tbody></table><footer>APAS · Academic Performance Analytics System · Ky raport pasqyron të dhënat e disponueshme në sistem në datën e gjenerimit.</footer></body></html>");
     reportWindow.document.close();
     reportWindow.focus();
@@ -1296,7 +1296,7 @@ export default function App() {
               <span className={item.priority==="IMPORTANT"?"announcement-priority important":"announcement-priority"}>
                 {item.priority==="IMPORTANT" ? <><Activity size={12}/> {t("I RËNDËSISHËM")}</> : <><Bell size={12}/> {t("NJOFTIM AKADEMIK")}</>}
               </span>
-              <time dateTime={item.published_at}><CalendarDays size={13}/>{new Date(item.published_at).toLocaleString("sq-AL",{dateStyle:"medium",timeStyle:"short"})}</time>
+              <time dateTime={item.published_at}><CalendarDays size={13}/>{new Date(item.published_at).toLocaleString(language === "en" ? "en-GB" : "sq-AL",{dateStyle:"medium",timeStyle:"short"})}</time>
             </div>
             <h3>{item.title}</h3>
             <p>{item.body}</p>

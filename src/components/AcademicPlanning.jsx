@@ -318,9 +318,13 @@ export default function AcademicPlanning({ token, role, view }) {
     }
   }
 
-  const assignmentForSelect = isProfessor
-    ? assignments
-    : assignments;
+  const assignmentForSelect = assignments;
+
+  const scheduleStats = useMemo(() => ({
+    sessions: schedule.length,
+    courses: new Set(schedule.map(item => item.course_id ?? item.course_code)).size,
+    days: new Set(schedule.map(item => item.day_of_week)).size
+  }), [schedule]);
 
   if (loading) {
     return <section className="planning-page"><div className="panel planning-empty"><RefreshCw className="spin" size={22}/><h3>Duke ngarkuar planifikimin...</h3></div></section>;
@@ -328,19 +332,25 @@ export default function AcademicPlanning({ token, role, view }) {
 
   return <section className="planning-page">
     <div className="planning-toolbar">
-      <div>
-        <span className="eyebrow">PLANIFIKIMI AKADEMIK</span>
-        <h2>{view === "Caktimet" ? "Caktimet e pedagogëve" : view === "Orari Mësimor" ? "Orari mësimor" : "Provimet"}</h2>
+      <div className="planning-heading-copy">
+        <span className="eyebrow">{isStudent ? "PANELI STUDENTOR" : isProfessor ? "PANELI I PEDAGOGUT" : "ADMINISTRIMI AKADEMIK"}</span>
+        <h2>{view === "Caktimet" ? "Caktimet e pedagogëve" : view === "Orari Mësimor" ? "Orari mësimor" : "Kalendari i provimeve"}</h2>
         <p>
           {view === "Caktimet"
-            ? "Lidh pedagogët me lëndët dhe semestrat përkatës."
+            ? "Menaxho caktimet e pedagogëve sipas lëndëve dhe semestrave."
             : view === "Orari Mësimor"
-              ? isStudent ? "Orari i lëndëve në të cilat je i regjistruar." : "Orari i sesioneve mësimore për lëndët e caktuara."
-              : isStudent ? "Datat dhe oraret e provimeve të publikuara për lëndët e tua." : "Krijo, shqyrto dhe publiko datat e provimeve."}
+              ? isStudent
+                ? "Shiko oraret e leksioneve, seminareve dhe laboratorëve për lëndët ku je i regjistruar."
+                : isProfessor
+                  ? "Shiko orarin javor të lëndëve që të janë caktuar."
+                  : "Organizo dhe konsulto seancat mësimore sipas ditës, orës dhe auditorit."
+              : isStudent
+                ? "Konsulto datat, oraret dhe ambientet e provimeve të publikuara për lëndët e tua."
+                : "Planifiko, shqyrto dhe publiko afatet e provimeve."}
         </p>
       </div>
       <button type="button" className="secondary-action" onClick={() => load(true)} disabled={busy}>
-        <RefreshCw size={15}/> Rifresko
+        <RefreshCw size={15}/> {view === "Orari Mësimor" ? "Përditëso orarin" : "Përditëso të dhënat"}
       </button>
     </div>
 
@@ -412,20 +422,51 @@ export default function AcademicPlanning({ token, role, view }) {
           <div className="planning-form-action"><button className="primary-action" type="submit" disabled={busy || !scheduleForm.assignment_id}><Plus size={16}/> Shto në orar</button></div>
         </form>
       </article>}
-      <article className="panel planning-panel">
-        <div className="panel-title"><CalendarDays/><div><h3>Orari javor</h3><p>{schedule.length} sesione mësimore</p></div></div>
-        <div className="table-scroll"><table className="admin-enrollment-table">
-          <thead><tr><th>Dita</th><th>Ora</th><th>Lënda</th><th>Pedagogu</th><th>Salla</th><th>Lloji</th><th>Semestri</th>{canManage && <th>Veprime</th>}</tr></thead>
-          <tbody>{schedule.map(item=><tr key={item.id}>
-            <td><b>{DAYS.find(([value])=>value===item.day_of_week)?.[1] || item.day_of_week}</b></td>
-            <td>{formatTime(item.start_time)}–{formatTime(item.end_time)}</td>
-            <td>{item.course_code} · {item.course_name}</td><td>{item.professor_name}</td><td><MapPin size={13}/> {item.room}</td>
-            <td>{SESSION_TYPES.find(([value])=>value===item.session_type)?.[1] || item.session_type}</td>
-            <td>{item.academic_year} · S{item.semester_number}</td>
-            {canManage && <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,"Të hiqet ky orar mësimor?","Orari u hoq.")}><Trash2 size={13}/> Hiq</button></td>}
-          </tr>)}
-          {!schedule.length && <tr><td colSpan={canManage?8:7} className="empty-cell">Nuk ka orar të publikuar për periudhën e regjistrimeve të tua.</td></tr>}</tbody>
-        </table></div>
+      {view === "Orari Mësimor" && <div className="planning-overview" aria-label="Përmbledhje e orarit">
+        <article className="planning-stat-card">
+          <span className="planning-stat-icon"><CalendarDays size={19}/></span>
+          <div><span>Seanca këtë javë</span><strong>{scheduleStats.sessions}</strong><small>Seanca të publikuara</small></div>
+        </article>
+        <article className="planning-stat-card">
+          <span className="planning-stat-icon"><BookOpen size={19}/></span>
+          <div><span>Lëndë në orar</span><strong>{scheduleStats.courses}</strong><small>Lëndë të ndryshme</small></div>
+        </article>
+        <article className="planning-stat-card">
+          <span className="planning-stat-icon"><Clock3 size={19}/></span>
+          <div><span>Ditë me mësim</span><strong>{scheduleStats.days}</strong><small>Ditë me seanca të planifikuara</small></div>
+        </article>
+      </div>}
+      <article className="panel planning-panel planning-schedule-panel">
+        <div className="panel-title">
+          <CalendarDays/>
+          <div><h3>Orari javor</h3><p>Seancat mësimore sipas ditës, orarit dhe ambientit.</p></div>
+        </div>
+        {schedule.length ? <div className="table-scroll planning-schedule-table-wrap">
+          <table className="admin-enrollment-table planning-schedule-table">
+            <thead><tr><th>Dita</th><th>Ora</th><th>Lënda</th><th>Pedagogu</th><th>Ambienti</th><th>Aktiviteti</th><th>Periudha akademike</th>{canManage && <th>Veprime</th>}</tr></thead>
+            <tbody>{schedule.map(item=><tr key={item.id}>
+              <td><span className="planning-day-label">{DAYS.find(([value])=>value===item.day_of_week)?.[1] || item.day_of_week}</span></td>
+              <td><span className="planning-time-label"><Clock3 size={14}/>{formatTime(item.start_time)}–{formatTime(item.end_time)}</span></td>
+              <td><div className="planning-course-cell"><span>{item.course_code}</span><strong>{item.course_name}</strong></div></td>
+              <td>{item.professor_name}</td>
+              <td><span className="planning-room-label"><MapPin size={14}/>{item.room}</span></td>
+              <td><span className={"planning-type-pill " + String(item.session_type || "").toLowerCase()}>{SESSION_TYPES.find(([value])=>value===item.session_type)?.[1] || item.session_type}</span></td>
+              <td><span className="planning-period-label">{item.academic_year}</span><small className="planning-period-detail">Semestri {item.semester_number}</small></td>
+              {canManage && <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,"Të hiqet kjo seancë nga orari?","Seanca u hoq nga orari.")}><Trash2 size={13}/> Hiq</button></td>}
+            </tr>)}</tbody>
+          </table>
+        </div> : <div className="planning-schedule-empty">
+          <span className="planning-schedule-empty-icon"><CalendarDays size={25}/></span>
+          <div>
+            <span className="eyebrow">ORARI JAVOR</span>
+            <h4>Nuk ka ende orar të publikuar</h4>
+            <p>{isStudent
+              ? "Për momentin nuk ka seanca mësimore të publikuara për lëndët ku je i regjistruar. Kur orari të jetë gati, do të shfaqet këtu."
+              : isProfessor
+                ? "Seancat e lëndëve që të janë caktuar do të shfaqen këtu pasi të publikohen."
+                : "Nuk ka seanca mësimore të regjistruara për periudhën e përzgjedhur."}</p>
+          </div>
+        </div>}
       </article>
     </>}
 
@@ -477,11 +518,17 @@ export default function AcademicPlanning({ token, role, view }) {
     </>}
 
     <p className="planning-footnote">
-      {isStudent
-        ? "Shfaqen vetëm oraret dhe provimet që lidhen me regjistrimet e tua aktive."
-        : isProfessor
-          ? "Mund të shohësh vetëm lëndët e caktuara për ty. Provimet që krijon ruhen si draft."
-          : "Të dhënat kufizohen sipas departamentit dhe rolit të përdoruesit. Konfliktet e orarit kontrollohen para ruajtjes."}
+      {view === "Orari Mësimor"
+        ? isStudent
+          ? "Ky orar përfshin vetëm seancat e publikuara për lëndët në të cilat je i regjistruar."
+          : isProfessor
+            ? "Orari përfshin vetëm lëndët e caktuara për ty."
+            : "Seancat e orarit kufizohen sipas rolit dhe departamentit. Konfliktet e orarit kontrollohen para ruajtjes."
+        : isStudent
+          ? "Shfaqen vetëm provimet e publikuara për lëndët në të cilat je i regjistruar."
+          : isProfessor
+            ? "Mund të shohësh vetëm lëndët e caktuara për ty. Provimet që krijon ruhen si draft."
+            : "Të dhënat kufizohen sipas departamentit dhe rolit të përdoruesit."}
     </p>
   </section>;
 }

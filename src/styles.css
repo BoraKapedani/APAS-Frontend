@@ -4243,3 +4243,32 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
   .settings-mfa-actions{align-items:stretch}
   .settings-mfa-actions button{flex:1 1 100%}
 }
+
+
+.admin-import-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid var(--border, rgba(128, 128, 128, .25));
+  border-radius: 14px;
+}
+.admin-import-row label {
+  display: grid;
+  gap: 7px;
+  min-width: min(100%, 280px);
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+}
+.admin-import-row input[type="file"] {
+  max-width: 100%;
+  font: inherit;
+}
+.admin-import-row small {
+  flex-basis: 100%;
+  color: var(--muted, #8b93a4);
+  line-height: 1.5;
+}

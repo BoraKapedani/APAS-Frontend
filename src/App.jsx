@@ -1120,7 +1120,7 @@ export default function App() {
       ...studentImportAccounts.map(item => [item.id, item.full_name, item.email, item.student_number, item.temporary_password])
     ];
     const csv = rows.map(row => row.map(quote).join(",")).join("\r\n");
-    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;

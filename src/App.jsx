@@ -924,7 +924,7 @@ export default function App() {
     </aside>
     <main className="main-content">
       <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? "Paneli i departamentit" : "Paneli akademik")}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isDirector ? "Treguesit e performancës akademike për departamentin tënd." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":activePage==="Caktimet"?"Menaxhimi i caktimeve pedagog–lëndë–semesër.":activePage==="Orari Mësimor"?"Orari javor i leksioneve, seminareve dhe laboratorëve.":activePage==="Provimet"?"Kalendari i provimeve dhe afatet e vlerësimit.":activePage==="Njoftimet"?"Njoftimet akademike për lëndët dhe periudhën tënde.":""}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>}
+      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? "Menaxhimi i regjistrimeve akademike të studentëve." : isDirector ? "Treguesit e performancës akademike për departamentin tënd." : isProfessor ? "Lëndët e caktuara dhe vlerësimi i studentëve." : activePage==="Notat e Mia"?"Të gjitha lëndët e regjistruara dhe rezultatet e tyre.":activePage==="Profili Im"?"Të dhënat personale dhe programi yt i studimit.":activePage==="Analiza Akademike"?"Analizë e notave, krediteve dhe ecurisë sipas semestrave.":activePage==="Caktimet"?"Menaxhimi i caktimeve pedagog–lëndë–semesër.":activePage==="Orari Mësimor"?"Orari javor i leksioneve, seminareve dhe laboratorëve.":activePage==="Provimet"?"Kalendari i provimeve dhe afatet e vlerësimit.":activePage==="Njoftimet"?"Njoftimet akademike për lëndët dhe periudhën tënde.":"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?"Duke rifreskuar":"Rifresko të dhënat"}</button></section>}
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>Provo përsëri</button></div>}
       {["Caktimet", "Orari Mësimor", "Provimet"].includes(activePage) && <AcademicPlanning
         token={token}
@@ -1203,32 +1203,32 @@ export default function App() {
       {activePage === "Njoftimet" && <section className="announcements-page">
         <div className="announcements-toolbar">
           <div className="announcements-heading-copy">
-            <span className="eyebrow">QENDRA E KOMUNIKIMIT AKADEMIK</span>
-            <h2>Njoftimet akademike</h2>
+            <span className="eyebrow">{t("QENDRA E KOMUNIKIMIT AKADEMIK")}</span>
+            <h2>{t("Njoftimet akademike")}</h2>
             <p>{isStudent
-              ? "Ndiq njoftimet dhe informacionet e rëndësishme për studimet e tua."
+              ? t("Ndiq njoftimet dhe informacionet e rëndësishme për studimet e tua.")
               : isProfessor
-                ? "Komuniko me studentët e regjistruar në lëndët që të janë caktuar."
-                : "Publiko dhe menaxho komunikimet akademike për studentët dhe stafin."}</p>
+                ? t("Komuniko me studentët e regjistruar në lëndët që të janë caktuar.")
+                : t("Publiko dhe menaxho komunikimet akademike për studentët dhe stafin.")}</p>
           </div>
           <button className="secondary-action announcements-refresh" onClick={loadAnnouncements} disabled={announcementBusy}>
             <RefreshCw size={15} className={announcementBusy ? "spin" : ""}/>
-            {announcementBusy ? "Duke rifreskuar..." : "Përditëso njoftimet"}
+            {announcementBusy ? t("Duke rifreskuar...") : t("Përditëso njoftimet")}
           </button>
         </div>
 
-        <div className="announcements-overview" aria-label="Përmbledhje e njoftimeve">
+        <div className="announcements-overview" aria-label={t("Përmbledhje e njoftimeve")}>
           <article className="announcement-stat-card">
             <span className="announcement-stat-icon"><Bell size={19}/></span>
-            <div><span>Njoftime të disponueshme</span><strong>{announcements.length}</strong><small>Njoftime për llogarinë tënde</small></div>
+            <div><span>{t("Njoftime të disponueshme")}</span><strong>{announcements.length}</strong><small>{t("Njoftime për llogarinë tënde")}</small></div>
           </article>
           <article className="announcement-stat-card">
             <span className="announcement-stat-icon important"><Activity size={19}/></span>
-            <div><span>Njoftime të rëndësishme</span><strong>{announcements.filter(item=>item.priority==="IMPORTANT").length}</strong><small>Informacione me përparësi</small></div>
+            <div><span>{t("Njoftime të rëndësishme")}</span><strong>{announcements.filter(item=>item.priority==="IMPORTANT").length}</strong><small>{t("Informacione me përparësi")}</small></div>
           </article>
           <article className="announcement-stat-card">
             <span className="announcement-stat-icon course"><BookOpen size={19}/></span>
-            <div><span>Njoftime për lëndë</span><strong>{announcements.filter(item=>item.course_id != null).length}</strong><small>Komunikime të lidhura me lëndët</small></div>
+            <div><span>{t("Njoftime për lëndë")}</span><strong>{announcements.filter(item=>item.course_id != null).length}</strong><small>{t("Komunikime të lidhura me lëndët")}</small></div>
           </article>
         </div>
 
@@ -1236,43 +1236,43 @@ export default function App() {
           <div className="announcement-compose-heading">
             <span className="announcement-compose-icon"><Bell size={19}/></span>
             <div>
-              <span className="eyebrow">KOMUNIKIM I RI</span>
-              <h3>Krijo njoftim</h3>
+              <span className="eyebrow">{t("KOMUNIKIM I RI")}</span>
+              <h3>{t("Krijo njoftim")}</h3>
               <p>{isProfessor
-                ? "Njoftimi do t'u shfaqet studentëve të regjistruar në lëndën e zgjedhur."
-                : "Shkruaj një njoftim të përgjithshëm ose cakto një lëndë për audiencën përkatëse."}</p>
+                ? t("Njoftimi do t'u shfaqet studentëve të regjistruar në lëndën e zgjedhur.")
+                : t("Shkruaj një njoftim të përgjithshëm ose cakto një lëndë për audiencën përkatëse.")}</p>
             </div>
           </div>
           {announcementMessage && <div className="success-message" role="status">{announcementMessage}</div>}
           <div className="announcement-compose-fields">
-            <label>Titulli i njoftimit
-              <input required minLength="4" maxLength="180" value={announcementForm.title} onChange={e=>setAnnouncementForm(v=>({...v,title:e.target.value}))} placeholder="p.sh. Njoftim për zhvillimin e leksionit"/>
+            <label>{t("Titulli i njoftimit")}
+              <input required minLength="4" maxLength="180" value={announcementForm.title} onChange={e=>setAnnouncementForm(v=>({...v,title:e.target.value}))} placeholder={t("p.sh. Njoftim për zhvillimin e leksionit")}/>
             </label>
-            <label>Përmbajtja
-              <textarea required minLength="5" maxLength="4000" rows="4" value={announcementForm.body} onChange={e=>setAnnouncementForm(v=>({...v,body:e.target.value}))} placeholder="Shkruaj informacionin që dëshiron të komunikosh..."/>
+            <label>{t("Përmbajtja")}
+              <textarea required minLength="5" maxLength="4000" rows="4" value={announcementForm.body} onChange={e=>setAnnouncementForm(v=>({...v,body:e.target.value}))} placeholder={t("Shkruaj informacionin që dëshiron të komunikosh...")}/>
             </label>
             <div className="announcement-form-row">
-              <label>Audienca / Lënda
+              <label>{t("Audienca / Lënda")}
                 <select required={isProfessor} value={announcementForm.course_id} onChange={e=>setAnnouncementForm(v=>({...v,course_id:e.target.value}))}>
                   {isProfessor
-                    ? <option value="" disabled>Zgjidh lëndën ku je caktuar</option>
-                    : <option value="">Njoftim i përgjithshëm</option>}
+                    ? <option value="" disabled>{t("Zgjidh lëndën ku je caktuar")}</option>
+                    : <option value="">{t("Njoftim i përgjithshëm")}</option>}
                   {announcementCourses.map(item=><option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}
                 </select>
               </label>
-              <label>Niveli i rëndësisë
+              <label>{t("Niveli i rëndësisë")}
                 <select value={announcementForm.priority} onChange={e=>setAnnouncementForm(v=>({...v,priority:e.target.value}))}>
-                  <option value="NORMAL">Normal</option>
-                  <option value="IMPORTANT">I rëndësishëm</option>
+                  <option value="NORMAL">{t("Normal")}</option>
+                  <option value="IMPORTANT">{t("I rëndësishëm")}</option>
                 </select>
               </label>
             </div>
           </div>
-          {isProfessor && !announcementCourses.length && <p className="admin-table-note">Nuk ke ende lëndë të caktuara për publikimin e njoftimeve.</p>}
+          {isProfessor && !announcementCourses.length && <p className="admin-table-note">{t("Nuk ke ende lëndë të caktuara për publikimin e njoftimeve.")}</p>}
           <div className="announcement-compose-actions">
-            <span>Fushat me * janë të detyrueshme.</span>
+            <span>{t("Fushat me * janë të detyrueshme.")}</span>
             <button className="primary-action" type="submit" disabled={announcementBusy || (isProfessor && !announcementCourses.length)}>
-              <Bell size={15}/>{announcementBusy ? "Duke publikuar..." : "Publiko njoftimin"}
+              <Bell size={15}/>{announcementBusy ? t("Duke publikuar...")} : "{t("Publiko njoftimin")}"}
             </button>
           </div>
         </form>}
@@ -1281,20 +1281,20 @@ export default function App() {
 
         <div className="announcement-list-heading">
           <div>
-            <span className="eyebrow">PËRDITËSIMET E FUNDIT</span>
-            <h3>Njoftimet e tua</h3>
+            <span className="eyebrow">{t("PËRDITËSIMET E FUNDIT")}</span>
+            <h3>{t("Njoftimet e tua")}</h3>
             <p>{announcements.length
-              ? "Informacionet më të fundit të publikuara për llogarinë tënde."
-              : "Njoftimet do të shfaqen këtu pasi të publikohen."}</p>
+              ? t("Informacionet më të fundit të publikuara për llogarinë tënde.")
+              : t("Njoftimet do të shfaqen këtu pasi të publikohen.")}</p>
           </div>
-          <span className="announcement-count">{announcements.length} gjithsej</span>
+          <span className="announcement-count">{announcements.length} {t("gjithsej")}</span>
         </div>
 
         {announcements.length > 0 && <div className="announcement-list">
           {announcements.map(item=><article className="panel announcement-card" key={item.id}>
             <div className="announcement-card-top">
               <span className={item.priority==="IMPORTANT"?"announcement-priority important":"announcement-priority"}>
-                {item.priority==="IMPORTANT" ? <><Activity size={12}/> I RËNDËSISHËM</> : <><Bell size={12}/> NJOFTIM AKADEMIK</>}
+                {item.priority==="IMPORTANT" ? <><Activity size={12}/> {t("I RËNDËSISHËM")}</> : <><Bell size={12}/> {t("NJOFTIM AKADEMIK")}</>}
               </span>
               <time dateTime={item.published_at}><CalendarDays size={13}/>{new Date(item.published_at).toLocaleString("sq-AL",{dateStyle:"medium",timeStyle:"short"})}</time>
             </div>
@@ -1309,15 +1309,15 @@ export default function App() {
 
         {announcementBusy && !announcements.length && <div className="panel announcement-empty announcement-loading">
           <span className="announcement-empty-icon"><RefreshCw size={25} className="spin"/></span>
-          <h3>Po ngarkohen njoftimet</h3>
+          <h3>{t("Po ngarkohen njoftimet")}</h3>
           <p>Po marrim përditësimet akademike për llogarinë tënde.</p>
         </div>}
         {!announcementBusy && !announcementError && !announcements.length && <div className="panel announcement-empty">
           <span className="announcement-empty-icon"><Bell size={25}/></span>
-          <h3>Nuk ka ende njoftime</h3>
+          <h3>{t("Nuk ka ende njoftime")}</h3>
           <p>{isStudent
-            ? "Nuk ka njoftime të publikuara për lëndët ku je i regjistruar. Kontrollo sërish më vonë për përditësime."
-            : "Kur të publikohet një njoftim i ri, ai do të shfaqet automatikisht në këtë hapësirë."}</p>
+            ? t("Nuk ka njoftime të publikuara për lëndët ku je i regjistruar. Kontrollo sërish më vonë për përditësime.")
+            : t("Kur të publikohet një njoftim i ri, ai do të shfaqet automatikisht në këtë hapësirë.")}</p>
         </div>}
       </section>}
       {avatarPickerOpen && <div className="modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setAvatarPickerOpen(false);}}>

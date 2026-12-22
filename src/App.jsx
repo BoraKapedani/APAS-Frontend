@@ -684,7 +684,7 @@ export default function App() {
     setMfaError("");
     setMfaMessage("");
     try {
-      const result = await apiRequest("/auth/mfa/optional/disable", token, {
+      await apiRequest("/auth/mfa/optional/disable", token, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password: mfaPassword, code: mfaCode.trim() })
@@ -699,7 +699,7 @@ export default function App() {
       setMfaSetup(null);
       setMfaRecoveryCodes([]);
       setMfaMode("idle");
-      setMfaMessage(result?.message || "MFA u çaktivizua për këtë llogari.");
+      setMfaMessage("MFA u çaktivizua për këtë llogari.");
     } catch (err) {
       setMfaError(err.message || "MFA nuk u çaktivizua. Kontrollo të dhënat e verifikimit.");
     } finally {

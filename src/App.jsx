@@ -279,7 +279,15 @@ export default function App() {
     localStorage.setItem("apas_language", language);
   }, [language]);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    const activeToken = token || sessionStorage.getItem("apas_access_token");
+    if (activeToken) {
+      try {
+        await apiRequest("/auth/logout", activeToken, { method: "POST" });
+      } catch {
+        // Clear local state even when the token already expired or was revoked.
+      }
+    }
     sessionStorage.removeItem("apas_access_token");
     sessionStorage.removeItem("apas_active_page");
     setToken("");
@@ -313,7 +321,7 @@ export default function App() {
     setActivePage("Dashboard");
     setError("");
     setDataError("");
-  }, []);
+  }, [token]);
 
   const loadDashboard = useCallback(async (activeToken) => {
     setLoadingData(true);

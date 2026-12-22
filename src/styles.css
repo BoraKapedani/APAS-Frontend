@@ -2883,3 +2883,12 @@ footer{
   .settings-preference-row{align-items:flex-start;flex-wrap:wrap}
   .settings-value-pill{margin-left:48px}
 }
+
+.sidebar-bottom>button.nav-item{
+  width:100%;
+  border:0;
+  background:transparent;
+  text-align:left;
+  font:inherit;
+  cursor:pointer;
+}

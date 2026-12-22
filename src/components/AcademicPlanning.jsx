@@ -212,7 +212,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
       professor_id: Number(assignmentForm.professor_id),
       course_id: Number(assignmentForm.course_id),
       semester_id: Number(assignmentForm.semester_id)
-    }, "Caktimi i pedagogut u ruajt me sukses.");
+    }, t("Caktimi i pedagogut u ruajt me sukses."));
     if (ok) setAssignmentForm({ professor_id: "", course_id: "", semester_id: "" });
   }
 
@@ -225,7 +225,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
       end_time: scheduleForm.end_time,
       room: scheduleForm.room.trim(),
       session_type: scheduleForm.session_type
-    }, "Orari u regjistrua me sukses.");
+    }, t("Orari u regjistrua me sukses."));
     if (ok) setScheduleForm(v => ({ ...v, room: "" }));
   }
 
@@ -254,10 +254,10 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
         }
       );
       setMessage(editingExamId
-        ? "Provimi draft u përditësua."
+        ? t("Provimi draft u përditësua.")
         : isProfessor
-          ? "Provimi u ruajt si draft dhe pret publikimin."
-          : "Provimi u krijua si draft.");
+          ? t("Provimi u ruajt si draft dhe pret publikimin.")
+          : t("Provimi u krijua si draft."));
       setEditingExamId(null);
       setExamForm({
         assignment_id: "", exam_type: "FINAL", exam_date: todayISO(),
@@ -295,7 +295,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status })
       });
-      setMessage(status === "PUBLISHED" ? "Provimi u publikua." : "Provimi u anulua.");
+      setMessage(status === "PUBLISHED" ? t("Provimi u publikua.") : t("Provimi u anulua."));
       await load(false);
     } catch (err) {
       setError(err.message || "Statusi i provimit nuk u ndryshua.");
@@ -391,7 +391,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
           <tbody>{assignments.map(item=><tr key={item.id}>
             <td><b>{item.professor_name}</b></td><td>{item.course_code} · {item.course_name}</td>
             <td>{t("Semestri")} {item.semester_number}</td><td>{item.academic_year}</td>
-            <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/assignments/"+item.id,"Të fshihet caktimi i pedagogut?","Caktimi u fshi.")}><Trash2 size={13}/> {t("Fshi")}</button></td>
+            <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/assignments/"+item.id,t("Të fshihet caktimi i pedagogut?"),t("Caktimi u fshi."))}><Trash2 size={13}/> {t("Fshi")}</button></td>
           </tr>)}
           {!assignments.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka ende caktime pedagogësh.")}</td></tr>}</tbody>
         </table></div>
@@ -453,8 +453,8 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
               <td>{item.professor_name}</td>
               <td><span className="planning-room-label"><MapPin size={14}/>{item.room}</span></td>
               <td><span className={"planning-type-pill " + String(item.session_type || "").toLowerCase()}>{t(SESSION_TYPES.find(([value])=>value===item.session_type)?.[1] || item.session_type)}</span></td>
-              <td><span className="planning-period-label">{item.academic_year}</span><small className="planning-period-detail">Semestri {item.semester_number}</small></td>
-              {canManage && <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,"Të hiqet kjo seancë nga orari?","Seanca u hoq nga orari.")}><Trash2 size={13}/> {t("Hiq")}</button></td>}
+              <td><span className="planning-period-label">{item.academic_year}</span><small className="planning-period-detail">{t("Semestri")} {item.semester_number}</small></td>
+              {canManage && <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,t("Të hiqet kjo seancë nga orari?"),t(t("Seanca u hoq nga orari.")))}><Trash2 size={13}/> {t("Hiq")}</button></td>}
             </tr>)}</tbody>
           </table>
         </div> : <div className="planning-schedule-empty">
@@ -478,7 +478,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
         <form className="planning-form planning-form-grid" onSubmit={createExam}>
           <Field label={t("Lënda dhe pedagogu")}>
             <select required disabled={Boolean(editingExamId)} value={examForm.assignment_id} onChange={e=>setExamForm(v=>({ ...v, assignment_id:e.target.value }))}>
-              <option value="">{assignments.length ? "t("Zgjidh caktimin") : t("Nuk ka caktime. Krijo fillimisht te Caktimet.")}</option>
+              <option value="">{assignments.length ? t("Zgjidh caktimin") : t("Nuk ka caktime. Krijo fillimisht te Caktimet.")}</option>
               {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.academic_year}/S{item.semester_number}</option>)}
             </select>
           </Field>

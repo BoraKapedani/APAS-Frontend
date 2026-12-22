@@ -191,6 +191,7 @@ const EN = {
   "Semestri": "Semester",
   "Viti akademik": "Academic year",
   "Fshi": "Delete",
+  "Caktimi nuk mund të fshihet sepse ka të dhëna historike": "This assignment cannot be deleted because it has linked historical records.",
   "Ndrysho regjistrimin": "Edit enrollment",
   "Fshi regjistrimin": "Delete enrollment",
   "Fshi caktimin": "Delete assignment",

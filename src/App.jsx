@@ -810,7 +810,18 @@ export default function App() {
   }
 
   async function toggleUserStatus(item) {
+    const confirmation = item.is_active
+      ? (language === "en"
+        ? `Deactivate ${item.full_name}'s account? The user will no longer be able to sign in. Academic records will be retained.`
+        : `Të çaktivizohet llogaria e ${item.full_name}? Përdoruesi nuk do të mund të hyjë në sistem, por të dhënat akademike do të ruhen.`)
+      : (language === "en"
+        ? `Reactivate ${item.full_name}'s account?`
+        : `Të riaktivizohet llogaria e ${item.full_name}?`);
+    if (!window.confirm(confirmation)) return;
+
     setEnrollmentBusy(true);
+    setEnrollmentError("");
+    setEnrollmentMessage("");
     try {
       await apiRequest("/users/" + item.id + "/status", token, {
         method: "PATCH",
@@ -818,7 +829,6 @@ export default function App() {
         body: JSON.stringify({ is_active: !item.is_active })
       });
       setEnrollmentMessage(item.is_active ? "Llogaria u çaktivizua." : "Llogaria u aktivizua.");
-      setEnrollmentError("");
       await loadDashboard(token);
     } catch (err) {
       setEnrollmentError(err.message || "Nuk u ndryshua statusi i llogarisë.");
@@ -938,7 +948,7 @@ export default function App() {
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
         <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Emri")}</th><th>Email</th><th>{t("Roli")}</th><th>{t("Statusi")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
-          {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv"}</span></td><td><div className="row-actions"><ActionIconButton variant="edit" label={t("Ndrysho përdoruesin")} onClick={()=>openEditUser(item)} disabled={enrollmentBusy} /><button className={item.is_active?"danger-action":""} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id}>{item.is_active?t("Çaktivizo"):"Aktivizo"}</button></div></td></tr>)}
+          {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv"}</span></td><td><div className="row-actions"><ActionIconButton variant="edit" label={t("Ndrysho përdoruesin")} onClick={()=>openEditUser(item)} disabled={enrollmentBusy} /><ActionIconButton variant={item.is_active ? "deactivate" : "activate"} label={t(item.is_active ? "Çaktivizo përdoruesin" : "Aktivizo përdoruesin")} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id} /></div></td></tr>)}
           {!adminUsers.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka përdorues për t’u shfaqur.")}</td></tr>}
         </tbody></table></div>
         <p className="admin-table-note">Llogaria jote nuk mund të çaktivizohet nga ky panel. Çaktivizimi nuk fshin të dhënat akademike të përdoruesit.</p>
@@ -976,7 +986,7 @@ export default function App() {
           <select value={adminSemester} onChange={e=>setAdminSemester(e.target.value)} aria-label="Filtro sipas semestrit"><option value="all">{t("Të gjithë semestrat")}</option>{[...new Map(adminEnrollments.map(x=>[x.semester_id, "Semestri "+x.semester_number+" · "+x.academic_year])).entries()].map(([id,name])=><option key={id} value={String(id)}>{name}</option>)}</select>
         </div>
         <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Studenti")}</th><th>{t("Programi")}</th><th>{t("Kodi")}</th><th>{t("Lënda")}</th><th>{t("ECTS")}</th><th>{t("Semestri")}</th><th>{t("Nota")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
-          {adminFilteredEnrollments.map(item=><tr key={item.id}><td><b>{item.student_name}</b><small>{item.student_number}</small></td><td>{item.program_name}</td><td>{item.course_code}</td><td>{item.course_name}</td><td>{item.credits}</td><td>{item.semester_number}</td><td>{item.grade ?? "—"}</td><td><div className="row-actions"><ActionIconButton variant="edit" label={t("Ndrysho regjistrimin")} onClick={()=>{setEnrollmentForm({student_id:String(item.student_id),course_id:String(item.course_id),semester_id:String(item.semester_id)});setEnrollmentError("");setEnrollmentModal({mode:"edit",id:item.id});}} /><ActionIconButton variant="delete" label={t("Fshi regjistrimin")} onClick={()=>{setDeleteEnrollment(item);setEnrollmentError("");}} disabled={enrollmentBusy || item.grade !== null} /></div></td></tr>)}
+          {adminFilteredEnrollments.map(item=><tr key={item.id}><td><b>{item.student_name}</b><small>{item.student_number}</small></td><td>{item.program_name}</td><td>{item.course_code}</td><td>{item.course_name}</td><td>{item.credits}</td><td>{item.semester_number}</td><td>{item.grade ?? "—"}</td><td><div className="row-actions"><ActionIconButton variant="edit" label={t(item.grade != null ? "Regjistrimi me notë nuk mund të ndryshohet" : "Ndrysho regjistrimin")} onClick={()=>{setEnrollmentForm({student_id:String(item.student_id),course_id:String(item.course_id),semester_id:String(item.semester_id)});setEnrollmentError("");setEnrollmentModal({mode:"edit",id:item.id});}} disabled={enrollmentBusy || item.grade != null} /><ActionIconButton variant="delete" label={t("Fshi regjistrimin")} onClick={()=>{setDeleteEnrollment(item);setEnrollmentError("");}} disabled={enrollmentBusy || item.grade !== null} /></div></td></tr>)}
           {!adminFilteredEnrollments.length && <tr><td colSpan="8" className="empty-cell">{t("Nuk u gjetën regjistrime.")}</td></tr>}
         </tbody></table></div>
         <p className="admin-table-note">Regjistrimet me notë të regjistruar nuk mund të ndryshohen ose fshihen. Kurse dhe semestra kontrollohen nga Backend-i.</p>
@@ -1009,21 +1019,6 @@ export default function App() {
           </form>
         </section>
       </div>}
-      {deleteEnrollment && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setDeleteEnrollment(null);}}>
-        <section className="enrollment-modal delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-enrollment-title" aria-describedby="delete-enrollment-description">
-          <div className="delete-modal-icon"><span>!</span></div>
-          <div className="delete-modal-copy">
-            <span className="eyebrow">{t("KONFIRMIMI I VEPRIMIT")}</span>
-            <h2 id="delete-enrollment-title">{t("Fshi regjistrimin?")}</h2>
-            <p id="delete-enrollment-description">{t("Je duke fshirë regjistrimin e")} <strong>{deleteEnrollment.student_name}</strong> {t("në lëndën")} <strong>{deleteEnrollment.course_name}</strong>{t(". Ky veprim nuk mund të zhbëhet.")}</p>
-          </div>
-          {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
-          <div className="modal-actions">
-            <button type="button" className="secondary-action" onClick={()=>{setDeleteEnrollment(null);setEnrollmentError("");}} disabled={enrollmentBusy}>{t("Anulo")}</button>
-            <button type="button" className="delete-confirm-button" onClick={removeEnrollment} disabled={enrollmentBusy}>{enrollmentBusy?t("Duke fshirë..."):"Po, fshi regjistrimin"}</button>
-          </div>
-        </section>
-      </div>}
       {isProfessor && activePage === "Lëndët e Mia" && <section className="panel professor-panel">
         <div className="admin-enrollment-heading"><div><h2>{t("Lëndët e caktuara")}</h2><p>{professorAssignments.length} lëndë · {professorStudents.length} regjistrime studentore</p></div><select value={professorCourseFilter} onChange={e=>setProfessorCourseFilter(e.target.value)} aria-label={t("Filtro lëndët")}><option value="all">{t("Të gjitha lëndët")}</option>{professorAssignments.map(course=><option key={course.assignment_id} value={String(course.assignment_id)}>{course.course_code} · {course.course_name}</option>)}</select></div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
@@ -1031,7 +1026,7 @@ export default function App() {
         {filteredProfessorCourses.map(course=><article className="professor-course-card" key={course.assignment_id}>
           <div className="professor-course-heading"><div><span className="eyebrow">{course.course_code} · {course.credits} ECTS</span><h3>{course.course_name}</h3><p>Viti {course.academic_year} · Semestri {course.semester_number}</p></div><span className="status-pill pending">{course.students.length} studentë</span></div>
           <div className="table-scroll"><table className="admin-enrollment-table professor-student-table"><thead><tr><th>{t("Studenti")}</th><th>{t("Numri")}</th><th>{t("Nota")}</th><th>{t("Veprimi")}</th></tr></thead><tbody>
-            {course.students.map(student=><tr key={student.enrollment_id}><td><b>{student.student_name}</b></td><td>{student.student_number}</td><td>{student.grade ?? t("Pa notë")}</td><td><ActionIconButton variant={student.grade_id ? "edit" : "add"} label={student.grade_id ? t("Ndrysho notën") : t("Regjistro notën")} onClick={()=>openProfessorGrade(student)} /></td></tr>)}
+            {course.students.map(student=><tr key={student.enrollment_id}><td><b>{student.student_name}</b></td><td>{student.student_number}</td><td>{student.grade ?? t("Pa notë")}</td><td><ActionIconButton variant={student.grade_id ? "edit" : "add"} label={student.grade_id ? t("Ndrysho notën") : t("Regjistro notën")} onClick={()=>openProfessorGrade(student)} disabled={enrollmentBusy} /></td></tr>)}
             {!course.students.length && <tr><td colSpan="4" className="empty-cell">{t("Nuk ka studentë të regjistruar në këtë lëndë.")}</td></tr>}
           </tbody></table></div>
         </article>)}

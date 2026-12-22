@@ -1662,7 +1662,7 @@ export default function App() {
                     </button>
                     <button type="button" className="secondary-button" onClick={()=>{setMfaMode("idle");setMfaPassword("");setMfaCode("");setMfaError("");}} disabled={mfaActionBusy}>{t("Anulo")}</button>
                   </div>
-                </form> : <button type="button" className="secondary-button" onClick={()=>{setMfaMode("disable");setMfaError("");setMfaMessage("");}}>
+                </form> : mfaMode !== "recovery" && <button type="button" className="secondary-button" onClick={()=>{setMfaMode("disable");setMfaError("");setMfaMessage("");}}>
                   {t("Çaktivizo MFA-në")}
                 </button>}
               </> : <>

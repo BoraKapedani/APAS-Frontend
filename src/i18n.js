@@ -423,7 +423,19 @@ const EN = {
   "Mesatarja e ponderuar sipas ECTS": "ECTS-weighted average",
   "Mesatarja e notave": "Grade average",
   "Mesatarja e ponderuar": "Weighted average",
-  "Llogaritur sipas krediteve ECTS": "Calculated by ECTS credits"
+  "Llogaritur sipas krediteve ECTS": "Calculated by ECTS credits",
+  "Email": "Email",
+  "Përmbledhje e njoftimeve": "Announcements overview",
+  "Duke ngarkuar planifikimin...": "Loading academic planning...",
+  "Të fshihet caktimi i pedagogut?": "Delete this instructor assignment?",
+  "p.sh. Salla 204": "e.g. Room 204",
+  "Përmbledhje e orarit": "Timetable overview",
+  "Të hiqet kjo seancë nga orari?": "Remove this session from the timetable?",
+  "Hiq": "Remove",
+  "ORARI JAVOR": "WEEKLY TIMETABLE",
+  "p.sh. Amfiteatri 1": "e.g. Lecture Hall 1",
+  "Informacion shtesë": "Additional information",
+  "Lloji": "Type"
 };
 
 export function translate(text, language = "sq") {

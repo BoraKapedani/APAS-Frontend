@@ -272,6 +272,16 @@ export default function App() {
   const [securityEventFilter, setSecurityEventFilter] = useState("all");
   const [securityResultFilter, setSecurityResultFilter] = useState("all");
   const [securitySearch, setSecuritySearch] = useState("");
+  const [mfaStatus, setMfaStatus] = useState(null);
+  const [mfaStatusBusy, setMfaStatusBusy] = useState(false);
+  const [mfaActionBusy, setMfaActionBusy] = useState(false);
+  const [mfaError, setMfaError] = useState("");
+  const [mfaMessage, setMfaMessage] = useState("");
+  const [mfaSetup, setMfaSetup] = useState(null);
+  const [mfaPassword, setMfaPassword] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaRecoveryCodes, setMfaRecoveryCodes] = useState([]);
+  const [mfaMode, setMfaMode] = useState("idle");
   const [announcements, setAnnouncements] = useState([]);
   const [announcementCourses, setAnnouncementCourses] = useState([]);
   const [announcementBusy, setAnnouncementBusy] = useState(false);
@@ -320,6 +330,27 @@ export default function App() {
   useEffect(() => {
     if (token && activePage === "Cilësimet") refreshSessions(token);
   }, [token, activePage, refreshSessions]);
+
+  const refreshMfaStatus = useCallback(async (activeToken = token) => {
+    if (!activeToken) return;
+    setMfaStatusBusy(true);
+    setMfaError("");
+    try {
+      const result = await apiRequest("/auth/mfa/status", activeToken);
+      setMfaStatus(result);
+    } catch (err) {
+      setMfaError(err.message || "Statusi i autentifikimit me dy faktorë nuk u ngarkua.");
+    } finally {
+      setMfaStatusBusy(false);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    const roleName = typeof user?.role === "string" ? user.role : user?.role?.name;
+    if (token && activePage === "Cilësimet" && ["Student", "Professor"].includes(roleName)) {
+      refreshMfaStatus(token);
+    }
+  }, [token, activePage, user, refreshMfaStatus]);
 
   const refreshSecurityEvents = useCallback(async (activeToken = token) => {
     if (!activeToken) return;
@@ -388,6 +419,16 @@ export default function App() {
     setSecuritySearch("");
     setSecurityEventFilter("all");
     setSecurityResultFilter("all");
+    setMfaStatus(null);
+    setMfaStatusBusy(false);
+    setMfaActionBusy(false);
+    setMfaError("");
+    setMfaMessage("");
+    setMfaSetup(null);
+    setMfaPassword("");
+    setMfaCode("");
+    setMfaRecoveryCodes([]);
+    setMfaMode("idle");
   }, [token]);
 
   const loadDashboard = useCallback(async (activeToken) => {
@@ -580,6 +621,90 @@ export default function App() {
       setDataError(err.message || "Avatari nuk u ruajt.");
     } finally {
       setAvatarBusy(false);
+    }
+  }
+
+  async function beginOptionalMfaSetup(event) {
+    event.preventDefault();
+    setMfaActionBusy(true);
+    setMfaError("");
+    setMfaMessage("");
+    try {
+      const result = await apiRequest("/auth/mfa/optional/setup", token, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: mfaPassword })
+      });
+      setMfaSetup(result);
+      setMfaPassword("");
+      setMfaCode("");
+      setMfaMode("enable");
+      setMfaMessage("Konfigurimi u përgatit. Skano kodin QR dhe verifiko kodin aktual për ta aktivizuar MFA-në.");
+    } catch (err) {
+      setMfaError(err.message || "Konfigurimi MFA nuk u përgatit.");
+    } finally {
+      setMfaPassword("");
+      setMfaActionBusy(false);
+    }
+  }
+
+  async function enableOptionalMfa(event) {
+    event.preventDefault();
+    setMfaActionBusy(true);
+    setMfaError("");
+    setMfaMessage("");
+    try {
+      const result = await apiRequest("/auth/mfa/optional/enable", token, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: mfaPassword, code: mfaCode.trim() })
+      });
+      setMfaStatus(current => ({
+        ...(current || {}),
+        enabled: true,
+        recovery_codes_remaining: result.recovery_codes?.length || 0
+      }));
+      setMfaRecoveryCodes(Array.isArray(result.recovery_codes) ? result.recovery_codes : []);
+      setMfaPassword("");
+      setMfaCode("");
+      setMfaMode("recovery");
+      setMfaSetup(null);
+      setMfaMessage("Autentifikimi me dy faktorë u aktivizua.");
+    } catch (err) {
+      setMfaError(err.message || "MFA nuk u aktivizua. Kontrollo fjalëkalimin dhe kodin.");
+    } finally {
+      setMfaPassword("");
+      setMfaActionBusy(false);
+    }
+  }
+
+  async function disableOptionalMfa(event) {
+    event.preventDefault();
+    setMfaActionBusy(true);
+    setMfaError("");
+    setMfaMessage("");
+    try {
+      const result = await apiRequest("/auth/mfa/optional/disable", token, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: mfaPassword, code: mfaCode.trim() })
+      });
+      setMfaStatus(current => ({
+        ...(current || {}),
+        enabled: false,
+        recovery_codes_remaining: 0
+      }));
+      setMfaPassword("");
+      setMfaCode("");
+      setMfaSetup(null);
+      setMfaRecoveryCodes([]);
+      setMfaMode("idle");
+      setMfaMessage(result?.message || "MFA u çaktivizua për këtë llogari.");
+    } catch (err) {
+      setMfaError(err.message || "MFA nuk u çaktivizua. Kontrollo të dhënat e verifikimit.");
+    } finally {
+      setMfaPassword("");
+      setMfaActionBusy(false);
     }
   }
 
@@ -1505,6 +1630,92 @@ export default function App() {
               <span className="settings-heading-icon security"><ShieldCheck size={19}/></span>
               <div><span className="eyebrow">{t("SIGURIA")}</span><h3>{t("Sesioni dhe qasja")}</h3><p>{t("Kontrollo llogarinë aktive në këtë pajisje.")}</p></div>
             </div>
+            {(isStudent || isProfessor) && <div className="settings-mfa-panel">
+              <div className="settings-mfa-heading">
+                <div>
+                  <strong>{t("Autentifikimi me dy faktorë")}</strong>
+                  <p>{t("Shto një shtresë shtesë sigurie në llogarinë tënde.")}</p>
+                </div>
+                {mfaStatus && <span className={mfaStatus.enabled ? "settings-value-pill" : "settings-neutral-pill"}>
+                  {mfaStatus.enabled ? t("Aktiv") : t("Joaktiv")}
+                </span>}
+              </div>
+
+              {mfaStatusBusy && <p className="settings-mfa-note">{t("Po kontrollohet statusi i MFA-së...")}</p>}
+              {mfaError && <div className="form-error" role="alert">{mfaError}</div>}
+              {mfaMessage && <div className="success-message" role="status">{t(mfaMessage)}</div>}
+
+              {mfaStatus?.enabled ? <>
+                <p className="settings-mfa-note">{t("MFA është aktive. Në hyrjet e ardhshme do të kërkohet edhe kodi nga aplikacioni yt i autentifikimit.")}</p>
+                <div className="settings-mfa-count">
+                  <span>{t("Kode rikuperimi të mbetura")}</span>
+                  <strong>{mfaStatus.recovery_codes_remaining ?? 0}</strong>
+                </div>
+                {mfaMode === "disable" ? <form className="settings-mfa-form" onSubmit={disableOptionalMfa}>
+                  <label>{t("Fjalëkalimi aktual")}</label>
+                  <input className="settings-mfa-input" type="password" autoComplete="current-password" value={mfaPassword} onChange={event=>setMfaPassword(event.target.value)} required />
+                  <label>{t("Kodi aktual ose kodi i rikuperimit")}</label>
+                  <input className="settings-mfa-input" type="text" inputMode="text" autoComplete="one-time-code" value={mfaCode} onChange={event=>setMfaCode(event.target.value)} required />
+                  <div className="settings-mfa-actions">
+                    <button type="submit" className="primary-action" disabled={mfaActionBusy || !mfaPassword || mfaCode.trim().length < 6}>
+                      {mfaActionBusy ? t("Duke verifikuar...") : t("Konfirmo çaktivizimin")}
+                    </button>
+                    <button type="button" className="secondary-button" onClick={()=>{setMfaMode("idle");setMfaPassword("");setMfaCode("");setMfaError("");}} disabled={mfaActionBusy}>{t("Anulo")}</button>
+                  </div>
+                </form> : <button type="button" className="secondary-button" onClick={()=>{setMfaMode("disable");setMfaError("");setMfaMessage("");}}>
+                  {t("Çaktivizo MFA-në")}
+                </button>}
+              </> : <>
+                {mfaStatus && mfaMode === "idle" && <div className="settings-mfa-intro">
+                  <p>{t("MFA është opsionale për studentët dhe pedagogët. Aktivizoje për të kërkuar një kod shtesë gjatë hyrjes.")}</p>
+                  <button type="button" className="primary-action" onClick={()=>{setMfaMode("setup");setMfaError("");setMfaMessage("");}}>
+                    <ShieldCheck size={15}/>{t("Konfiguro MFA-në")}
+                  </button>
+                </div>}
+
+                {mfaMode === "setup" && <form className="settings-mfa-form" onSubmit={beginOptionalMfaSetup}>
+                  <p>{t("Për të nisur konfigurimin, konfirmo fjalëkalimin e llogarisë.")}</p>
+                  <label>{t("Fjalëkalimi aktual")}</label>
+                  <input className="settings-mfa-input" type="password" autoComplete="current-password" value={mfaPassword} onChange={event=>setMfaPassword(event.target.value)} required />
+                  <div className="settings-mfa-actions">
+                    <button type="submit" className="primary-action" disabled={mfaActionBusy || !mfaPassword}>
+                      {mfaActionBusy ? t("Duke përgatitur...") : t("Vazhdo me konfigurimin")}
+                    </button>
+                    <button type="button" className="secondary-button" onClick={()=>{setMfaMode("idle");setMfaPassword("");setMfaError("");}} disabled={mfaActionBusy}>{t("Anulo")}</button>
+                  </div>
+                </form>}
+
+                {mfaMode === "enable" && mfaSetup && <div className="settings-mfa-setup">
+                  <div className="settings-mfa-qr"><img src={mfaSetup.qr_code_data_uri} alt={t("Kodi QR për konfigurimin e autentifikimit")} /></div>
+                  <p>{t("Skano kodin QR me aplikacionin tënd të autentifikimit.")}</p>
+                  <label>{t("Çelësi manual")}</label>
+                  <code>{mfaSetup.manual_secret}</code>
+                  <form className="settings-mfa-form" onSubmit={enableOptionalMfa}>
+                    <label>{t("Fjalëkalimi aktual")}</label>
+                    <input className="settings-mfa-input" type="password" autoComplete="current-password" value={mfaPassword} onChange={event=>setMfaPassword(event.target.value)} required />
+                    <label>{t("Kodi 6-shifror nga aplikacioni")}</label>
+                    <input className="settings-mfa-input" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" value={mfaCode} onChange={event=>setMfaCode(event.target.value.replace(/\D/g, "").slice(0, 6))} required />
+                    <div className="settings-mfa-actions">
+                      <button type="submit" className="primary-action" disabled={mfaActionBusy || !mfaPassword || mfaCode.length !== 6}>
+                        {mfaActionBusy ? t("Duke verifikuar...") : t("Verifiko dhe aktivizo")}
+                      </button>
+                      <button type="button" className="secondary-button" onClick={()=>{setMfaMode("idle");setMfaSetup(null);setMfaPassword("");setMfaCode("");setMfaError("");}} disabled={mfaActionBusy}>{t("Anulo")}</button>
+                    </div>
+                  </form>
+                </div>}
+              </>}
+
+              {mfaMode === "recovery" && mfaRecoveryCodes.length > 0 && <div className="settings-mfa-recovery">
+                <strong>{t("Ruaj kodet e rikuperimit")}</strong>
+                <p>{t("Këto kode shfaqen vetëm një herë. Ruaji në një vend të sigurt.")}</p>
+                <div className="settings-mfa-recovery-grid">
+                  {mfaRecoveryCodes.map(code=><code key={code}>{code}</code>)}
+                </div>
+                <button type="button" className="primary-action" onClick={()=>{setMfaRecoveryCodes([]);setMfaMode("idle");}}>
+                  {t("I ruajta kodet")}
+                </button>
+              </div>}
+            </div>}
             <div className="settings-security-info">
               <div><strong>{t("Sesioni aktual")}</strong><span><i/> {t("I identifikuar")}</span></div>
               <p>{t("Dalja nga llogaria mbyll sesionin aktual dhe heq kredencialin e ruajtur për këtë sesion të shfletuesit.")}</p>

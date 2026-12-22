@@ -1125,9 +1125,9 @@ export default function App() {
       {activePage === "Cilësimet" && <section className="account-settings-page">
         <div className="settings-toolbar">
           <div>
-            <span className="eyebrow">KONFIGURIMI I LLOGARISË</span>
-            <h2>Cilësimet</h2>
-            <p>Menaxho informacionin e llogarisë dhe shiko preferencat aktive të APAS.</p>
+            <span className="eyebrow">{t("KONFIGURIMI I LLOGARISË")}</span>
+            <h2>{t("Cilësimet")}</h2>
+            <p>{t("Menaxho informacionin e llogarisë dhe shiko preferencat aktive të APAS.")}</p>
           </div>
         </div>
 
@@ -1135,7 +1135,7 @@ export default function App() {
           <article className="panel settings-account-card">
             <div className="settings-section-heading">
               <span className="settings-heading-icon"><CircleUserRound size={19}/></span>
-              <div><span className="eyebrow">PROFILI</span><h3>Informacioni i llogarisë</h3><p>Të dhënat bazë të përdoruesit të identifikuar.</p></div>
+              <div><span className="eyebrow">{t("PROFILI")}</span><h3>{t("Informacioni i llogarisë")}</h3><p>{t("Të dhënat bazë të përdoruesit të identifikuar.")}</p></div>
             </div>
             <div className="settings-identity">
               <div className="settings-avatar">
@@ -1143,54 +1143,60 @@ export default function App() {
                   ? <span style={{background:profileAvatars.find(item=>item.key===accountProfile?.profile_avatar_key).color}}>{profileAvatars.find(item=>item.key===accountProfile?.profile_avatar_key).emoji}</span>
                   : initials}
               </div>
-              <div><h4>{accountProfile?.full_name || fullName}</h4><p>{accountProfile?.role_name || user?.role || "Përdorues"}</p><span className="settings-status"><i/> Llogari aktive</span></div>
+              <div><h4>{accountProfile?.full_name || fullName}</h4><p>{accountProfile?.role_name || user?.role || t("Përdorues")}</p><span className="settings-status"><i/> {t("Llogari aktive")}</span></div>
             </div>
             <div className="settings-details">
-              <div><span>Emri i plotë</span><strong>{accountProfile?.full_name || fullName}</strong></div>
-              <div><span>Adresa e email-it</span><strong>{accountProfile?.email || user?.email || "—"}</strong></div>
-              <div><span>Roli në sistem</span><strong>{accountProfile?.role_name || user?.role || "—"}</strong></div>
-              <div><span>{isStudent ? "Fakulteti" : "Departamenti"}</span><strong>{isStudent ? studentProfile?.faculty_name || "—" : accountProfile?.department_name || "—"}</strong></div>
-              {isStudent && <div className="settings-detail-wide"><span>Programi i studimit</span><strong>{studentProfile?.program_name || "—"}</strong></div>}
+              <div><span>{t("Emri i plotë")}</span><strong>{accountProfile?.full_name || fullName}</strong></div>
+              <div><span>{t("Adresa e email-it")}</span><strong>{accountProfile?.email || user?.email || "—"}</strong></div>
+              <div><span>{t("Roli në sistem")}</span><strong>{accountProfile?.role_name || user?.role || "—"}</strong></div>
+              <div><span>{t(isStudent ? "Fakulteti" : "Departamenti")}</span><strong>{isStudent ? studentProfile?.faculty_name || "—" : accountProfile?.department_name || "—"}</strong></div>
+              {isStudent && <div className="settings-detail-wide"><span>{t("Programi i studimit")}</span><strong>{studentProfile?.program_name || "—"}</strong></div>}
             </div>
             <div className="settings-card-actions">
-              <button type="button" className="primary-action" onClick={()=>setAvatarPickerOpen(true)}><Star size={15}/> Personalizo avatarin</button>
-              <span>Avatarët e APAS ruhen në profilin tënd.</span>
+              <button type="button" className="primary-action" onClick={()=>setAvatarPickerOpen(true)}><Star size={15}/> {t("Personalizo avatarin")}</button>
+              <span>{t("Avatarët e APAS ruhen në profilin tënd.")}</span>
             </div>
           </article>
 
           <article className="panel settings-preferences-card">
             <div className="settings-section-heading">
               <span className="settings-heading-icon"><Monitor size={19}/></span>
-              <div><span className="eyebrow">PREFERENCAT</span><h3>Pamja dhe përdorimi</h3><p>Konfigurimi aktual i ndërfaqes së sistemit.</p></div>
+              <div><span className="eyebrow">{t("PREFERENCAT")}</span><h3>{t("Pamja dhe përdorimi")}</h3><p>{t("Konfigurimi aktual i ndërfaqes së sistemit.")}</p></div>
             </div>
             <div className="settings-preference-row">
               <span className="settings-preference-icon"><Palette size={17}/></span>
-              <div><strong>Ngjyra e ndërfaqes</strong><small>Tema e errët</small></div>
-              <span className="settings-value-pill"><CheckCircle2 size={13}/> Aktive</span>
+              <div><strong>{t("Ngjyra e ndërfaqes")}</strong><small>{t(theme === "dark" ? "Tema e errët" : "Tema e çelët")}</small></div>
+              <select className="settings-preference-select" aria-label={t("Ngjyra e ndërfaqes")} value={theme} onChange={event=>setTheme(event.target.value)}>
+                <option value="dark">{t("Tema e errët")}</option>
+                <option value="light">{t("Tema e çelët")}</option>
+              </select>
             </div>
             <div className="settings-preference-row">
               <span className="settings-preference-icon"><Globe2 size={17}/></span>
-              <div><strong>Gjuha</strong><small>Shqip</small></div>
-              <span className="settings-value-pill"><CheckCircle2 size={13}/> Aktive</span>
+              <div><strong>{t("Gjuha")}</strong><small>{t(language === "en" ? "Anglisht" : "Shqip")}</small></div>
+              <select className="settings-preference-select" aria-label={t("Gjuha")} value={language} onChange={event=>setLanguage(event.target.value)}>
+                <option value="sq">{t("Shqip")}</option>
+                <option value="en">{t("Anglisht")}</option>
+              </select>
             </div>
             <div className="settings-preference-row">
               <span className="settings-preference-icon"><CalendarDays size={17}/></span>
-              <div><strong>Viti akademik</strong><small>Periudha akademike e shfaqur në panel</small></div>
+              <div><strong>{t("Viti akademik")}</strong><small>{t("Periudha akademike e shfaqur në panel")}</small></div>
               <span className="settings-value-pill">{currentYear}</span>
             </div>
-            <p className="settings-information-note">Preferencat e paraqitura pasqyrojnë konfigurimin aktual të APAS. Ndryshimi i temës ose gjuhës nuk është ende i disponueshëm.</p>
+            <p className="settings-information-note">{t("Preferencat ruhen automatikisht në këtë pajisje dhe zbatohen në të gjithë ndërfaqen e APAS.")}</p>
           </article>
 
           <article className="panel settings-security-card">
             <div className="settings-section-heading">
               <span className="settings-heading-icon security"><ShieldCheck size={19}/></span>
-              <div><span className="eyebrow">SIGURIA</span><h3>Sesioni dhe qasja</h3><p>Kontrollo llogarinë aktive në këtë pajisje.</p></div>
+              <div><span className="eyebrow">{t("SIGURIA")}</span><h3>{t("Sesioni dhe qasja")}</h3><p>{t("Kontrollo llogarinë aktive në këtë pajisje.")}</p></div>
             </div>
             <div className="settings-security-info">
-              <div><strong>Sesioni aktual</strong><span><i/> I identifikuar</span></div>
-              <p>Dalja nga llogaria mbyll sesionin aktual dhe heq kredencialin e ruajtur për këtë sesion të shfletuesit.</p>
+              <div><strong>{t("Sesioni aktual")}</strong><span><i/> {t("I identifikuar")}</span></div>
+              <p>{t("Dalja nga llogaria mbyll sesionin aktual dhe heq kredencialin e ruajtur për këtë sesion të shfletuesit.")}</p>
             </div>
-            <button type="button" className="settings-logout-button" onClick={logout}><LogOut size={15}/> Dil nga APAS</button>
+            <button type="button" className="settings-logout-button" onClick={logout}><LogOut size={15}/> {t("Dil nga APAS")}</button>
           </article>
         </div>
       </section>}

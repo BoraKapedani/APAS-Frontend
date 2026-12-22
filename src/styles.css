@@ -3276,3 +3276,549 @@ footer{
 :root[data-theme="light"] .settings-preference-select option{
   background:#FFFFFF;color:#243E5C;
 }
+
+
+/* APAS responsive layout — desktop, tablet, mobile and browser zoom */
+html,
+body,
+#root{
+  width:100%;
+  min-width:320px;
+  max-width:100%;
+}
+html,
+body{
+  overflow-x:hidden;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  min-height:100vh;
+  min-height:100dvh;
+}
+.app-shell{
+  width:100%;
+  min-width:0;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:clip;
+}
+.main-content{
+  width:auto;
+  min-width:0;
+  max-width:1800px;
+  padding-left:clamp(16px,2.4vw,36px);
+  padding-right:clamp(16px,2.4vw,36px);
+}
+.main-content>*,
+.main-content section,
+.main-content article,
+.panel,
+.metric-card,
+.charts>*,
+.analysis-grid>*,
+.bottom>*{
+  min-width:0;
+}
+.panel,
+.metric-card,
+.professor-course-card,
+.announcement-card,
+.settings-layout>*{
+  overflow-wrap:anywhere;
+}
+.page-heading,
+.planning-toolbar,
+.announcements-toolbar,
+.admin-enrollment-heading,
+.enrollment-toolbar,
+.professor-panel .admin-enrollment-heading{
+  min-width:0;
+  flex-wrap:wrap;
+}
+.page-heading>div,
+.page-heading>section,
+.planning-heading-copy,
+.announcements-heading-copy,
+.admin-enrollment-heading>div,
+.enrollment-toolbar>div{
+  min-width:0;
+  max-width:100%;
+}
+.page-heading h1,
+.planning-heading-copy h2,
+.announcements-heading-copy h2,
+.settings-toolbar h2{
+  overflow-wrap:anywhere;
+}
+.topbar{
+  min-width:0;
+  flex-wrap:wrap;
+}
+.topbar>div:first-child{min-width:0}
+.top-actions{
+  min-width:0;
+  flex-wrap:wrap;
+}
+.profile{min-width:0;max-width:100%}
+.profile b{overflow:hidden;text-overflow:ellipsis}
+.metrics,
+.analysis-metrics,
+.charts,
+.analysis-grid,
+.bottom,
+.profile-page-grid,
+.settings-layout,
+.announcements-overview,
+.planning-overview{
+  min-width:0;
+}
+.metrics,
+.analysis-metrics{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.charts{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.analysis-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.bottom{grid-template-columns:repeat(2,minmax(0,1fr))}
+.area-chart,
+.analysis-bar-chart,
+.distribution{
+  min-width:0;
+  max-width:100%;
+}
+.table-scroll,
+.planning-schedule-table-wrap{
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.table-scroll table{
+  max-width:none;
+}
+.admin-enrollment-filters{
+  grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));
+}
+.admin-enrollment-filters>*,
+.planning-form-grid>*,
+.announcement-form-row>*,
+.settings-preference-row>*{
+  min-width:0;
+}
+.admin-enrollment-filters input,
+.admin-enrollment-filters select,
+.planning-form input,
+.planning-form select,
+.announcement-compose input,
+.announcement-compose select,
+.announcement-compose textarea{
+  max-width:100%;
+}
+.enrollment-modal{
+  width:min(100%,560px);
+  max-height:calc(100vh - 36px);
+  max-height:calc(100dvh - 36px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.modal-backdrop{
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.professor-grade-form,
+.director-report-actions,
+.modal-actions{
+  min-width:0;
+  flex-wrap:wrap;
+}
+footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
+
+@media(max-width:1280px){
+  .metrics,
+  .analysis-metrics{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .charts,
+  .analysis-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .bottom{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .program-progress-panel{grid-column:1/-1}
+  .admin-enrollment-filters{
+    grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(130px,1fr));
+  }
+}
+
+@media(max-width:1024px){
+  .app-shell{
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+    min-height:100dvh;
+    overflow:visible;
+  }
+  .sidebar{
+    position:sticky;
+    inset:auto;
+    top:0;
+    z-index:50;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:
+      "brand bottom"
+      "navigation navigation";
+    align-items:center;
+    gap:8px 14px;
+    width:100%;
+    height:auto;
+    max-height:none;
+    min-width:0;
+    padding:12px clamp(14px,2.5vw,24px) 10px;
+    overflow:visible;
+    border-right:0;
+    border-bottom:1px solid #263750;
+    box-shadow:0 8px 24px #00000024;
+  }
+  .brand{
+    grid-area:brand;
+    min-width:0;
+    min-height:42px;
+    margin:0;
+    padding:0 4px;
+    border:0;
+  }
+  .brand-logo{
+    width:39px;
+    height:39px;
+    flex-basis:39px;
+    border-radius:12px;
+  }
+  .brand strong{font-size:17px}
+  .brand small{font-size:8px}
+  .nav-caption{display:none}
+  .sidebar nav{
+    grid-area:navigation;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    min-width:0;
+    width:100%;
+    padding:2px 1px 5px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    scrollbar-width:thin;
+    scrollbar-color:#38516F transparent;
+    -webkit-overflow-scrolling:touch;
+  }
+  .sidebar nav::-webkit-scrollbar{height:4px}
+  .sidebar nav::-webkit-scrollbar-thumb{background:#38516F;border-radius:8px}
+  .sidebar nav .nav-item{
+    display:inline-flex;
+    flex:0 0 auto;
+    width:auto;
+    min-width:max-content;
+    min-height:38px;
+    height:38px;
+    padding:0 11px;
+    gap:8px;
+    font-size:10px;
+    white-space:nowrap;
+    transform:none;
+  }
+  .sidebar nav .nav-item.active::before{
+    left:10px;
+    right:10px;
+    top:auto;
+    bottom:-1px;
+    width:auto;
+    height:2px;
+    border-radius:3px 3px 0 0;
+  }
+  .sidebar-bottom{
+    grid-area:bottom;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:6px;
+    min-width:0;
+    margin:0;
+    padding:0;
+    border:0;
+  }
+  .sidebar-bottom>button.nav-item,
+  .sidebar-bottom .nav-item{
+    display:inline-flex;
+    flex:0 0 auto;
+    width:auto;
+    min-width:0;
+    min-height:36px;
+    height:36px;
+    padding:0 10px;
+    gap:7px;
+    font-size:10px;
+    white-space:nowrap;
+  }
+  .sidebar-bottom .sidebar-user{display:none}
+  .main-content{
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:0 clamp(16px,2.5vw,26px) 28px;
+  }
+  .topbar{
+    min-height:72px;
+    height:auto;
+    padding:12px 0;
+    gap:10px;
+  }
+  .topbar>div:first-child strong{font-size:13px}
+  .top-actions{gap:8px}
+  .academic-year{padding:8px 10px}
+  .page-heading{padding:25px 0 18px}
+  .planning-page,
+  .announcements-page,
+  .account-settings-page{margin-top:23px}
+  .metrics,
+  .analysis-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .charts,
+  .analysis-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bottom{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profile-page-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .settings-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .settings-security-card{grid-column:auto}
+  .admin-enrollment-filters{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .admin-enrollment-filters input{grid-column:1/-1}
+  .planning-overview{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(max-width:760px){
+  .sidebar{
+    grid-template-columns:minmax(0,1fr) auto;
+    padding:10px 12px 8px;
+    gap:7px 8px;
+  }
+  .brand{padding:0 2px}
+  .brand-logo{width:36px;height:36px;flex-basis:36px}
+  .brand strong{font-size:16px}
+  .brand small{font-size:7px;line-height:1.35}
+  .sidebar-bottom{gap:4px}
+  .sidebar-bottom>button.nav-item,
+  .sidebar-bottom .nav-item{
+    min-height:34px;
+    height:34px;
+    padding:0 8px;
+    font-size:9px;
+  }
+  .sidebar nav .nav-item{
+    min-height:36px;
+    height:36px;
+    padding:0 10px;
+    font-size:9px;
+  }
+  .main-content{padding:0 14px 24px}
+  .topbar{
+    min-height:62px;
+    padding:10px 0;
+    gap:8px;
+  }
+  .topbar>div:first-child .eyebrow{font-size:8px}
+  .topbar>div:first-child strong{font-size:12px}
+  .top-actions{gap:7px}
+  .academic-year{display:none}
+  .bell{width:36px;height:36px;flex:0 0 36px}
+  .profile{
+    min-height:36px;
+    padding:0;
+    border:0;
+    background:transparent;
+    box-shadow:none;
+  }
+  .profile .avatar{width:33px;height:33px;flex-basis:33px}
+  .profile>div:last-child{display:none}
+  .page-heading{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:11px;
+    padding:20px 0 16px;
+  }
+  .page-heading h1{font-size:clamp(22px,5vw,28px)}
+  .page-heading p{font-size:11px;line-height:1.55}
+  .refresh-button{min-height:36px}
+  .metrics,
+  .analysis-metrics{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  .metric-card{
+    min-height:98px;
+    padding:12px;
+    gap:9px;
+    border-radius:12px;
+  }
+  .metric-icon{width:36px;height:36px;flex-basis:36px;border-radius:10px}
+  .metric-card span{font-size:9px;line-height:1.4}
+  .metric-card strong{font-size:22px}
+  .metric-card small{font-size:8px;line-height:1.4}
+  .charts,
+  .analysis-grid,
+  .bottom,
+  .profile-page-grid,
+  .settings-layout{
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+  }
+  .program-progress-panel{grid-column:auto;padding:16px 14px}
+  .program-progress-panel .progress{
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:13px;
+  }
+  .program-progress-panel .progress>div:last-child{max-width:none;flex:1 1 140px}
+  .progress-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .area-chart{height:210px}
+  .analysis-bar-chart{height:205px}
+  .distribution{
+    min-height:190px;
+    height:auto;
+    flex-wrap:wrap;
+    gap:14px;
+    padding:8px 0;
+  }
+  .donut{width:145px;height:145px}
+  .legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .panel{padding:16px 14px;border-radius:13px}
+  .panel-title h2{font-size:13px}
+  .panel-title p{font-size:9px;line-height:1.5}
+  .table-scroll{margin-top:12px}
+  .admin-enrollment-heading{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:11px;
+  }
+  .admin-enrollments-panel{padding:16px 13px}
+  .admin-enrollments-panel .admin-enrollment-heading{align-items:stretch}
+  .admin-enrollments-panel .admin-enrollment-heading .primary-action{width:100%}
+  .admin-enrollment-filters{grid-template-columns:minmax(0,1fr);gap:9px}
+  .admin-enrollment-filters input{grid-column:auto}
+  .admin-enrollment-filters input,
+  .admin-enrollment-filters select{width:100%;height:42px}
+  .enrollment-toolbar{align-items:stretch;flex-direction:column}
+  .enrollment-toolbar select{width:100%}
+  .professor-panel{padding:15px 12px}
+  .professor-panel .admin-enrollment-heading{align-items:stretch;flex-direction:column}
+  .professor-panel .admin-enrollment-heading select{width:100%;min-width:0}
+  .professor-course-card{padding:14px 11px}
+  .professor-course-heading{align-items:flex-start;flex-direction:column}
+  .professor-grade-form{align-items:stretch;flex-direction:column}
+  .professor-grade-form>div:first-child{margin-right:0}
+  .professor-grade-form select{width:100%}
+  .professor-grade-form .modal-actions{justify-content:stretch}
+  .professor-grade-form .modal-actions>*{flex:1}
+  .planning-page,
+  .announcements-page,
+  .account-settings-page{margin:20px 0 24px;gap:14px}
+  .planning-toolbar,
+  .announcements-toolbar{align-items:stretch;flex-direction:column;gap:12px}
+  .planning-toolbar>.secondary-action,
+  .announcements-refresh{align-self:flex-start}
+  .planning-heading-copy h2,
+  .announcements-heading-copy h2,
+  .settings-toolbar h2{font-size:clamp(24px,5vw,29px)}
+  .planning-heading-copy p,
+  .announcements-heading-copy p{font-size:11px}
+  .planning-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .planning-stat-card{padding:12px;gap:9px}
+  .planning-stat-icon{width:35px;height:35px;flex-basis:35px}
+  .planning-stat-card>div>span{font-size:9px}
+  .planning-stat-card strong{font-size:21px}
+  .planning-stat-card small{font-size:8px}
+  .planning-schedule-panel{padding:16px 12px}
+  .planning-schedule-table{min-width:900px}
+  .planning-form-grid{grid-template-columns:minmax(0,1fr)}
+  .planning-form-action .primary-action{width:100%}
+  .announcements-overview{grid-template-columns:minmax(0,1fr);gap:8px}
+  .announcement-stat-card{padding:12px}
+  .announcement-compose{padding:15px 12px;gap:13px}
+  .announcement-form-row{grid-template-columns:minmax(0,1fr)}
+  .announcement-compose-actions{align-items:stretch;flex-direction:column}
+  .announcement-compose-actions .primary-action{width:100%}
+  .announcement-list-heading{align-items:flex-start;flex-direction:column;gap:8px}
+  .announcement-card{padding:15px 12px}
+  .announcement-card-top{align-items:flex-start;flex-direction:column;gap:8px}
+  .announcement-card time{white-space:normal}
+  .settings-account-card,
+  .settings-preferences-card,
+  .settings-security-card{padding:16px 13px;gap:14px}
+  .settings-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px;padding:13px}
+  .settings-details .settings-detail-wide{grid-column:1/-1}
+  .settings-preference-row{align-items:center;flex-wrap:wrap}
+  .settings-preference-row>div{flex:1 1 120px}
+  .settings-preference-select{min-width:120px;max-width:100%}
+  .settings-card-actions{align-items:stretch;flex-direction:column}
+  .settings-card-actions .primary-action{width:100%}
+  .modal-backdrop{place-items:center;padding:12px}
+  .enrollment-modal{
+    width:100%;
+    max-width:520px;
+    max-height:calc(100vh - 24px);
+    max-height:calc(100dvh - 24px);
+    padding:18px 15px;
+    border-radius:15px;
+  }
+  .modal-actions{justify-content:stretch;flex-wrap:wrap}
+  .modal-actions>*{flex:1 1 auto}
+  footer{align-items:flex-start;flex-direction:column;gap:6px;margin-top:16px}
+}
+
+@media(max-width:480px){
+  .main-content{padding-left:11px;padding-right:11px}
+  .sidebar{padding-left:10px;padding-right:10px}
+  .brand{gap:8px}
+  .brand small{max-width:135px}
+  .sidebar-bottom>button.nav-item,
+  .sidebar-bottom .nav-item{padding:0 7px;font-size:8px}
+  .sidebar-bottom .nav-item svg{width:15px;height:15px}
+  .metrics,
+  .analysis-metrics{gap:7px}
+  .metric-card{min-height:90px;padding:10px;gap:7px}
+  .metric-icon{width:31px;height:31px;flex-basis:31px}
+  .metric-card span{font-size:8px}
+  .metric-card strong{font-size:19px;margin:5px 0 3px}
+  .metric-card small{font-size:7px}
+  .progress-stats{grid-template-columns:minmax(0,1fr)}
+  .distribution{justify-content:flex-start}
+  .legend{grid-template-columns:minmax(0,1fr)}
+  .settings-details{grid-template-columns:minmax(0,1fr)}
+  .settings-details .settings-detail-wide{grid-column:auto}
+  .settings-identity{align-items:flex-start}
+  .settings-avatar{width:52px;height:52px;flex-basis:52px}
+  .settings-preference-row{align-items:flex-start}
+  .settings-preference-select{width:100%;margin-left:48px}
+  .planning-overview{grid-template-columns:minmax(0,1fr)}
+  .planning-stat-card{padding:11px 12px}
+  .announcement-card h3{font-size:15px}
+  .announcement-card>p{font-size:11px;line-height:1.65}
+  .login-page{min-height:100vh;min-height:100dvh;padding:18px 12px}
+  .login-card{padding:25px 18px 20px}
+  .login-brand{margin-bottom:28px}
+  .login-heading h1{font-size:23px}
+  .enrollment-modal{padding:16px 12px}
+}
+
+@media(max-width:360px){
+  .brand small{display:none}
+  .sidebar-bottom>button.nav-item,
+  .sidebar-bottom .nav-item{min-height:31px;height:31px;padding:0 5px}
+  .sidebar-bottom .nav-item span{font-size:8px}
+  .sidebar nav .nav-item{padding:0 8px;font-size:8px}
+  .metrics,
+  .analysis-metrics{grid-template-columns:minmax(0,1fr)}
+  .metric-card{min-height:78px}
+  .topbar>div:first-child strong{font-size:11px}
+}

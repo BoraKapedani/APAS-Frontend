@@ -454,7 +454,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
               <td><span className="planning-room-label"><MapPin size={14}/>{item.room}</span></td>
               <td><span className={"planning-type-pill " + String(item.session_type || "").toLowerCase()}>{t(SESSION_TYPES.find(([value])=>value===item.session_type)?.[1] || item.session_type)}</span></td>
               <td><span className="planning-period-label">{item.academic_year}</span><small className="planning-period-detail">{t("Semestri")} {item.semester_number}</small></td>
-              {canManage && <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,t("Të hiqet kjo seancë nga orari?"),t(t("Seanca u hoq nga orari.")))}><Trash2 size={13}/> {t("Hiq")}</button></td>}
+              {canManage && <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,t("Të hiqet kjo seancë nga orari?"),t("Seanca u hoq nga orari."))}><Trash2 size={13}/> {t("Hiq")}</button></td>}
             </tr>)}</tbody>
           </table>
         </div> : <div className="planning-schedule-empty">

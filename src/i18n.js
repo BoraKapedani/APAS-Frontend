@@ -415,7 +415,15 @@ const EN = {
   "Shfaq të gjitha lëndët (": "Show all courses (",
   "Zgjidh një foto JPG, PNG ose WEBP deri në 5 MB.": "Choose a JPG, PNG or WEBP image up to 5 MB.",
   "Nuk është caktuar": "Not assigned",
-  "APAS / STUDENT": "APAS / STUDENT"
+  "APAS / STUDENT": "APAS / STUDENT",
+  "Filtro sipas programit": "Filter by programme",
+  "Regjistrime gjithsej": "Total enrollments",
+  "Mesatarja e departamentit": "Department average",
+  "Nota 5–10": "Grades 5–10",
+  "Mesatarja e ponderuar sipas ECTS": "ECTS-weighted average",
+  "Mesatarja e notave": "Grade average",
+  "Mesatarja e ponderuar": "Weighted average",
+  "Llogaritur sipas krediteve ECTS": "Calculated by ECTS credits"
 };
 
 export function translate(text, language = "sq") {

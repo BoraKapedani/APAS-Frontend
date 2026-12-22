@@ -1103,7 +1103,7 @@ export default function App() {
       ["Emër Mbiemër", "student@universiteti.edu.al", "2026-001", "", "2026"]
     ];
     const csv = rows.map(row => row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\r\n");
-    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -1403,7 +1403,7 @@ export default function App() {
           <p>{provisionedCredential.full_name} · {provisionedCredential.role}</p>
           <p>Email: <code>{provisionedCredential.email}</code></p>
           <p>Fjalëkalimi i përkohshëm: <code>{provisionedCredential.temporary_password}</code></p>
-          <button type="button" className="secondary-button" onClick={()=>{navigator.clipboard?.writeText(provisionedCredential.email + "\\t" + provisionedCredential.temporary_password);}}>Kopjo kredencialet</button>
+          <button type="button" className="secondary-button" onClick={()=>{navigator.clipboard?.writeText(provisionedCredential.email + "\t" + provisionedCredential.temporary_password);}}>Kopjo kredencialet</button>
           <button type="button" className="secondary-button" onClick={()=>setProvisionedCredential(null)}>Mbyll</button>
         </div>}
         <div className="admin-import-row">

@@ -112,6 +112,7 @@ function Login({ onLogin, onMfaSetup, onMfaVerify, onAuthenticated, busy, error,
     setLocalError("");
     try {
       const result = await onLogin(email, password);
+      setPassword("");
       if (result?.access_token) {
         onAuthenticated(result);
         return;

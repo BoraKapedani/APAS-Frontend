@@ -368,9 +368,13 @@ const EN = {
   "Rezultatet e regjistruara": "Recorded results",
   "Nuk ka ende nota të regjistruara.": "No grades have been recorded yet.",
   "APAS · Academic Performance Analytics System": "APAS · Academic Performance Analytics System",
-  "Të dhëna të marra nga APAS API": "Data retrieved from APAS API"
-
-
+  "Të dhëna të marra nga APAS API": "Data retrieved from APAS API",
+  "Ndrysho": "Edit",
+  "Fjalëkalimi fillestar": "Initial password",
+  "Lëndë": "Courses",
+  "Të gjitha semestrat": "All semesters",
+  "APAS / DREJTORIA AKADEMIKE": "APAS / ACADEMIC DIRECTORATE",
+  "PROFILI I LLOGARISË": "ACCOUNT PROFILE"
 };
 
 export function translate(text, language = "sq") {

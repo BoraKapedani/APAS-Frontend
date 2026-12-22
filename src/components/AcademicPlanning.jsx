@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { translate } from "../i18n";
+import ActionIconButton from "./ActionIconButton";
 import {
   CalendarDays, ClipboardList, Clock3, MapPin, RefreshCw,
-  Plus, BookOpen, GraduationCap, CheckCircle2, AlertCircle, Trash2
+  Plus, BookOpen, GraduationCap, CheckCircle2, AlertCircle
 } from "lucide-react";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1";
@@ -391,7 +392,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
           <tbody>{assignments.map(item=><tr key={item.id}>
             <td><b>{item.professor_name}</b></td><td>{item.course_code} · {item.course_name}</td>
             <td>{t("Semestri")} {item.semester_number}</td><td>{item.academic_year}</td>
-            <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/assignments/"+item.id,t("Të fshihet caktimi i pedagogut?"),t("Caktimi u fshi."))}><Trash2 size={13}/> {t("Fshi")}</button></td>
+            <td><ActionIconButton variant="delete" label={t("Fshi caktimin")} disabled={busy} onClick={()=>removeItem("/planning/assignments/"+item.id,t("Të fshihet caktimi i pedagogut?"),t("Caktimi u fshi."))} /></td>
           </tr>)}
           {!assignments.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka ende caktime pedagogësh.")}</td></tr>}</tbody>
         </table></div>
@@ -454,7 +455,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
               <td><span className="planning-room-label"><MapPin size={14}/>{item.room}</span></td>
               <td><span className={"planning-type-pill " + String(item.session_type || "").toLowerCase()}>{t(SESSION_TYPES.find(([value])=>value===item.session_type)?.[1] || item.session_type)}</span></td>
               <td><span className="planning-period-label">{item.academic_year}</span><small className="planning-period-detail">{t("Semestri")} {item.semester_number}</small></td>
-              {canManage && <td><button type="button" className="row-action-button danger" disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,t("Të hiqet kjo seancë nga orari?"),t("Seanca u hoq nga orari."))}><Trash2 size={13}/> {t("Hiq")}</button></td>}
+              {canManage && <td><ActionIconButton variant="delete" label={t("Hiq seancën")} disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,t("Të hiqet kjo seancë nga orari?"),t("Seanca u hoq nga orari."))} /></td>}
             </tr>)}</tbody>
           </table>
         </div> : <div className="planning-schedule-empty">
@@ -509,7 +510,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             <td>{t(EXAM_TYPES.find(([value])=>value===item.exam_type)?.[1] || item.exam_type)}</td>
             <td><span className={"status-pill " + (item.status==="PUBLISHED" ? "passed" : item.status==="CANCELLED" ? "failed" : "pending")}>{item.status==="PUBLISHED"?t("Publikuar"):item.status==="CANCELLED"?t("Anuluar"):t("Draft")}</span></td>
             {(canManage || isProfessor) && <td className="planning-actions">
-              {item.status==="DRAFT" && <button type="button" className="row-action-button" disabled={busy} onClick={()=>editExam(item)}>{t("Modifiko")}</button>}
+              {item.status==="DRAFT" && <ActionIconButton variant="edit" label={t("Modifiko provimin")} disabled={busy} onClick={()=>editExam(item)} />}
               {canManage && item.status==="DRAFT" && <button type="button" className="row-action-button" disabled={busy} onClick={()=>changeExamStatus(item.id,"PUBLISHED")}>{t("Publiko")}</button>}
               {canManage && item.status!=="CANCELLED" && <button type="button" className="row-action-button danger" disabled={busy} onClick={()=>changeExamStatus(item.id,"CANCELLED")}>{t("Anulo")}</button>}
             </td>}

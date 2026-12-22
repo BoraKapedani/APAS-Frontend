@@ -4161,3 +4161,85 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 @media(max-width:1050px){.security-monitoring-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.security-monitoring-toolbar{align-items:flex-start;flex-direction:column}.security-monitoring-filters{grid-template-columns:1fr}.security-monitoring-panel{padding:14px 12px}.security-monitoring-panel-heading{align-items:flex-start}.security-monitoring-metrics{gap:9px}}
 @media(max-width:420px){.security-monitoring-metrics{grid-template-columns:1fr}.security-monitoring-toolbar h2{font-size:19px}}
+
+
+/* Optional MFA controls in account settings */
+.settings-mfa-panel{
+  display:grid;
+  gap:12px;
+  padding:15px;
+  border:1px solid #2C4B68;
+  border-radius:12px;
+  background:linear-gradient(145deg,#13283E 0%,#101D30 100%);
+}
+.settings-mfa-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.settings-mfa-heading>div{display:grid;gap:5px;min-width:0}
+.settings-mfa-heading strong,
+.settings-mfa-recovery>strong{color:#EAF2FC;font-size:12px;font-weight:750}
+.settings-mfa-heading p,
+.settings-mfa-intro p,
+.settings-mfa-form p,
+.settings-mfa-setup>p,
+.settings-mfa-recovery p,
+.settings-mfa-note{
+  margin:0;color:#91A6BF;font-size:10px;line-height:1.6
+}
+.settings-neutral-pill{
+  display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:0 9px;
+  border:1px solid #52627A;border-radius:20px;background:#26364A;color:#C0CCDA;
+  font-size:9px;font-weight:750;white-space:nowrap
+}
+.settings-mfa-intro{display:grid;gap:12px}
+.settings-mfa-form{display:grid;gap:9px;max-width:440px}
+.settings-mfa-form label,
+.settings-mfa-setup>label{color:#A9BCD2;font-size:10px;font-weight:700}
+.settings-mfa-input{
+  width:100%;min-height:39px;padding:9px 11px;border:1px solid #344D6B;border-radius:8px;
+  outline:none;background:#0D192A;color:#EAF2FC;font:inherit;font-size:12px
+}
+.settings-mfa-input:focus{border-color:#6CA6E9;box-shadow:0 0 0 3px #6CA6E91C}
+.settings-mfa-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:3px}
+.settings-mfa-setup{display:grid;justify-items:start;gap:10px}
+.settings-mfa-qr{
+  display:grid;place-items:center;width:164px;height:164px;padding:9px;border-radius:10px;
+  background:#fff;border:1px solid #DCE5EF
+}
+.settings-mfa-qr img{display:block;width:100%;height:100%;object-fit:contain}
+.settings-mfa-setup>code{
+  display:block;max-width:100%;padding:9px 11px;border:1px solid #344D6B;border-radius:8px;
+  background:#0D192A;color:#CDE2FA;font-size:11px;overflow-wrap:anywhere;letter-spacing:1px
+}
+.settings-mfa-count{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #263B53;border-bottom:1px solid #263B53}
+.settings-mfa-count span{color:#91A6BF;font-size:10px}
+.settings-mfa-count strong{color:#EAF2FC;font-size:12px}
+.settings-mfa-recovery{display:grid;gap:10px;padding-top:12px;border-top:1px solid #29415C}
+.settings-mfa-recovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.settings-mfa-recovery-grid code{padding:8px;border:1px solid #344D6B;border-radius:7px;background:#0D192A;color:#D7E8FA;text-align:center;font-size:10px}
+.settings-mfa-panel .success-message{margin:0;background:#12352F;border:1px solid #285B4B;color:#9BE0C2}
+:root[data-theme="light"] .settings-mfa-panel{background:#F6F9FD;border-color:#D8E3EF}
+:root[data-theme="light"] .settings-mfa-heading strong,
+:root[data-theme="light"] .settings-mfa-recovery>strong,
+:root[data-theme="light"] .settings-mfa-count strong{color:#294666}
+:root[data-theme="light"] .settings-mfa-heading p,
+:root[data-theme="light"] .settings-mfa-intro p,
+:root[data-theme="light"] .settings-mfa-form p,
+:root[data-theme="light"] .settings-mfa-setup>p,
+:root[data-theme="light"] .settings-mfa-recovery p,
+:root[data-theme="light"] .settings-mfa-note,
+:root[data-theme="light"] .settings-mfa-count span{color:#71859C}
+:root[data-theme="light"] .settings-mfa-input,
+:root[data-theme="light"] .settings-mfa-setup>code,
+:root[data-theme="light"] .settings-mfa-recovery-grid code{background:#fff;border-color:#D8E3EF;color:#294666}
+:root[data-theme="light"] .settings-mfa-count,
+:root[data-theme="light"] .settings-mfa-recovery{border-color:#D8E3EF}
+@media(max-width:620px){
+  .settings-mfa-panel{padding:12px}
+  .settings-mfa-recovery-grid{grid-template-columns:1fr}
+  .settings-mfa-actions{align-items:stretch}
+  .settings-mfa-actions button{flex:1 1 100%}
+}

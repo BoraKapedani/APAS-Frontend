@@ -354,7 +354,7 @@ export default function AcademicPlanning({ token, role, view }) {
           <Field label="Pedagogu">
             <select required value={assignmentForm.professor_id} onChange={e=>setAssignmentForm({ professor_id:e.target.value, course_id:"", semester_id:"" })}>
               <option value="">{options.professors.length ? "Zgjidh pedagogun" : "Nuk u gjet pedagog aktiv"}</option>
-              {options.professors.map(item=><option key={item.id} value={item.id}>{item.full_name} · {item.department_name}</option>)}
+              {options.professors.map(item=><option key={item.id} value={item.id}>{item.full_name}</option>)}
             </select>
           </Field>
           <Field label="Lënda">

@@ -2555,3 +2555,331 @@ footer{
   .announcement-card-top{align-items:flex-start;flex-direction:column}
   .announcement-card time{white-space:normal}
 }
+
+
+/* Account settings — refined APAS settings workspace */
+.account-settings-page{
+  display:grid;
+  gap:20px;
+  margin:30px 0 32px;
+}
+.settings-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:0 2px 3px;
+}
+.settings-toolbar .eyebrow{
+  display:block;
+  margin-bottom:9px;
+  color:#7EA9E8;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.55px;
+}
+.settings-toolbar h2{
+  margin:0 0 9px;
+  color:#F1F5FB;
+  font-size:clamp(27px,2.25vw,34px);
+  font-weight:800;
+  line-height:1.12;
+  letter-spacing:-1.15px;
+}
+.settings-toolbar p{
+  max-width:760px;
+  margin:0;
+  color:#91A3BA;
+  font-size:13px;
+  line-height:1.65;
+}
+.settings-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);
+  align-items:start;
+  gap:16px;
+}
+.settings-account-card,
+.settings-preferences-card,
+.settings-security-card{
+  display:grid;
+  gap:19px;
+  min-width:0;
+  padding:22px;
+  border-color:#2A3E59;
+  background:linear-gradient(150deg,#142238 0%,#111D30 100%);
+  box-shadow:0 10px 28px #02081724;
+}
+.settings-section-heading{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding-bottom:15px;
+  border-bottom:1px solid #293D57;
+}
+.settings-heading-icon{
+  display:grid;
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  place-items:center;
+  border:1px solid #2E527B;
+  border-radius:12px;
+  background:#1A3555;
+  color:#80B4FF;
+}
+.settings-heading-icon.security{
+  border-color:#326B61;
+  background:#173B36;
+  color:#91D7C3;
+}
+.settings-section-heading .eyebrow{
+  display:block;
+  margin:0 0 5px;
+  color:#7EA9E8;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1.3px;
+}
+.settings-section-heading h3{
+  margin:0 0 5px;
+  color:#EDF4FE;
+  font-size:16px;
+  font-weight:750;
+  letter-spacing:-.2px;
+}
+.settings-section-heading p{
+  margin:0;
+  color:#8FA4BF;
+  font-size:10px;
+  line-height:1.55;
+}
+.settings-identity{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.settings-avatar{
+  display:grid;
+  width:60px;
+  height:60px;
+  flex:0 0 60px;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid #31547E;
+  border-radius:17px;
+  background:#1A3555;
+  color:#D9EAFE;
+  font-size:18px;
+  font-weight:800;
+}
+.settings-avatar>span{
+  display:grid;
+  width:100%;
+  height:100%;
+  place-items:center;
+  font-size:27px;
+}
+.settings-identity h4{
+  margin:0 0 4px;
+  color:#F1F5FB;
+  font-size:16px;
+  font-weight:750;
+}
+.settings-identity p{
+  margin:0 0 7px;
+  color:#91A8C4;
+  font-size:10px;
+}
+.settings-status{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:#90D8B9;
+  font-size:9px;
+  font-weight:700;
+}
+.settings-status i,
+.settings-security-info>div>span i{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#4BC18A;
+  box-shadow:0 0 0 3px #4BC18A20;
+}
+.settings-details{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px 14px;
+  padding:17px;
+  border:1px solid #293D57;
+  border-radius:11px;
+  background:#101B2D;
+}
+.settings-details>div{min-width:0}
+.settings-details span{
+  display:block;
+  margin-bottom:6px;
+  color:#8298B4;
+  font-size:9px;
+  font-weight:650;
+}
+.settings-details strong{
+  display:block;
+  overflow-wrap:anywhere;
+  color:#DCE7F5;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.45;
+}
+.settings-details .settings-detail-wide{grid-column:1/-1}
+.settings-card-actions{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.settings-card-actions .primary-action{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:39px;
+  padding:9px 14px;
+  border-radius:9px;
+  font-size:10px;
+}
+.settings-card-actions>span{
+  color:#8195AF;
+  font-size:9px;
+}
+.settings-preferences-card{gap:15px}
+.settings-preference-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 0;
+  border-bottom:1px solid #263750;
+}
+.settings-preference-row:last-of-type{border-bottom:0;padding-bottom:3px}
+.settings-preference-icon{
+  display:grid;
+  width:36px;
+  height:36px;
+  flex:0 0 36px;
+  place-items:center;
+  border:1px solid #304764;
+  border-radius:10px;
+  background:#172A43;
+  color:#82B4F5;
+}
+.settings-preference-row>div{
+  display:grid;
+  flex:1;
+  gap:4px;
+  min-width:0;
+}
+.settings-preference-row>div strong{
+  color:#DCE7F5;
+  font-size:11px;
+  font-weight:700;
+}
+.settings-preference-row>div small{
+  color:#8298B4;
+  font-size:9px;
+  line-height:1.45;
+}
+.settings-value-pill{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:26px;
+  padding:0 8px;
+  border:1px solid #285B4B;
+  border-radius:20px;
+  background:#12352F;
+  color:#9BE0C2;
+  font-size:9px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.settings-information-note{
+  margin:0;
+  padding:11px 12px;
+  border:1px solid #30445F;
+  border-radius:9px;
+  background:#101B2D;
+  color:#849AB5;
+  font-size:9px;
+  line-height:1.65;
+}
+.settings-security-card{grid-column:2}
+.settings-security-info{
+  padding:15px;
+  border:1px solid #293D57;
+  border-radius:11px;
+  background:#101B2D;
+}
+.settings-security-info>div{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.settings-security-info>div>strong{
+  color:#E2ECF8;
+  font-size:11px;
+}
+.settings-security-info>div>span{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:#90D8B9;
+  font-size:9px;
+  font-weight:750;
+}
+.settings-security-info p{
+  margin:11px 0 0;
+  color:#91A3BA;
+  font-size:10px;
+  line-height:1.7;
+}
+.settings-logout-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  justify-self:start;
+  gap:8px;
+  min-height:39px;
+  padding:9px 14px;
+  border:1px solid #70404B;
+  border-radius:9px;
+  background:#301D28;
+  color:#F2B6C0;
+  font:inherit;
+  font-size:10px;
+  font-weight:750;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease;
+}
+.settings-logout-button:hover{
+  border-color:#A45866;
+  background:#3B2430;
+}
+@media(max-width:900px){
+  .settings-layout{grid-template-columns:1fr}
+  .settings-security-card{grid-column:auto}
+}
+@media(max-width:620px){
+  .account-settings-page{margin:22px 0 26px;gap:15px}
+  .settings-toolbar h2{font-size:27px}
+  .settings-toolbar p{font-size:12px}
+  .settings-account-card,.settings-preferences-card,.settings-security-card{padding:17px 14px;gap:15px}
+  .settings-details{grid-template-columns:1fr;gap:13px;padding:14px}
+  .settings-details .settings-detail-wide{grid-column:auto}
+  .settings-card-actions{align-items:stretch;flex-direction:column}
+  .settings-card-actions .primary-action{width:100%}
+  .settings-preference-row{align-items:flex-start;flex-wrap:wrap}
+  .settings-value-pill{margin-left:48px}
+}

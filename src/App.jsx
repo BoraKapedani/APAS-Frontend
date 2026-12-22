@@ -845,8 +845,11 @@ export default function App() {
       : selectedEnrollmentStudent?.program_id;
     return !targetProgram || item.program_id === targetProgram;
   });
+  const selectedCourseAcademicTerm = selectedEnrollmentCourse
+    ? ((selectedEnrollmentCourse.semester_number - 1) % 2) + 1
+    : null;
   const availableEnrollmentSemesters = adminSemesters.filter(item =>
-    !selectedEnrollmentCourse || item.number === selectedEnrollmentCourse.semester_number
+    !selectedEnrollmentCourse || item.number === selectedCourseAcademicTerm
   );
   const adminFilteredEnrollments = adminEnrollments.filter(item => {
     const q = adminSearch.trim().toLowerCase();

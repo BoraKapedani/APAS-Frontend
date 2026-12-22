@@ -1,10 +1,12 @@
 import React from "react";
-import { Pencil, Trash2, Plus } from "lucide-react";
+import { Pencil, Trash2, Plus, UserX, UserCheck } from "lucide-react";
 
 const ICONS = {
   edit: Pencil,
   delete: Trash2,
-  add: Plus
+  add: Plus,
+  deactivate: UserX,
+  activate: UserCheck
 };
 
 export default function ActionIconButton({

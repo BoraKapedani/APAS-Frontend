@@ -164,6 +164,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [dataError, setDataError] = useState("");
   const [announcements, setAnnouncements] = useState([]);
+  const [announcementCourses, setAnnouncementCourses] = useState([]);
   const [announcementBusy, setAnnouncementBusy] = useState(false);
   const [announcementError, setAnnouncementError] = useState("");
   const [announcementMessage, setAnnouncementMessage] = useState("");
@@ -182,6 +183,11 @@ export default function App() {
     setAccountProfile(null);
     setProfessorAssignments([]);
     setDirectorDashboard(null);
+    setAnnouncements([]);
+    setAnnouncementCourses([]);
+    setAnnouncementForm({ title: "", body: "", course_id: "", priority: "NORMAL" });
+    setAnnouncementError("");
+    setAnnouncementMessage("");
     setProfessorCourseFilter("all");
     setGradeForm({ enrollment_id: "", value: "10", grade_id: null });
     setAdminEnrollments([]);
@@ -312,9 +318,39 @@ export default function App() {
     }
   }, [token]);
 
+  const loadAnnouncementCourses = useCallback(async () => {
+    try {
+      const items = await apiRequest("/announcements/options/courses", token);
+      const availableCourses = items || [];
+      setAnnouncementCourses(availableCourses);
+
+      const roleName = typeof user?.role === "string" ? user.role : user?.role?.name;
+      if (roleName === "Professor" && availableCourses.length) {
+        setAnnouncementForm(current => ({
+          ...current,
+          course_id: availableCourses.some(item => String(item.id) === current.course_id)
+            ? current.course_id
+            : String(availableCourses[0].id)
+        }));
+      }
+    } catch (err) {
+      setAnnouncementCourses([]);
+      setAnnouncementError(err.message || "Nuk u ngarkuan lëndët për njoftim.");
+    }
+  }, [token, user]);
+
   useEffect(() => {
-    if (token && activePage === "Njoftimet") loadAnnouncements();
-  }, [token, activePage, loadAnnouncements]);
+    if (!token || activePage !== "Njoftimet") return;
+
+    loadAnnouncements();
+
+    const roleName = typeof user?.role === "string" ? user.role : user?.role?.name;
+    if (["Professor", "Administrator", "AcademicDirector"].includes(roleName)) {
+      loadAnnouncementCourses();
+    } else {
+      setAnnouncementCourses([]);
+    }
+  }, [token, activePage, user, loadAnnouncements, loadAnnouncementCourses]);
 
 
   async function publishAnnouncement(event) {
@@ -1071,23 +1107,30 @@ export default function App() {
       </section>}
       {activePage === "Njoftimet" && <section className="announcements-page">
         {(isProfessor || isAdmin || isDirector) && <form className="panel announcement-compose" onSubmit={publishAnnouncement}>
-          <div className="panel-title"><Bell/><div><h2>Publiko njoftim</h2><p>{isProfessor ? "Njofto studentët e lëndëve ku je caktuar." : "Publiko një njoftim të përgjithshëm ose për një lëndë."}</p></div></div>
-          {announcementError && <div className="form-error" role="alert">{announcementError}</div>}
+          <div className="panel-title"><Bell/><div><h2>Publiko njoftim</h2><p>{isProfessor ? "Njofto studentët e regjistruar në lëndët që të janë caktuar." : "Publiko një njoftim të përgjithshëm ose për një lëndë."}</p></div></div>
           {announcementMessage && <div className="success-message" role="status">{announcementMessage}</div>}
           <label>Titulli<input required minLength="4" maxLength="180" value={announcementForm.title} onChange={e=>setAnnouncementForm(v=>({...v,title:e.target.value}))} placeholder="Titulli i njoftimit"/></label>
           <label>Mesazhi<textarea required minLength="5" maxLength="4000" rows="4" value={announcementForm.body} onChange={e=>setAnnouncementForm(v=>({...v,body:e.target.value}))} placeholder="Shkruaj informacionin që duhet të marrin studentët."/></label>
           <div className="announcement-form-row">
-            <label>Lënda<select value={announcementForm.course_id} onChange={e=>setAnnouncementForm(v=>({...v,course_id:e.target.value}))}><option value="">Njoftim i përgjithshëm</option>{(isProfessor ? professorAssignments : adminCourses).map(item=><option key={item.course_id || item.id} value={item.course_id || item.id}>{item.course_name || item.name || item.course_code}</option>)}</select></label>
+            <label>Lënda<select required={isProfessor} value={announcementForm.course_id} onChange={e=>setAnnouncementForm(v=>({...v,course_id:e.target.value}))}>
+              {isProfessor
+                ? <option value="" disabled>Zgjidh lëndën ku je caktuar</option>
+                : <option value="">Njoftim i përgjithshëm</option>}
+              {announcementCourses.map(item=><option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}
+            </select></label>
             <label>Rëndësia<select value={announcementForm.priority} onChange={e=>setAnnouncementForm(v=>({...v,priority:e.target.value}))}><option value="NORMAL">Normal</option><option value="IMPORTANT">I rëndësishëm</option></select></label>
           </div>
-          <button className="primary-action" type="submit" disabled={announcementBusy}>{announcementBusy?"Duke publikuar...":"Publiko njoftimin"}</button>
+          {isProfessor && !announcementCourses.length && <p className="admin-table-note">Nuk ke ende lëndë të caktuara për publikimin e njoftimeve.</p>}
+          <button className="primary-action" type="submit" disabled={announcementBusy || (isProfessor && !announcementCourses.length)}>{announcementBusy?"Duke publikuar...":"Publiko njoftimin"}</button>
         </form>}
+        {announcementError && <div className="form-error" role="alert">{announcementError}</div>}
         <div className="announcement-list-heading"><div><span className="eyebrow">QENDRA AKADEMIKE</span><h2>Njoftimet akademike</h2><p>{announcements.length} njoftime të disponueshme për llogarinë tënde</p></div><button className="refresh-button" onClick={loadAnnouncements} disabled={announcementBusy}><RefreshCw size={14}/> {announcementBusy?"Duke rifreskuar...":"Rifresko"}</button></div>
         <div className="announcement-list">{announcements.map(item=><article className="panel announcement-card" key={item.id}>
           <div className="announcement-card-top"><span className={item.priority==="IMPORTANT"?"announcement-priority important":"announcement-priority"}>{item.priority==="IMPORTANT"?"I RËNDËSISHËM":"NJOFTIM"}</span><time>{new Date(item.published_at).toLocaleString("sq-AL",{dateStyle:"medium",timeStyle:"short"})}</time></div>
           <h3>{item.title}</h3><p>{item.body}</p><div className="announcement-meta"><span><BookOpen size={14}/>{item.course_name || "Njoftim i përgjithshëm"}</span><span><CircleUserRound size={14}/>{item.author_name}</span></div>
         </article>)}
-        {!announcements.length && <div className="panel announcement-empty"><Bell size={28}/><h3>Nuk ka ende njoftime</h3><p>Njoftimet e reja do të shfaqen këtu sapo të publikohen.</p></div>}</div>
+        {announcementBusy && !announcements.length && <div className="panel announcement-empty"><RefreshCw size={24}/><h3>Duke ngarkuar njoftimet...</h3></div>}
+        {!announcementBusy && !announcementError && !announcements.length && <div className="panel announcement-empty"><Bell size={28}/><h3>Nuk ka ende njoftime</h3><p>Njoftimet e reja do të shfaqen këtu sapo të publikohen.</p></div>}</div>
       </section>}
       {avatarPickerOpen && <div className="modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setAvatarPickerOpen(false);}}>
         <section className="modal-card avatar-picker-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title">

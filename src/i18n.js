@@ -24,6 +24,7 @@ const EN = {
   "Ruaj fjalëkalimin dhe vazhdo": "Save password and continue",
   "Importo studentët nga CSV": "Import students from CSV",
   "Shkarko modelin CSV": "Download CSV template",
+  "Ndryshimi i fjalëkalimit në pritje": "First password change pending",
   "Importo studentët": "Import students",
   "Duke importuar...": "Importing...",
   "PËRSHËNDETJE": "WELCOME",

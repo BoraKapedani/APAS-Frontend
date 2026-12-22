@@ -3837,3 +3837,131 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
     background:#C4D2E2;
   }
 }
+
+
+/* Shared icon-only actions used consistently across APAS tables and modules. */
+.row-actions {
+  align-items: center;
+  gap: 8px;
+}
+.planning-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.icon-action-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(125, 157, 198, 0.28);
+  border-radius: 11px;
+  background: linear-gradient(145deg, rgba(35, 56, 83, 0.88), rgba(20, 35, 55, 0.92));
+  color: #a9c9f3;
+  cursor: pointer;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.12);
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.icon-action-button--edit:hover:not(:disabled) {
+  color: #d4e7ff;
+  border-color: rgba(82, 155, 245, 0.72);
+  background: linear-gradient(145deg, rgba(39, 102, 174, 0.45), rgba(27, 65, 111, 0.48));
+  box-shadow: 0 7px 18px rgba(35, 112, 202, 0.2);
+  transform: translateY(-1px);
+}
+.icon-action-button--delete {
+  color: #f0a7b1;
+  border-color: rgba(207, 104, 121, 0.3);
+  background: linear-gradient(145deg, rgba(101, 47, 60, 0.35), rgba(62, 31, 42, 0.55));
+}
+.icon-action-button--delete:hover:not(:disabled) {
+  color: #ffe0e4;
+  border-color: rgba(230, 105, 126, 0.78);
+  background: linear-gradient(145deg, rgba(151, 57, 76, 0.62), rgba(95, 36, 51, 0.7));
+  box-shadow: 0 7px 18px rgba(174, 55, 76, 0.2);
+  transform: translateY(-1px);
+}
+.icon-action-button--add {
+  color: #91dfbf;
+  border-color: rgba(73, 174, 132, 0.34);
+  background: linear-gradient(145deg, rgba(31, 91, 70, 0.42), rgba(22, 59, 51, 0.62));
+}
+.icon-action-button--add:hover:not(:disabled) {
+  color: #d8ffed;
+  border-color: rgba(76, 194, 143, 0.72);
+  background: linear-gradient(145deg, rgba(34, 132, 91, 0.52), rgba(24, 81, 65, 0.72));
+  box-shadow: 0 7px 18px rgba(36, 153, 108, 0.18);
+  transform: translateY(-1px);
+}
+.icon-action-button:focus-visible {
+  outline: 3px solid rgba(80, 155, 245, 0.42);
+  outline-offset: 2px;
+}
+.icon-action-button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+.row-actions .icon-action-button,
+.table-scroll .row-actions .icon-action-button,
+.planning-actions .icon-action-button,
+.professor-student-table .icon-action-button {
+  padding: 0;
+  font-size: initial;
+}
+:root[data-theme="light"] .icon-action-button {
+  color: #315f98;
+  border-color: #d7e3f1;
+  background: linear-gradient(145deg, #ffffff, #f0f5fb);
+  box-shadow: 0 2px 7px rgba(35, 63, 96, 0.08);
+}
+:root[data-theme="light"] .icon-action-button--edit:hover:not(:disabled) {
+  color: #174f91;
+  border-color: #8bb8ec;
+  background: linear-gradient(145deg, #edf6ff, #e1efff);
+  box-shadow: 0 7px 17px rgba(49, 105, 170, 0.14);
+}
+:root[data-theme="light"] .icon-action-button--delete {
+  color: #b64a5a;
+  border-color: #f0cdd2;
+  background: linear-gradient(145deg, #fffafa, #fff0f2);
+}
+:root[data-theme="light"] .icon-action-button--delete:hover:not(:disabled) {
+  color: #9f273a;
+  border-color: #e6a1ac;
+  background: linear-gradient(145deg, #fff0f2, #ffe3e8);
+}
+:root[data-theme="light"] .icon-action-button--add {
+  color: #237a59;
+  border-color: #c4e8d8;
+  background: linear-gradient(145deg, #f7fffb, #e8f8f0);
+}
+:root[data-theme="light"] .icon-action-button--add:hover:not(:disabled) {
+  color: #176243;
+  border-color: #91d2b4;
+  background: linear-gradient(145deg, #eafff4, #d9f5e8);
+}
+@media (max-width: 760px) {
+  .icon-action-button {
+    flex-basis: 34px;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .row-actions,
+  .planning-actions {
+    gap: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-action-button {
+    transition: none;
+  }
+}

@@ -452,7 +452,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
           <tbody>{assignments.map(item=><tr key={item.id}>
             <td><b>{item.professor_name}</b></td><td>{item.course_code} · {item.course_name}</td>
             <td>{t("Semestri")} {item.semester_number}</td><td>{item.academic_year}</td>
-            <td><ActionIconButton variant="delete" label={t("Fshi caktimin")} disabled={busy} onClick={()=>removeItem("/planning/assignments/"+item.id,t("Të fshihet caktimi i pedagogut?"),t("Caktimi u fshi."))} /></td>
+            <td><ActionIconButton variant="delete" label={t(item.has_linked_records ? "Caktimi nuk mund të fshihet sepse ka të dhëna historike" : "Fshi caktimin")} disabled={busy || item.has_linked_records} onClick={()=>removeItem("/planning/assignments/"+item.id,t("Të fshihet caktimi i pedagogut?"),t("Caktimi u fshi."))} /></td>
           </tr>)}
           {!assignments.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka ende caktime pedagogësh.")}</td></tr>}</tbody>
         </table></div>

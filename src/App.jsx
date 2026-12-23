@@ -229,6 +229,7 @@ export default function App() {
   const [performance, setPerformance] = useState([]);
   const [grades, setGrades] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
+  const [upcomingExams, setUpcomingExams] = useState([]);
   const [studentProfile, setStudentProfile] = useState(null);
   const [accountProfile, setAccountProfile] = useState(null);
   const [profilePhotoPreview, setProfilePhotoPreview] = useState("");
@@ -482,13 +483,16 @@ export default function App() {
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
         setActivePage(["Dashboard", "Notat e Mia", "Historiku im Akademik", "Dokumentet e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Analiza Akademike", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
-        const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
+        const now = new Date();
+        const fromDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+        const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData, examData] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/progress", activeToken),
           apiRequest("/students/me/semester-performance", activeToken),
           fetchAllStudentGrades(activeToken),
           apiRequest("/students/me/enrollments", activeToken),
-          apiRequest("/students/me/profile", activeToken)
+          apiRequest("/students/me/profile", activeToken),
+          apiRequest("/planning/exams?from_date=" + fromDate, activeToken).catch(() => [])
         ]);
         setSummary(academicSummary);
         setProgramProgress(progressData);
@@ -496,6 +500,7 @@ export default function App() {
         setGrades(gradeData || []);
         setEnrollments(enrollmentData.enrollments || []);
         setStudentProfile(profileData);
+        setUpcomingExams(Array.isArray(examData) ? examData : []);
       } else if (roleName === "Professor") {
         const savedPage = sessionStorage.getItem("apas_active_page");
         setActivePage(["Lëndët e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet"].includes(savedPage) ? savedPage : "Lëndët e Mia");
@@ -2101,6 +2106,10 @@ export default function App() {
         <article className="panel"><div className="panel-title"><ChartNoAxesCombined/><div><h2>{t("Shpërndarja e notave")}</h2><p>{t("Numri i notave sipas vlerës")}</p></div></div>
           <div className="distribution">{gradeDistribution.length ? <><div className="donut"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={gradeDistribution} dataKey="value" innerRadius="62%" outerRadius="88%" paddingAngle={3}>{gradeDistribution.map(g=><Cell key={g.name} fill={g.color}/>)}</Pie><Tooltip contentStyle={{background:"#17263C",border:"1px solid #304764",borderRadius:10,color:"#E6EDF7",boxShadow:"0 10px 30px #0005"}} labelStyle={{color:"#E6EDF7"}} itemStyle={{color:"#BFDBFE"}}/></PieChart></ResponsiveContainer><b>{grades.length}<small>{t("Nota")}</small></b></div><div className="legend">{gradeDistribution.map(g=><span key={g.name}><i style={{background:g.color}}/>{g.name} · {g.value}</span>)}</div></>:<div className="empty-chart">{t("Notat do të shfaqen këtu pasi të regjistrohen.")}</div>}</div>
         </article>
+      </section>
+      <section className="panel upcoming-exams-panel">
+        <div className="panel-title"><CalendarDays/><div><h2>{t("Provimet e ardhshme")}</h2><p>{t("Provimet e publikuara për lëndët ku je i regjistruar")}</p></div></div>
+        {upcomingExams.length ? <div className="table-scroll"><table><thead><tr><th>{t("Data")}</th><th>{t("Lënda")}</th><th>{t("Lloji")}</th><th>{t("Ora")}</th><th>{t("Salla")}</th></tr></thead><tbody>{upcomingExams.slice(0, 6).map(exam => <tr key={exam.id}><td><b>{new Date(exam.exam_date + "T00:00:00").toLocaleDateString(language === "en" ? "en-GB" : "sq-AL")}</b></td><td><b>{exam.course_name}</b><small>{exam.course_code}</small></td><td>{({ MIDTERM: t("Parcial"), FINAL: t("Final"), MAKEUP: t("Riprovim"), OTHER: t("Tjetër") })[exam.exam_type] || exam.exam_type}</td><td>{String(exam.start_time || "").slice(0, 5)}–{String(exam.end_time || "").slice(0, 5)}</td><td>{exam.room}</td></tr>)}</tbody></table></div> : <div className="empty-chart">{t("Nuk ka provime të ardhshme të publikuara.")}</div>}
       </section>
       <section className="bottom">
         <article className="panel program-progress-panel"><div className="panel-title"><Target/><div><h2>{t("Progresi drejt përfundimit")}</h2><p>{programProgress?.program_name || "Programi i studimit"} · {programProgress?.degree_level || ""}</p></div></div>

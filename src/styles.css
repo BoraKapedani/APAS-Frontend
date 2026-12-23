@@ -4334,3 +4334,54 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 .documents-empty strong{color:var(--text-color,inherit);font-size:13px}
 .documents-empty span{font-size:11px}
 @media(max-width:760px){.documents-intro{align-items:flex-start;flex-direction:column}.documents-form{grid-template-columns:1fr}.document-row{align-items:flex-start;flex-wrap:wrap}.document-main{flex-basis:calc(100% - 60px)}.document-actions{width:100%;justify-content:flex-end}}
+
+
+/* Student dashboard layout containment and responsive refinements */
+.upcoming-exams-panel{
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  margin:0 0 14px;
+  overflow:hidden;
+}
+.upcoming-exams-panel .panel-title,
+.program-progress-panel .panel-title,
+.facts .panel-title,
+.grades .panel-title{min-width:0}
+.upcoming-exams-panel .panel-title>div{min-width:0}
+.upcoming-exams-panel .panel-title h2,
+.upcoming-exams-panel .panel-title p{overflow-wrap:anywhere}
+.upcoming-exams-panel .table-scroll{
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+}
+.upcoming-exams-panel table{min-width:560px}
+.program-progress-panel,
+.facts,
+.grades{min-width:0;max-width:100%}
+.program-progress-panel .progress-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.program-progress-panel .progress-stats span{min-width:0;overflow-wrap:anywhere}
+.program-progress-panel .progress-stats b{flex:0 0 auto}
+.program-progress-panel .table-scroll{width:100%;max-width:100%;overflow-x:auto}
+.program-progress-panel table{min-width:560px}
+.facts>p{gap:12px;align-items:flex-start}
+.facts>p b{text-align:right;overflow-wrap:anywhere}
+.grades .table-scroll{width:100%;max-width:100%;overflow-x:auto}
+@media(max-width:900px){
+  .program-progress-panel .progress-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .upcoming-exams-panel{padding:16px 13px}
+  .upcoming-exams-panel table{min-width:520px}
+  .program-progress-panel .progress-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .program-progress-panel .progress-stats span{padding:8px}
+}
+@media(max-width:420px){
+  .program-progress-panel .progress-stats{grid-template-columns:minmax(0,1fr)}
+  .program-progress-panel .progress>div:last-child{max-width:100%;min-width:0}
+  .program-progress-panel .ring{flex:0 0 82px}
+  .upcoming-exams-panel table{min-width:500px}
+}

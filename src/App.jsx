@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import AcademicPlanning from "./components/AcademicPlanning";
+import AcademicHistory from "./pages/AcademicHistory/AcademicHistory";
 import ActionIconButton from "./components/ActionIconButton";
 import { translate } from "./i18n";
 import {
@@ -450,7 +451,7 @@ export default function App() {
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Regjistrimet", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
+        setActivePage(["Regjistrimet", "Historiku Akademik", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
         const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           apiRequest("/students?limit=100", activeToken),
@@ -505,7 +506,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "AcademicDirector") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Analiza Departamentale", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Analiza Departamentale");
+        setActivePage(["Analiza Departamentale", "Historiku Akademik", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet"].includes(savedPage) ? savedPage : "Analiza Departamentale");
         const dashboard = await apiRequest("/academic-director/dashboard", activeToken);
         setDirectorDashboard(dashboard);
         setDirectorFilters({ academic_year_id: "all", semester_id: "all", program_id: "all" });
@@ -1379,7 +1380,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">{t("MENUJA")}</div>
-      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{t(label)}</span></a>)}</nav>
+      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Historiku Akademik", GraduationCap], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Historiku Akademik", GraduationCap], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{t(label)}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <button type="button" className={activePage==="Cilësimet"?"nav-item active":"nav-item"} onClick={()=>setActivePage("Cilësimet")}><Settings size={18}/><span>{t("Cilësimet")}</span></button>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>{t("Dil")}</button>
@@ -1396,6 +1397,7 @@ export default function App() {
         role={isAdmin ? "Administrator" : isProfessor ? "Professor" : isDirector ? "AcademicDirector" : "Student"}
         view={activePage}
       />}
+      {(isAdmin || isDirector) && activePage === "Historiku Akademik" && <AcademicHistory token={token} students={adminStudents} programs={adminPrograms} language={language} />}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
         <div className="admin-enrollment-heading"><div><h2>{t("Llogaritë e përdoruesve")}</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>{t("+ Përdorues i ri")}</button></div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import AcademicPlanning from "./components/AcademicPlanning";
 import AcademicHistory from "./pages/AcademicHistory/AcademicHistory";
+import MyAcademicHistory from "./pages/AcademicHistory/MyAcademicHistory";
 import ActionIconButton from "./components/ActionIconButton";
 import { translate } from "./i18n";
 import {
@@ -16,7 +17,7 @@ import {
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1";
 const nav = [
-  ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen],
+  ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen], ["Historiku im Akademik", GraduationCap],
   ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList],
   ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined]
 ];
@@ -479,7 +480,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Dashboard", "Notat e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Analiza Akademike", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
+        setActivePage(["Dashboard", "Notat e Mia", "Historiku im Akademik", "Orari Mësimor", "Provimet", "Profili Im", "Analiza Akademike", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
         const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/progress", activeToken),
@@ -1398,6 +1399,7 @@ export default function App() {
         view={activePage}
       />}
       {isAdmin && activePage === "Historiku Akademik" && <AcademicHistory token={token} students={adminStudents} programs={adminPrograms} language={language} />}
+      {isStudent && activePage === "Historiku im Akademik" && <MyAcademicHistory token={token} />}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
         <div className="admin-enrollment-heading"><div><h2>{t("Llogaritë e përdoruesve")}</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>{t("+ Përdorues i ri")}</button></div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}

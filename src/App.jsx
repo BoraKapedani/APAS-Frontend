@@ -888,56 +888,43 @@ export default function App() {
     setEnrollmentMessage("");
     const role = userForm.role_name;
     try {
-      const created = await apiRequest("/users", token, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          full_name: userForm.full_name,
-          email: userForm.email,
-          password: userForm.password,
-          role_name: role
-        })
-      });
-      try {
-        if (role === "Student") {
-          await apiRequest("/students", token, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              user_id: created.id,
+      let created;
+      if (role === "Student" || role === "Professor") {
+        created = await apiRequest("/users/provision", token, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            full_name: userForm.full_name,
+            email: userForm.email,
+            role_name: role,
+            ...(role === "Student" ? {
               program_id: Number(userForm.program_id),
               student_number: userForm.student_number,
               enrollment_year: Number(userForm.enrollment_year)
-            })
-          });
-        } else if (role === "Professor") {
-          await apiRequest("/professors", token, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              user_id: created.id,
-              department_id: Number(userForm.department_id)
-            })
-          });
-        } else if (role === "AcademicDirector") {
+            } : { department_id: Number(userForm.department_id) })
+          })
+        });
+      } else {
+        created = await apiRequest("/users", token, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ full_name: userForm.full_name, email: userForm.email, role_name: role })
+        });
+        if (role === "AcademicDirector") {
           await apiRequest("/academic-directors", token, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              user_id: created.id,
-              department_id: Number(userForm.department_id)
-            })
+            body: JSON.stringify({ user_id: created.id, department_id: Number(userForm.department_id) })
           });
         }
-      } catch (profileError) {
-        setUserModalOpen(false);
-        setEnrollmentError("Llogaria u krijua (ID " + created.id + "), por profili akademik nuk u krijua: " + profileError.message + " . Rifresko listën dhe plotëso profilin për këtë përdorues.");
-        await loadDashboard(token);
-        return;
       }
       setUserModalOpen(false);
       setUserForm({ full_name: "", email: "", password: "", role_name: "Student", program_id: "", department_id: "", student_number: "", enrollment_year: "2026" });
-      setEnrollmentMessage("Përdoruesi dhe profili përkatës u krijuan me sukses.");
+      setEnrollmentMessage(
+        created.activation_url
+          ? "Llogaria u krijua dhe pret aktivizimin. Linku individual (i vlefshëm 24 orë): " + created.activation_url
+          : "Llogaria u krijua dhe pret aktivizimin. Dërgimi i email-it do të aktivizohet pas konfigurimit të shërbimit SMTP."
+      );
       await loadDashboard(token);
     } catch (err) {
       setEnrollmentError(err.message || "Nuk u krijua përdoruesi.");
@@ -1187,7 +1174,7 @@ export default function App() {
           <form onSubmit={saveUser}>
             <label>{t("Emri i plotë")}<input required minLength="2" maxLength="120" value={userForm.full_name} onChange={e=>setUserForm(v=>({...v,full_name:e.target.value}))} placeholder={t("Emër Mbiemër")}/></label>
             <label>Email<input required type="email" value={userForm.email} onChange={e=>setUserForm(v=>({...v,email:e.target.value}))} placeholder="email@universiteti.edu.al"/></label>
-            {!editingUser && <label>{t("Fjalëkalimi fillestar")}<input required type="password" minLength="12" maxLength="72" value={userForm.password} onChange={e=>setUserForm(v=>({...v,password:e.target.value}))} placeholder={t("Të paktën 12 karaktere")}/></label>}
+            
             <label>{t("Roli")}<select disabled={!!editingUser} value={userForm.role_name} onChange={e=>setUserForm(v=>({...v,role_name:e.target.value}))}><option value="Student">Student</option><option value="Professor">Professor</option><option value="AcademicDirector">{t("Drejtor Akademik")}</option><option value="Administrator">Administrator</option></select></label>
             {userForm.role_name==="Student" && <>
               <label>{t("Programi i studimit")}<select required value={userForm.program_id} onChange={e=>setUserForm(v=>({...v,program_id:e.target.value}))}><option value="">{t("Zgjidh programin")}</option>{adminPrograms.map(p=><option key={p.id} value={p.id}>{p.name} · {p.degree_level}</option>)}</select></label>
@@ -1195,7 +1182,7 @@ export default function App() {
               <label>{t("Viti i regjistrimit")}<input required type="number" min="1900" max="2100" value={userForm.enrollment_year} onChange={e=>setUserForm(v=>({...v,enrollment_year:e.target.value}))}/></label>
             </>}
             {(userForm.role_name==="Professor" || userForm.role_name==="AcademicDirector") && <label>{t("Departamenti")}<select required value={userForm.department_id} onChange={e=>setUserForm(v=>({...v,department_id:e.target.value}))}><option value="">{t("Zgjidh departamentin")}</option>{adminDepartments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
-            <p className="modal-hint">Për Student, Professor dhe Drejtor Akademik krijohet edhe profili përkatës. Fjalëkalimi duhet të ketë të paktën 12 karaktere.</p>
+            <p className="modal-hint">Llogaria krijohet joaktive. Përdoruesi vendos vetë fjalëkalimin përmes linkut individual të aktivizimit.</p>
             {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
             <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setUserModalOpen(false)} disabled={enrollmentBusy}>{t("Anulo")}</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":editingUser?t("Ruaj ndryshimet"):t("Krijo përdoruesin")}</button></div>
           </form>

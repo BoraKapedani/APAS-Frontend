@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import AcademicPlanning from "./components/AcademicPlanning";
 import AcademicHistory from "./pages/AcademicHistory/AcademicHistory";
 import MyAcademicHistory from "./pages/AcademicHistory/MyAcademicHistory";
+import StudentDocuments from "./pages/StudentDocuments/StudentDocuments";
 import ActionIconButton from "./components/ActionIconButton";
 import { translate } from "./i18n";
 import {
@@ -17,7 +18,7 @@ import {
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1";
 const nav = [
-  ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen], ["Historiku im Akademik", GraduationCap],
+  ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen], ["Historiku im Akademik", GraduationCap], ["Dokumentet e Mia", FileText],
   ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList],
   ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined]
 ];
@@ -452,7 +453,7 @@ export default function App() {
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Regjistrimet", "Historiku Akademik", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
+        setActivePage(["Regjistrimet", "Historiku Akademik", "Dokumentet e Studentëve", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
         const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           apiRequest("/students?limit=100", activeToken),
@@ -480,7 +481,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Dashboard", "Notat e Mia", "Historiku im Akademik", "Orari Mësimor", "Provimet", "Profili Im", "Analiza Akademike", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
+        setActivePage(["Dashboard", "Notat e Mia", "Historiku im Akademik", "Dokumentet e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Analiza Akademike", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
         const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/progress", activeToken),
@@ -1381,7 +1382,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">{t("MENUJA")}</div>
-      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Historiku Akademik", GraduationCap], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{t(label)}</span></a>)}</nav>
+      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Historiku Akademik", GraduationCap], ["Dokumentet e Studentëve", FileText], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{t(label)}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <button type="button" className={activePage==="Cilësimet"?"nav-item active":"nav-item"} onClick={()=>setActivePage("Cilësimet")}><Settings size={18}/><span>{t("Cilësimet")}</span></button>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>{t("Dil")}</button>
@@ -1400,6 +1401,8 @@ export default function App() {
       />}
       {isAdmin && activePage === "Historiku Akademik" && <AcademicHistory token={token} students={adminStudents} programs={adminPrograms} language={language} />}
       {isStudent && activePage === "Historiku im Akademik" && <MyAcademicHistory token={token} />}
+      {isAdmin && activePage === "Dokumentet e Studentëve" && <StudentDocuments token={token} isAdmin students={adminStudents} />}
+      {isStudent && activePage === "Dokumentet e Mia" && <StudentDocuments token={token} />}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
         <div className="admin-enrollment-heading"><div><h2>{t("Llogaritë e përdoruesve")}</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>{t("+ Përdorues i ri")}</button></div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}

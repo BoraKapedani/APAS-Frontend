@@ -4385,3 +4385,52 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
   .program-progress-panel .ring{flex:0 0 82px}
   .upcoming-exams-panel table{min-width:500px}
 }
+
+
+/* Student credit completion ring — accurate proportional progress */
+.program-progress-panel .ring{
+  position:relative;
+  display:grid;
+  place-items:center;
+  flex:0 0 108px;
+  width:108px;
+  height:108px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:conic-gradient(#3478d4 var(--completion,0%), #e8f0fc 0);
+  color:#1c3c63;
+  isolation:isolate;
+}
+.program-progress-panel .ring::before{
+  content:"";
+  position:absolute;
+  inset:9px;
+  z-index:-1;
+  border-radius:50%;
+  background:#fff;
+}
+.program-progress-panel .ring span{
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:1px;
+  font-size:24px;
+  line-height:1;
+  font-weight:800;
+  letter-spacing:-1px;
+}
+.program-progress-panel .ring small{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0;
+}
+@media(max-width:760px){
+  .program-progress-panel .ring{
+    flex-basis:86px;
+    width:86px;
+    height:86px;
+  }
+  .program-progress-panel .ring::before{inset:7px}
+  .program-progress-panel .ring span{font-size:20px}
+}

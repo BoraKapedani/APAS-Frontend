@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import AcademicPlanning from "./components/AcademicPlanning";
+import AcademicHistory from "./pages/AcademicHistory/AcademicHistory";
+import MyAcademicHistory from "./pages/AcademicHistory/MyAcademicHistory";
+import StudentDocuments from "./pages/StudentDocuments/StudentDocuments";
 import ActionIconButton from "./components/ActionIconButton";
 import { translate } from "./i18n";
 import {
@@ -15,9 +18,9 @@ import {
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1";
 const nav = [
-  ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen],
+  ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen], ["Historiku im Akademik", GraduationCap], ["Dokumentet e Mia", FileText],
   ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList],
-  ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined], ["Njoftimet", Bell]
+  ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined]
 ];
 const gradeColors = ["#3478d4", "#76a9ed", "#31a879", "#e7a34b", "#9879d5", "#e47777", "#78909c"];
 const profileAvatars = [
@@ -97,6 +100,7 @@ function Metric({ icon: Icon, label, value, detail, tone }) {
 
 function Login({ onLogin, onMfaSetup, onMfaVerify, onAuthenticated, busy, error, language = "sq" }) {
   const t = value => translate(value, language);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -225,6 +229,7 @@ export default function App() {
   const [performance, setPerformance] = useState([]);
   const [grades, setGrades] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
+  const [upcomingExams, setUpcomingExams] = useState([]);
   const [studentProfile, setStudentProfile] = useState(null);
   const [accountProfile, setAccountProfile] = useState(null);
   const [profilePhotoPreview, setProfilePhotoPreview] = useState("");
@@ -245,6 +250,12 @@ export default function App() {
   const [adminPrograms, setAdminPrograms] = useState([]);
   const [adminDepartments, setAdminDepartments] = useState([]);
   const [userModalOpen, setUserModalOpen] = useState(false);
+  const [provisionedCredential, setProvisionedCredential] = useState(null);
+  const [studentImportFile, setStudentImportFile] = useState(null);
+  const [studentImportAccounts, setStudentImportAccounts] = useState([]);
+  const [firstPassword, setFirstPassword] = useState({ current_password: "", new_password: "", confirm_password: "" });
+  const [firstPasswordBusy, setFirstPasswordBusy] = useState(false);
+  const [firstPasswordError, setFirstPasswordError] = useState("");
   const [editingUser, setEditingUser] = useState(null);
   const [userForm, setUserForm] = useState({ full_name: "", email: "", password: "", role_name: "Student", program_id: "", department_id: "", student_number: "", enrollment_year: "2026" });
   const [adminSearch, setAdminSearch] = useState("");
@@ -437,12 +448,13 @@ export default function App() {
     try {
       const me = await apiRequest("/auth/me", activeToken);
       setUser(me);
+      if (me.must_change_password) return;
       const accountData = await apiRequest("/users/me/profile", activeToken);
       setAccountProfile(accountData);
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
       if (roleName === "Administrator") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Regjistrimet", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
+        setActivePage(["Regjistrimet", "Historiku Akademik", "Dokumentet e Studentëve", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
         const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           apiRequest("/students?limit=100", activeToken),
@@ -470,14 +482,17 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Dashboard", "Notat e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Analiza Akademike", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
-        const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
+        setActivePage(["Dashboard", "Notat e Mia", "Historiku im Akademik", "Dokumentet e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Analiza Akademike", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
+        const now = new Date();
+        const fromDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+        const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData, examData] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/progress", activeToken),
           apiRequest("/students/me/semester-performance", activeToken),
           fetchAllStudentGrades(activeToken),
           apiRequest("/students/me/enrollments", activeToken),
-          apiRequest("/students/me/profile", activeToken)
+          apiRequest("/students/me/profile", activeToken),
+          apiRequest("/planning/exams?from_date=" + fromDate, activeToken).catch(() => [])
         ]);
         setSummary(academicSummary);
         setProgramProgress(progressData);
@@ -485,9 +500,10 @@ export default function App() {
         setGrades(gradeData || []);
         setEnrollments(enrollmentData.enrollments || []);
         setStudentProfile(profileData);
+        setUpcomingExams(Array.isArray(examData) ? examData : []);
       } else if (roleName === "Professor") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Lëndët e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Lëndët e Mia");
+        setActivePage(["Lëndët e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet"].includes(savedPage) ? savedPage : "Lëndët e Mia");
         const assignments = await apiRequest("/grades/professors/me/assignments", activeToken);
         setProfessorAssignments(assignments || []);
         setSummary(null);
@@ -497,7 +513,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "AcademicDirector") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Analiza Departamentale", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Analiza Departamentale");
+        setActivePage(["Analiza Departamentale", "Historiku Akademik", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet"].includes(savedPage) ? savedPage : "Analiza Departamentale");
         const dashboard = await apiRequest("/academic-director/dashboard", activeToken);
         setDirectorDashboard(dashboard);
         setDirectorFilters({ academic_year_id: "all", semester_id: "all", program_id: "all" });
@@ -1011,8 +1027,32 @@ export default function App() {
     setEnrollmentBusy(true);
     setEnrollmentError("");
     setEnrollmentMessage("");
+    setProvisionedCredential(null);
     const role = userForm.role_name;
     try {
+      if (role === "Student" || role === "Professor") {
+        const created = await apiRequest("/users/provision", token, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            full_name: userForm.full_name,
+            email: userForm.email,
+            role_name: role,
+            ...(role === "Student" ? {
+              program_id: Number(userForm.program_id),
+              student_number: userForm.student_number,
+              enrollment_year: Number(userForm.enrollment_year)
+            } : { department_id: Number(userForm.department_id) })
+          })
+        });
+        setProvisionedCredential(created);
+        setUserModalOpen(false);
+        setUserForm({ full_name: "", email: "", password: "", role_name: "Student", program_id: "", department_id: "", student_number: "", enrollment_year: "2026" });
+        setEnrollmentMessage("Llogaria dhe profili akademik u krijuan. Fjalëkalimi i përkohshëm shfaqet vetëm tani.");
+        await loadDashboard(token);
+        return;
+      }
+
       const created = await apiRequest("/users", token, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1023,42 +1063,12 @@ export default function App() {
           role_name: role
         })
       });
-      try {
-        if (role === "Student") {
-          await apiRequest("/students", token, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              user_id: created.id,
-              program_id: Number(userForm.program_id),
-              student_number: userForm.student_number,
-              enrollment_year: Number(userForm.enrollment_year)
-            })
-          });
-        } else if (role === "Professor") {
-          await apiRequest("/professors", token, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              user_id: created.id,
-              department_id: Number(userForm.department_id)
-            })
-          });
-        } else if (role === "AcademicDirector") {
-          await apiRequest("/academic-directors", token, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              user_id: created.id,
-              department_id: Number(userForm.department_id)
-            })
-          });
-        }
-      } catch (profileError) {
-        setUserModalOpen(false);
-        setEnrollmentError("Llogaria u krijua (ID " + created.id + "), por profili akademik nuk u krijua: " + profileError.message + " . Rifresko listën dhe plotëso profilin për këtë përdorues.");
-        await loadDashboard(token);
-        return;
+      if (role === "AcademicDirector") {
+        await apiRequest("/academic-directors", token, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: created.id, department_id: Number(userForm.department_id) })
+        });
       }
       setUserModalOpen(false);
       setUserForm({ full_name: "", email: "", password: "", role_name: "Student", program_id: "", department_id: "", student_number: "", enrollment_year: "2026" });
@@ -1068,6 +1078,89 @@ export default function App() {
       setEnrollmentError(err.message || "Nuk u krijua përdoruesi.");
     } finally {
       setEnrollmentBusy(false);
+    }
+  }
+
+  async function importStudentsCsv() {
+    if (!studentImportFile) return;
+    setEnrollmentBusy(true);
+    setEnrollmentError("");
+    setEnrollmentMessage("");
+    setStudentImportAccounts([]);
+    try {
+      const formData = new FormData();
+      formData.append("file", studentImportFile);
+      const result = await apiRequest("/users/import-students", token, {
+        method: "POST",
+        body: formData
+      });
+      setStudentImportAccounts(result.accounts || []);
+      setStudentImportFile(null);
+      setEnrollmentMessage(result.message || (result.imported + " studentë u importuan."));
+      await loadDashboard(token);
+    } catch (err) {
+      setEnrollmentError(err.message || "Importimi i studentëve dështoi.");
+    } finally {
+      setEnrollmentBusy(false);
+    }
+  }
+
+  function downloadStudentCsvTemplate() {
+    const rows = [
+      ["full_name", "email", "student_number", "program_id", "enrollment_year"],
+      ["Emër Mbiemër", "student@universiteti.edu.al", "2026-001", "", "2026"]
+    ];
+    const csv = rows.map(row => row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "apas-student-import-template.csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadStudentCredentials() {
+    if (!studentImportAccounts.length) return;
+    const quote = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+    const rows = [
+      ["ID", "Emri", "Email", "Numri i studentit", "Fjalëkalimi i përkohshëm"],
+      ...studentImportAccounts.map(item => [item.id, item.full_name, item.email, item.student_number, item.temporary_password])
+    ];
+    const csv = rows.map(row => row.map(quote).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "apas-student-credentials.csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function submitFirstPassword(event) {
+    event.preventDefault();
+    setFirstPasswordError("");
+    if (firstPassword.new_password !== firstPassword.confirm_password) {
+      setFirstPasswordError("Fjalëkalimet e reja nuk përputhen.");
+      return;
+    }
+    setFirstPasswordBusy(true);
+    try {
+      await apiRequest("/auth/change-password", token, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          current_password: firstPassword.current_password,
+          new_password: firstPassword.new_password
+        })
+      });
+      setFirstPassword({ current_password: "", new_password: "", confirm_password: "" });
+      setUser(current => current ? { ...current, must_change_password: false } : current);
+      await loadDashboard(token);
+    } catch (err) {
+      setFirstPasswordError(err.message || "Nuk u ndryshua fjalëkalimi.");
+    } finally {
+      setFirstPasswordBusy(false);
     }
   }
 
@@ -1224,8 +1317,21 @@ export default function App() {
       gradeCounts
     };
   }, [grades]);
-
   if (!token) return <Login onLogin={handleLogin} onMfaSetup={handleMfaSetup} onMfaVerify={handleMfaVerify} onAuthenticated={completeLogin} busy={busy} error={error} language={language} />;
+  if (user?.must_change_password) return <main className="login-shell"><section className="login-card">
+    <div className="login-heading"><span className="eyebrow"><ShieldCheck size={14}/> APAS · SIGURIA E LLOGARISË</span><h1>{t("Ndrysho fjalëkalimin")}</h1><p>{t("Përpara se të përdorësh APAS, vendos një fjalëkalim personal dhe të sigurt.")}</p></div>
+    <form className="login-form" onSubmit={submitFirstPassword}>
+      <label>{t("Fjalëkalimi i përkohshëm")}<input type="password" autoComplete="current-password" minLength="1" value={firstPassword.current_password} onChange={e=>setFirstPassword(v=>({...v,current_password:e.target.value}))} required /></label>
+      <label>{t("Fjalëkalimi i ri")}<input type="password" autoComplete="new-password" minLength="12" maxLength="72" value={firstPassword.new_password} onChange={e=>setFirstPassword(v=>({...v,new_password:e.target.value}))} required /></label>
+      <label>{t("Konfirmo fjalëkalimin e ri")}<input type="password" autoComplete="new-password" minLength="12" maxLength="72" value={firstPassword.confirm_password} onChange={e=>setFirstPassword(v=>({...v,confirm_password:e.target.value}))} required /></label>
+      <p className="login-foot">{t("Përdor të paktën 12 karaktere. Mos përdor fjalëkalimin e përkohshëm si fjalëkalim të ri.")}</p>
+      {firstPasswordError && <div className="form-error" role="alert">{firstPasswordError}</div>}
+      <button className="login-submit" type="submit" disabled={firstPasswordBusy}>{firstPasswordBusy ? t("Duke ruajtur...") : t("Ruaj fjalëkalimin dhe vazhdo")}</button>
+      <button className="secondary-button" type="button" onClick={logout}>{t("Dil nga APAS")}</button>
+    </form>
+  </section></main>;
+
+
 
   const fullName = user?.full_name || "Student";
   const initials = fullName.split(/\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase();
@@ -1235,6 +1341,8 @@ export default function App() {
   const isProfessor = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Professor";
   const isDirector = (typeof user?.role === "string" ? user.role : user?.role?.name) === "AcademicDirector";
   const t = value => translate(value, language);
+
+
   const professorStudents = professorAssignments.flatMap(course => course.students.map(student => ({ ...student, course_id: course.course_id, course_name: course.course_name, course_code: course.course_code, semester_number: course.semester_number, academic_year: course.academic_year, credits: course.credits })));
   const filteredProfessorCourses = professorAssignments.filter(course => professorCourseFilter === "all" || String(course.assignment_id) === professorCourseFilter);
   const selectedEnrollmentStudent = adminStudents.find(item => String(item.id) === String(enrollmentForm.student_id));
@@ -1279,7 +1387,7 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
       <div className="nav-caption">{t("MENUJA")}</div>
-      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{t(label)}</span></a>)}</nav>
+      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Historiku Akademik", GraduationCap], ["Dokumentet e Studentëve", FileText], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{t(label)}</span></a>)}</nav>
       <div className="sidebar-bottom">
         <button type="button" className={activePage==="Cilësimet"?"nav-item active":"nav-item"} onClick={()=>setActivePage("Cilësimet")}><Settings size={18}/><span>{t("Cilësimet")}</span></button>
         <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>{t("Dil")}</button>
@@ -1287,7 +1395,7 @@ export default function App() {
       </div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? "Paneli i departamentit" : "Paneli akademik")}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
+      <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? "Paneli i departamentit" : "Paneli akademik")}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
       {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? t("Menaxhimi i regjistrimeve akademike të studentëve.") : isDirector ? t("Treguesit e performancës akademike për departamentin tënd.") : isProfessor ? t("Lëndët e caktuara dhe vlerësimi i studentëve.") : activePage==="Notat e Mia"?t("Të gjitha lëndët e regjistruara dhe rezultatet e tyre."):activePage==="Profili Im"?t("Të dhënat personale dhe programi yt i studimit."):activePage==="Analiza Akademike"?t("Analizë e notave, krediteve dhe ecurisë sipas semestrave."):activePage==="Caktimet"?t("Menaxhimi i caktimeve pedagog–lëndë–semesër."):activePage==="Orari Mësimor"?t("Orari javor i leksioneve, seminareve dhe laboratorëve."):activePage==="Provimet"?t("Kalendari i provimeve dhe afatet e vlerësimit."):activePage==="Njoftimet"?t("Njoftimet akademike për lëndët dhe periudhën tënde."):"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>{t("Provo përsëri")}</button></div>}
       {["Caktimet", "Orari Mësimor", "Provimet"].includes(activePage) && <AcademicPlanning
@@ -1296,12 +1404,35 @@ export default function App() {
         role={isAdmin ? "Administrator" : isProfessor ? "Professor" : isDirector ? "AcademicDirector" : "Student"}
         view={activePage}
       />}
+      {isAdmin && activePage === "Historiku Akademik" && <AcademicHistory token={token} students={adminStudents} programs={adminPrograms} language={language} />}
+      {isStudent && activePage === "Historiku im Akademik" && <MyAcademicHistory token={token} />}
+      {isAdmin && activePage === "Dokumentet e Studentëve" && <StudentDocuments token={token} isAdmin students={adminStudents} />}
+      {isStudent && activePage === "Dokumentet e Mia" && <StudentDocuments token={token} />}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
         <div className="admin-enrollment-heading"><div><h2>{t("Llogaritë e përdoruesve")}</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>{t("+ Përdorues i ri")}</button></div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
+        {provisionedCredential && <div className="settings-mfa-recovery">
+          <strong>Kredencialet fillestare · shfaqen vetëm një herë</strong>
+          <p>{provisionedCredential.full_name} · {provisionedCredential.role}</p>
+          <p>Email: <code>{provisionedCredential.email}</code></p>
+          <p>Fjalëkalimi i përkohshëm: <code>{provisionedCredential.temporary_password}</code></p>
+          <button type="button" className="secondary-button" onClick={()=>{navigator.clipboard?.writeText(provisionedCredential.email + "\t" + provisionedCredential.temporary_password);}}>Kopjo kredencialet</button>
+          <button type="button" className="secondary-button" onClick={()=>setProvisionedCredential(null)}>Mbyll</button>
+        </div>}
+        <div className="admin-import-row">
+          <label>{t("Importo studentët nga CSV")}<input type="file" accept=".csv,text/csv" onChange={e=>setStudentImportFile(e.target.files?.[0] || null)} /></label>
+          <button type="button" className="secondary-button" onClick={downloadStudentCsvTemplate}>{t("Shkarko modelin CSV")}</button>
+          <button type="button" className="secondary-button" disabled={!studentImportFile || enrollmentBusy} onClick={importStudentsCsv}>{enrollmentBusy ? t("Duke importuar...") : t("Importo studentët")}</button>
+          <small>CSV: full_name,email,student_number,program_id,enrollment_year · maksimumi 500 rreshta. ID-të e programeve: {adminPrograms.map(p=>p.id + " – " + p.name).join("; ")}</small>
+        </div>
+        {studentImportAccounts.length > 0 && <div className="settings-mfa-recovery">
+          <strong>{studentImportAccounts.length} llogari studentore u krijuan</strong>
+          <p>Shkarko kredencialet tani. Fjalëkalimet e përkohshme nuk mund të rikthehen pas largimit nga kjo faqe.</p>
+          <button type="button" className="primary-action" onClick={downloadStudentCredentials}><Download size={15}/> Shkarko kredencialet CSV</button>
+        </div>}
         <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Emri")}</th><th>Email</th><th>{t("Roli")}</th><th>{t("Statusi")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
-          {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv"}</span></td><td><div className="row-actions"><ActionIconButton variant="edit" label={t("Ndrysho përdoruesin")} onClick={()=>openEditUser(item)} disabled={enrollmentBusy} /><ActionIconButton variant={item.is_active ? "deactivate" : "activate"} label={t(item.is_active ? "Çaktivizo përdoruesin" : "Aktivizo përdoruesin")} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id} /></div></td></tr>)}
+          {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv"}</span>{item.must_change_password && <small>{t("Ndryshimi i fjalëkalimit në pritje")}</small>}</td><td><div className="row-actions"><ActionIconButton variant="edit" label={t("Ndrysho përdoruesin")} onClick={()=>openEditUser(item)} disabled={enrollmentBusy} /><ActionIconButton variant={item.is_active ? "deactivate" : "activate"} label={t(item.is_active ? "Çaktivizo përdoruesin" : "Aktivizo përdoruesin")} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id} /></div></td></tr>)}
           {!adminUsers.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka përdorues për t’u shfaqur.")}</td></tr>}
         </tbody></table></div>
         <p className="admin-table-note">Llogaria jote nuk mund të çaktivizohet nga ky panel. Çaktivizimi nuk fshin të dhënat akademike të përdoruesit.</p>
@@ -1312,7 +1443,7 @@ export default function App() {
           <form onSubmit={saveUser}>
             <label>{t("Emri i plotë")}<input required minLength="2" maxLength="120" value={userForm.full_name} onChange={e=>setUserForm(v=>({...v,full_name:e.target.value}))} placeholder={t("Emër Mbiemër")}/></label>
             <label>Email<input required type="email" value={userForm.email} onChange={e=>setUserForm(v=>({...v,email:e.target.value}))} placeholder="email@universiteti.edu.al"/></label>
-            {!editingUser && <label>{t("Fjalëkalimi fillestar")}<input required type="password" minLength="12" maxLength="72" value={userForm.password} onChange={e=>setUserForm(v=>({...v,password:e.target.value}))} placeholder={t("Të paktën 12 karaktere")}/></label>}
+            {!editingUser && !["Student","Professor"].includes(userForm.role_name) && <label>{t("Fjalëkalimi fillestar")}<input required type="password" minLength="12" maxLength="72" value={userForm.password} onChange={e=>setUserForm(v=>({...v,password:e.target.value}))} placeholder={t("Të paktën 12 karaktere")}/></label>}
             <label>{t("Roli")}<select disabled={!!editingUser} value={userForm.role_name} onChange={e=>setUserForm(v=>({...v,role_name:e.target.value}))}><option value="Student">Student</option><option value="Professor">Professor</option><option value="AcademicDirector">{t("Drejtor Akademik")}</option><option value="Administrator">Administrator</option></select></label>
             {userForm.role_name==="Student" && <>
               <label>{t("Programi i studimit")}<select required value={userForm.program_id} onChange={e=>setUserForm(v=>({...v,program_id:e.target.value}))}><option value="">{t("Zgjidh programin")}</option>{adminPrograms.map(p=><option key={p.id} value={p.id}>{p.name} · {p.degree_level}</option>)}</select></label>
@@ -1320,7 +1451,7 @@ export default function App() {
               <label>{t("Viti i regjistrimit")}<input required type="number" min="1900" max="2100" value={userForm.enrollment_year} onChange={e=>setUserForm(v=>({...v,enrollment_year:e.target.value}))}/></label>
             </>}
             {(userForm.role_name==="Professor" || userForm.role_name==="AcademicDirector") && <label>{t("Departamenti")}<select required value={userForm.department_id} onChange={e=>setUserForm(v=>({...v,department_id:e.target.value}))}><option value="">{t("Zgjidh departamentin")}</option>{adminDepartments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
-            <p className="modal-hint">Për Student, Professor dhe Drejtor Akademik krijohet edhe profili përkatës. Fjalëkalimi duhet të ketë të paktën 12 karaktere.</p>
+            <p className="modal-hint">{["Student","Professor"].includes(userForm.role_name) ? "APAS gjeneron automatikisht fjalëkalim të përkohshëm. Përdoruesi duhet ta ndryshojë në hyrjen e parë." : "Për rolin e zgjedhur krijohet edhe profili përkatës. Fjalëkalimi duhet të ketë të paktën 12 karaktere."}</p>
             {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
             <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setUserModalOpen(false)} disabled={enrollmentBusy}>{t("Anulo")}</button><button type="submit" className="primary-action" disabled={enrollmentBusy}>{enrollmentBusy?"Duke ruajtur...":editingUser?t("Ruaj ndryshimet"):t("Krijo përdoruesin")}</button></div>
           </form>
@@ -1976,9 +2107,13 @@ export default function App() {
           <div className="distribution">{gradeDistribution.length ? <><div className="donut"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={gradeDistribution} dataKey="value" innerRadius="62%" outerRadius="88%" paddingAngle={3}>{gradeDistribution.map(g=><Cell key={g.name} fill={g.color}/>)}</Pie><Tooltip contentStyle={{background:"#17263C",border:"1px solid #304764",borderRadius:10,color:"#E6EDF7",boxShadow:"0 10px 30px #0005"}} labelStyle={{color:"#E6EDF7"}} itemStyle={{color:"#BFDBFE"}}/></PieChart></ResponsiveContainer><b>{grades.length}<small>{t("Nota")}</small></b></div><div className="legend">{gradeDistribution.map(g=><span key={g.name}><i style={{background:g.color}}/>{g.name} · {g.value}</span>)}</div></>:<div className="empty-chart">{t("Notat do të shfaqen këtu pasi të regjistrohen.")}</div>}</div>
         </article>
       </section>
+      <section className="panel upcoming-exams-panel">
+        <div className="panel-title"><CalendarDays/><div><h2>{t("Provimet e ardhshme")}</h2><p>{t("Provimet e publikuara për lëndët ku je i regjistruar")}</p></div></div>
+        {upcomingExams.length ? <div className="table-scroll"><table><thead><tr><th>{t("Data")}</th><th>{t("Lënda")}</th><th>{t("Lloji")}</th><th>{t("Ora")}</th><th>{t("Salla")}</th></tr></thead><tbody>{upcomingExams.slice(0, 6).map(exam => <tr key={exam.id}><td><b>{new Date(exam.exam_date + "T00:00:00").toLocaleDateString(language === "en" ? "en-GB" : "sq-AL")}</b></td><td><b>{exam.course_name}</b><small>{exam.course_code}</small></td><td>{({ MIDTERM: t("Parcial"), FINAL: t("Final"), MAKEUP: t("Riprovim"), OTHER: t("Tjetër") })[exam.exam_type] || exam.exam_type}</td><td>{String(exam.start_time || "").slice(0, 5)}–{String(exam.end_time || "").slice(0, 5)}</td><td>{exam.room}</td></tr>)}</tbody></table></div> : <div className="empty-chart">{t("Nuk ka provime të ardhshme të publikuara.")}</div>}
+      </section>
       <section className="bottom">
         <article className="panel program-progress-panel"><div className="panel-title"><Target/><div><h2>{t("Progresi drejt përfundimit")}</h2><p>{programProgress?.program_name || "Programi i studimit"} · {programProgress?.degree_level || ""}</p></div></div>
-          <div className="progress"><div className="ring">{programProgress?.completion_percent ?? 0}<small>%</small></div><div><b>{programProgress?.earned_credits ?? 0} / {programProgress?.total_program_credits ?? 0} ECTS</b><p>{programProgress?.remaining_credits ?? 0} ECTS të mbetura për t'u përfunduar sipas katalogut aktual të programit.</p></div></div>
+          <div className="progress"><div className="ring" role="img" aria-label={t("Kredite të përfunduara") + ": " + (programProgress?.completion_percent ?? 0) + "%"} style={{ "--completion": Math.min(100, Math.max(0, Number(programProgress?.completion_percent) || 0)) + "%" }}><span>{Math.round(Number(programProgress?.completion_percent) || 0)}<small>%</small></span></div><div><b>{programProgress?.earned_credits ?? 0} / {programProgress?.total_program_credits ?? 0} ECTS</b><p>{programProgress?.remaining_credits ?? 0} ECTS të mbetura për t'u përfunduar sipas katalogut aktual të programit.</p></div></div>
           <div className="progress-stats"><span><b>{programProgress?.completed_courses ?? 0}</b> {t("Lëndë të përfunduara")}</span><span><b>{programProgress?.failed_courses ?? 0}</b> {t("Pa kaluar")}</span><span><b>{programProgress?.pending_courses ?? 0}</b> {t("Në pritje")}</span><span><b>{programProgress?.not_enrolled_courses ?? 0}</b> {t("Pa regjistrim")}</span></div>
           <div className="table-scroll"><table><thead><tr><th>{t("Kodi")}</th><th>{t("Lënda")}</th><th>{t("ECTS")}</th><th>{t("Semestri")}</th><th>{t("Statusi")}</th></tr></thead><tbody>{(programProgress?.courses || []).slice(0, showAllProgramCourses ? undefined : 6).map(course=><tr key={course.course_id}><td>{course.course_code}</td><td><b>{course.course_name}</b></td><td>{course.credits}</td><td>{course.semester_number}</td><td><span className={"status-pill "+(course.status==="Përfunduar"?"passed":course.status==="Pa kaluar"?"failed":"pending")}>{course.status}</span></td></tr>)}{!programProgress?.courses?.length&&<tr><td colSpan="5" className="empty-cell">{t("Nuk ka lëndë të regjistruara në katalogun e këtij programi.")}</td></tr>}</tbody></table></div>{(programProgress?.courses?.length || 0)>6&&<button type="button" className="show-more-button" onClick={()=>setShowAllProgramCourses(value=>!value)}>{showAllProgramCourses ? t("Shfaq më pak") : t("Shfaq të gjitha lëndët (")+programProgress.courses.length+")"}</button>}
           <p className="progress-note">Llogaritja bazohet në katalogun e lëndëve të regjistruara në APAS. Përqindja pasqyron kreditet e kaluara kundrejt totalit të krediteve të katalogut.</p>

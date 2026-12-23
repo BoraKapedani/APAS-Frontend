@@ -4,7 +4,7 @@ import App from "./App.jsx";
 import AccountActivation from "./AccountActivation.jsx";
 import "./styles.css";
 
-const isActivationPage = window.location.pathname.replace(/\\/+$/, "") === "/activate-account";
+const isActivationPage = window.location.pathname.replace(/\/+$/, "") === "/activate-account";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

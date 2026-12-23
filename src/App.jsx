@@ -256,6 +256,8 @@ export default function App() {
   const [enrollmentBusy, setEnrollmentBusy] = useState(false);
   const [enrollmentMessage, setEnrollmentMessage] = useState("");
   const [enrollmentError, setEnrollmentError] = useState("");
+  const [studentImportFile, setStudentImportFile] = useState(null);
+  const [studentImportResult, setStudentImportResult] = useState(null);
   const [activePage, setActivePage] = useState(() => sessionStorage.getItem("apas_active_page") || "Dashboard");
   const [semesterFilter, setSemesterFilter] = useState("all");
   const [busy, setBusy] = useState(false);
@@ -881,6 +883,33 @@ export default function App() {
     }
   }
 
+  async function importStudentsCsv() {
+    if (!studentImportFile) {
+      setEnrollmentError("Zgjidh fillimisht një skedar CSV.");
+      return;
+    }
+    setEnrollmentBusy(true);
+    setEnrollmentError("");
+    setEnrollmentMessage("");
+    setStudentImportResult(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", studentImportFile);
+      const result = await apiRequest("/users/import-students", token, {
+        method: "POST",
+        body: formData
+      });
+      setStudentImportResult(result);
+      setStudentImportFile(null);
+      setEnrollmentMessage(result?.message || (String(result?.imported || 0) + " studentë u importuan."));
+      await loadDashboard(token);
+    } catch (err) {
+      setEnrollmentError(err.message || "Importimi i studentëve dështoi.");
+    } finally {
+      setEnrollmentBusy(false);
+    }
+  }
+
   async function createUser(event) {
     event.preventDefault();
     setEnrollmentBusy(true);
@@ -1177,6 +1206,17 @@ export default function App() {
         <div className="admin-enrollment-heading"><div><h2>{t("Llogaritë e përdoruesve")}</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>{t("+ Përdorues i ri")}</button></div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
+        <div className="admin-enrollment-heading" style={{marginTop:"18px"}}>
+          <div><h3>{t("Importo studentë nga CSV")}</h3><p>Kolonat: full_name, email, student_number, program_id, enrollment_year · Maksimumi 500 rreshta, 2 MB.</p></div>
+          <div className="row-actions">
+            <input type="file" accept=".csv,text/csv" aria-label="Zgjidh skedarin CSV" onChange={event=>{setStudentImportFile(event.target.files?.[0] || null);setStudentImportResult(null);}} disabled={enrollmentBusy}/>
+            <button type="button" className="secondary-action" onClick={importStudentsCsv} disabled={enrollmentBusy || !studentImportFile}>{enrollmentBusy ? t("Duke importuar...") : t("Importo CSV")}</button>
+          </div>
+        </div>
+        {studentImportResult && <div className="success-message" role="status">
+          {studentImportResult.imported} studentë u importuan.
+          {Array.isArray(studentImportResult.accounts) && studentImportResult.accounts.some(account=>account.activation_url) && <ul>{studentImportResult.accounts.filter(account=>account.activation_url).map(account=><li key={account.id}>{account.full_name}: <a href={account.activation_url} target="_blank" rel="noreferrer">{t("Hap linkun e aktivizimit")}</a></li>)}</ul>}
+        </div>}
         <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Emri")}</th><th>Email</th><th>{t("Roli")}</th><th>{t("Statusi")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
           {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv / në pritje"}</span></td><td><div className="row-actions"><ActionIconButton variant="edit" label={t("Ndrysho përdoruesin")} onClick={()=>openEditUser(item)} disabled={enrollmentBusy} />{!item.is_active && <button type="button" className="secondary-action" onClick={()=>resendActivationInvite(item)} disabled={enrollmentBusy}>{t("Ridërgo ftesën")}</button>}<ActionIconButton variant={item.is_active ? "deactivate" : "activate"} label={t(item.is_active ? "Çaktivizo përdoruesin" : "Aktivizo përdoruesin")} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id} /></div></td></tr>)}
           {!adminUsers.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka përdorues për t’u shfaqur.")}</td></tr>}

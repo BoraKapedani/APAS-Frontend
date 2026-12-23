@@ -95,7 +95,7 @@ export default function AcademicHistory({ token, students = [], programs = [], l
 
   function downloadTemplate() {
     const csv = "student_number,academic_year,program_id,study_year,status\n";
-    const url = URL.createObjectURL(new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a"); a.href = url; a.download = "apas_student_academic_history_template.csv"; a.click(); URL.revokeObjectURL(url);
   }
 

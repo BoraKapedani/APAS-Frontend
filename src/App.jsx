@@ -920,11 +920,9 @@ export default function App() {
       }
       setUserModalOpen(false);
       setUserForm({ full_name: "", email: "", password: "", role_name: "Student", program_id: "", department_id: "", student_number: "", enrollment_year: "2026" });
-      setEnrollmentMessage(
-        created.activation_url
-          ? "Llogaria u krijua dhe pret aktivizimin. Linku individual (i vlefshëm 24 orë): " + created.activation_url
-          : "Llogaria u krijua dhe pret aktivizimin. Dërgimi i email-it do të aktivizohet pas konfigurimit të shërbimit SMTP."
-      );
+      const creationDetails = [created.message || "Llogaria u krijua dhe pret aktivizimin."];
+      if (created.activation_url) creationDetails.push("Linku individual (i vlefshëm 24 orë): " + created.activation_url);
+      setEnrollmentMessage(creationDetails.join(" "));
       await loadDashboard(token);
     } catch (err) {
       setEnrollmentError(err.message || "Nuk u krijua përdoruesi.");
@@ -1006,6 +1004,23 @@ export default function App() {
     });
     setEnrollmentError("");
     setUserModalOpen(true);
+  }
+
+  async function resendActivationInvite(item) {
+    setEnrollmentBusy(true);
+    setEnrollmentError("");
+    setEnrollmentMessage("");
+    try {
+      const result = await apiRequest("/users/" + item.id + "/activation-invite", token, { method: "POST" });
+      const details = [result?.message || "Ftesa e re e aktivizimit u krijua."];
+      if (result?.activation_url) details.push("Linku i ri (i vlefshëm 24 orë): " + result.activation_url);
+      setEnrollmentMessage(details.join(" "));
+      await loadDashboard(token);
+    } catch (err) {
+      setEnrollmentError(err.message || "Ftesa e aktivizimit nuk u ridërgua.");
+    } finally {
+      setEnrollmentBusy(false);
+    }
   }
 
   async function toggleUserStatus(item) {
@@ -1163,7 +1178,7 @@ export default function App() {
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
         <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Emri")}</th><th>Email</th><th>{t("Roli")}</th><th>{t("Statusi")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
-          {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv"}</span></td><td><div className="row-actions"><ActionIconButton variant="edit" label={t("Ndrysho përdoruesin")} onClick={()=>openEditUser(item)} disabled={enrollmentBusy} /><ActionIconButton variant={item.is_active ? "deactivate" : "activate"} label={t(item.is_active ? "Çaktivizo përdoruesin" : "Aktivizo përdoruesin")} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id} /></div></td></tr>)}
+          {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv / në pritje"}</span></td><td><div className="row-actions"><ActionIconButton variant="edit" label={t("Ndrysho përdoruesin")} onClick={()=>openEditUser(item)} disabled={enrollmentBusy} />{!item.is_active && <button type="button" className="secondary-action" onClick={()=>resendActivationInvite(item)} disabled={enrollmentBusy}>{t("Ridërgo ftesën")}</button>}<ActionIconButton variant={item.is_active ? "deactivate" : "activate"} label={t(item.is_active ? "Çaktivizo përdoruesin" : "Aktivizo përdoruesin")} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id} /></div></td></tr>)}
           {!adminUsers.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka përdorues për t’u shfaqur.")}</td></tr>}
         </tbody></table></div>
         <p className="admin-table-note">Llogaria jote nuk mund të çaktivizohet nga ky panel. Çaktivizimi nuk fshin të dhënat akademike të përdoruesit.</p>

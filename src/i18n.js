@@ -512,6 +512,17 @@ const EN = {
   "Dështoi": "Failed",
   "Po ngarkohen regjistrat...": "Loading audit records...",
   "Nuk u gjetën ngjarje sipas filtrave.": "No events match the selected filters.",
+  "ECURIA AKADEMIKE": "ACADEMIC PROGRESS",
+  "Historiku vjetor akademik": "Annual academic history",
+  "vite akademike të regjistruara": "academic years recorded",
+  "Viti i studimit": "Year of study",
+  "Aktiv": "Active",
+  "Përsëritës": "Repeating",
+  "I ndërprerë": "Interrupted",
+  "Diplomuar": "Graduated",
+  "Tërhequr": "Withdrawn",
+  "Viti aktual": "Current year",
+  "Historiku akademik nuk është regjistruar ende. Kur administrata të importojë të dhënat, ato do të shfaqen këtu.": "Your academic history has not been recorded yet. It will appear here after the administration imports the records.",
   "Shënim: regjistrat përmbajnë metadata të hyrjeve dhe veprimeve. Fjalëkalimet, kodet MFA dhe token-et nuk shfaqen këtu.": "Note: logs contain sign-in and action metadata. Passwords, MFA codes and tokens are not displayed here."
 };
 

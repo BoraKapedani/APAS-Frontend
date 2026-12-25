@@ -243,6 +243,8 @@ export default function App() {
   const [grades, setGrades] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [studentProfile, setStudentProfile] = useState(null);
+  const [studentAcademicHistory, setStudentAcademicHistory] = useState([]);
+  const [studentAcademicHistoryError, setStudentAcademicHistoryError] = useState("");
   const [accountProfile, setAccountProfile] = useState(null);
   const [profilePhotoPreview, setProfilePhotoPreview] = useState("");
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
@@ -384,6 +386,8 @@ export default function App() {
     setGrades([]);
     setEnrollments([]);
     setStudentProfile(null);
+    setStudentAcademicHistory([]);
+    setStudentAcademicHistoryError("");
     setAccountProfile(null);
     setProfessorAssignments([]);
     setDirectorDashboard(null);
@@ -430,6 +434,10 @@ export default function App() {
       const accountData = await apiRequest("/users/me/profile", activeToken);
       setAccountProfile(accountData);
       const roleName = typeof me.role === "string" ? me.role : me.role?.name;
+      if (roleName !== "Student") {
+        setStudentAcademicHistory([]);
+        setStudentAcademicHistoryError("");
+      }
       if (roleName === "Administrator") {
         const savedPage = sessionStorage.getItem("apas_active_page");
         setActivePage(["Regjistrimet", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
@@ -461,13 +469,17 @@ export default function App() {
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
         setActivePage(["Dashboard", "Notat e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Analiza Akademike", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
-        const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData] = await Promise.all([
+        setStudentAcademicHistoryError("");
+        const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData, historyResult] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
           apiRequest("/students/me/progress", activeToken),
           apiRequest("/students/me/semester-performance", activeToken),
           fetchAllStudentGrades(activeToken),
           apiRequest("/students/me/enrollments", activeToken),
-          apiRequest("/students/me/profile", activeToken)
+          apiRequest("/students/me/profile", activeToken),
+          apiRequest("/students/me/academic-history", activeToken)
+            .then(data => ({ data }))
+            .catch(err => ({ error: err.message || "Historiku akademik nuk u ngarkua." }))
         ]);
         setSummary(academicSummary);
         setProgramProgress(progressData);
@@ -475,6 +487,8 @@ export default function App() {
         setGrades(gradeData || []);
         setEnrollments(enrollmentData.enrollments || []);
         setStudentProfile(profileData);
+        setStudentAcademicHistory(Array.isArray(historyResult.data) ? historyResult.data : []);
+        setStudentAcademicHistoryError(historyResult.error || "");
       } else if (roleName === "Professor") {
         const savedPage = sessionStorage.getItem("apas_active_page");
         setActivePage(["Lëndët e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Lëndët e Mia");
@@ -1919,6 +1933,53 @@ export default function App() {
             <div><span>{t("Fakulteti")}</span><strong>{studentProfile?.faculty_name || "—"}</strong></div>
             <div><span>{t("Departamenti")}</span><strong>{studentProfile?.department_name || "—"}</strong></div>
           </div>
+        </section>
+        <section className="panel student-profile-section">
+          <div className="student-profile-section-heading">
+            <div>
+              <span className="eyebrow">{t("ECURIA AKADEMIKE")}</span>
+              <h3>{t("Historiku vjetor akademik")}</h3>
+            </div>
+            <CalendarDays size={21}/>
+          </div>
+          <div className="enrollment-toolbar">
+            <div>
+              <p>{studentAcademicHistory.length} {t("vite akademike të regjistruara")}</p>
+            </div>
+          </div>
+          {studentAcademicHistoryError
+            ? <div className="data-error" role="alert">{studentAcademicHistoryError}</div>
+            : studentAcademicHistory.length
+              ? <div className="table-scroll">
+                  <table className="enrollment-table">
+                    <thead><tr>
+                      <th>{t("Viti akademik")}</th>
+                      <th>{t("Programi i studimit")}</th>
+                      <th>{t("Viti i studimit")}</th>
+                      <th>{t("Statusi")}</th>
+                    </tr></thead>
+                    <tbody>
+                      {studentAcademicHistory.map(item => {
+                        const statusLabel = item.status === "ACTIVE" ? t("Aktiv")
+                          : item.status === "REPEATING" ? t("Përsëritës")
+                          : item.status === "INTERRUPTED" ? t("I ndërprerë")
+                          : item.status === "GRADUATED" ? t("Diplomuar")
+                          : item.status === "WITHDRAWN" ? t("Tërhequr")
+                          : item.status;
+                        const statusTone = item.status === "ACTIVE" || item.status === "GRADUATED"
+                          ? "passed"
+                          : item.status === "WITHDRAWN" ? "failed" : "pending";
+                        return <tr key={item.id}>
+                          <td><strong>{item.academic_year}</strong>{item.is_current ? <small> · {t("Viti aktual")}</small> : null}</td>
+                          <td>{item.program_name || "—"}</td>
+                          <td>{item.study_year}</td>
+                          <td><span className={"status-pill " + statusTone}>{statusLabel}</span></td>
+                        </tr>;
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              : <div className="empty-cell">{t("Historiku akademik nuk është regjistruar ende. Kur administrata të importojë të dhënat, ato do të shfaqen këtu.")}</div>}
         </section>
       </section>}
       {activePage === "Notat e Mia" && <section className="panel enrollments-panel">

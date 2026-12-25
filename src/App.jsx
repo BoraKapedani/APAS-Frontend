@@ -281,6 +281,8 @@ export default function App() {
   const [enrollmentError, setEnrollmentError] = useState("");
   const [studentImportFile, setStudentImportFile] = useState(null);
   const [studentImportResult, setStudentImportResult] = useState(null);
+  const [academicHistoryFile, setAcademicHistoryFile] = useState(null);
+  const [academicHistoryImportResult, setAcademicHistoryImportResult] = useState(null);
   const [activePage, setActivePage] = useState(() => sessionStorage.getItem("apas_active_page") || "Dashboard");
   const [semesterFilter, setSemesterFilter] = useState("all");
   const [busy, setBusy] = useState(false);
@@ -401,6 +403,10 @@ export default function App() {
     setAdminSemesters([]);
     setAdminPrograms([]);
     setAdminDepartments([]);
+    setStudentImportFile(null);
+    setStudentImportResult(null);
+    setAcademicHistoryFile(null);
+    setAcademicHistoryImportResult(null);
     setUserModalOpen(false);
     setEditingUser(null);
     setActivePage("Dashboard");
@@ -933,6 +939,34 @@ export default function App() {
     }
   }
 
+
+  async function importAcademicHistoryCsv() {
+    if (!academicHistoryFile) {
+      setEnrollmentError("Zgjidh fillimisht një skedar CSV për historikun akademik.");
+      return;
+    }
+    setEnrollmentBusy(true);
+    setEnrollmentError("");
+    setEnrollmentMessage("");
+    setAcademicHistoryImportResult(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", academicHistoryFile);
+      const result = await apiRequest("/students/academic-history/import", token, {
+        method: "POST",
+        body: formData
+      });
+      setAcademicHistoryImportResult(result);
+      setAcademicHistoryFile(null);
+      setEnrollmentMessage(result?.message || "Historiku vjetor akademik u importua.");
+      await loadDashboard(token);
+    } catch (err) {
+      setEnrollmentError(err.message || "Importimi i historikut akademik dështoi.");
+    } finally {
+      setEnrollmentBusy(false);
+    }
+  }
+
   async function createUser(event) {
     event.preventDefault();
     setEnrollmentBusy(true);
@@ -1276,6 +1310,37 @@ export default function App() {
         {studentImportResult && <div className="success-message" role="status">
           {studentImportResult.imported} studentë u importuan.
           {Array.isArray(studentImportResult.accounts) && studentImportResult.accounts.some(account=>account.activation_url) && <ul>{studentImportResult.accounts.filter(account=>account.activation_url).map(account=><li key={account.id}>{account.full_name}: <a href={account.activation_url} target="_blank" rel="noreferrer">{t("Hap linkun e aktivizimit")}</a></li>)}</ul>}
+        </div>}
+        <div className="admin-enrollment-heading" style={{marginTop:"18px"}}>
+          <div>
+            <h3>Importo historikun vjetor akademik</h3>
+            <p>CSV: student_number, academic_year, program_id, study_year, status · Deri në 5,000 rreshta / 2 MB.</p>
+            <p className="admin-table-note">Statuset: ACTIVE, REPEATING, INTERRUPTED, GRADUATED, WITHDRAWN. Vitet akademike që mungojnë krijohen automatikisht si jo-aktuale.</p>
+            <a
+              href={"data:text/csv;charset=utf-8," + encodeURIComponent("student_number,academic_year,program_id,study_year,status\\n")}
+              download="apas-academic-history-template.csv"
+              className="secondary-action"
+            >Shkarko modelin CSV</a>
+          </div>
+          <div className="row-actions">
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              aria-label="Zgjidh CSV për historikun akademik"
+              onChange={event=>{setAcademicHistoryFile(event.target.files?.[0] || null);setAcademicHistoryImportResult(null);}}
+              disabled={enrollmentBusy}
+            />
+            <button
+              type="button"
+              className="secondary-action"
+              onClick={importAcademicHistoryCsv}
+              disabled={enrollmentBusy || !academicHistoryFile}
+            >{enrollmentBusy ? "Duke importuar..." : "Importo historikun"}</button>
+          </div>
+        </div>
+        {academicHistoryImportResult && <div className="success-message" role="status">
+          {academicHistoryImportResult.imported} rreshta historikë u importuan.
+          {academicHistoryImportResult.academic_years_created ? " U krijuan " + academicHistoryImportResult.academic_years_created + " vite akademike dhe semestrat përkatës." : ""}
         </div>}
         <div className="admin-enrollment-filters" style={{marginTop:"20px"}}>
           <input value={userAdminSearch} onChange={event=>setUserAdminSearch(event.target.value)} placeholder="Kërko emër, email, numër studenti..." aria-label="Kërko përdorues" />

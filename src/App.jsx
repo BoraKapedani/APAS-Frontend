@@ -285,6 +285,8 @@ export default function App() {
   const [studentImportResult, setStudentImportResult] = useState(null);
   const [academicHistoryFile, setAcademicHistoryFile] = useState(null);
   const [academicHistoryImportResult, setAcademicHistoryImportResult] = useState(null);
+  const [historicalEnrollmentFile, setHistoricalEnrollmentFile] = useState(null);
+  const [historicalEnrollmentImportResult, setHistoricalEnrollmentImportResult] = useState(null);
   const [activePage, setActivePage] = useState(() => sessionStorage.getItem("apas_active_page") || "Dashboard");
   const [semesterFilter, setSemesterFilter] = useState("all");
   const [busy, setBusy] = useState(false);
@@ -411,6 +413,8 @@ export default function App() {
     setStudentImportResult(null);
     setAcademicHistoryFile(null);
     setAcademicHistoryImportResult(null);
+    setHistoricalEnrollmentFile(null);
+    setHistoricalEnrollmentImportResult(null);
     setUserModalOpen(false);
     setEditingUser(null);
     setActivePage("Dashboard");
@@ -981,6 +985,33 @@ export default function App() {
     }
   }
 
+  async function importHistoricalEnrollmentsCsv() {
+    if (!historicalEnrollmentFile) {
+      setEnrollmentError("Zgjidh fillimisht një skedar CSV për regjistrimet historike.");
+      return;
+    }
+    setEnrollmentBusy(true);
+    setEnrollmentError("");
+    setEnrollmentMessage("");
+    setHistoricalEnrollmentImportResult(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", historicalEnrollmentFile);
+      const result = await apiRequest("/enrollments/import-history", token, {
+        method: "POST",
+        body: formData
+      });
+      setHistoricalEnrollmentImportResult(result);
+      setHistoricalEnrollmentFile(null);
+      setEnrollmentMessage(result?.message || "Regjistrimet historike u importuan.");
+      await loadDashboard(token);
+    } catch (err) {
+      setEnrollmentError(err.message || "Importimi i regjistrimeve historike dështoi.");
+    } finally {
+      setEnrollmentBusy(false);
+    }
+  }
+
   async function createUser(event) {
     event.preventDefault();
     setEnrollmentBusy(true);
@@ -1408,6 +1439,36 @@ export default function App() {
         </div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
+        <div className="admin-enrollment-heading" style={{marginTop:"18px"}}>
+          <div>
+            <h3>{t("Importo regjistrimet historike nga CSV")}</h3>
+            <p>CSV: student_number, course_code, academic_year, semester_number · Deri në 500 rreshta / 2 MB.</p>
+            <p className="admin-table-note">{t("Kërkohet historiku vjetor për studentin dhe vitin përkatës. Importohen vetëm regjistrimet në lëndë; notat historike trajtohen veçmas.")}</p>
+            <a
+              href={"data:text/csv;charset=utf-8," + encodeURIComponent("student_number,course_code,academic_year,semester_number\n")}
+              download="apas-historical-enrollments-template.csv"
+              className="secondary-action"
+            >{t("Shkarko modelin CSV")}</a>
+          </div>
+          <div className="row-actions">
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              aria-label={t("Zgjidh CSV për regjistrimet historike")}
+              onChange={event=>{setHistoricalEnrollmentFile(event.target.files?.[0] || null);setHistoricalEnrollmentImportResult(null);}}
+              disabled={enrollmentBusy}
+            />
+            <button
+              type="button"
+              className="secondary-action"
+              onClick={importHistoricalEnrollmentsCsv}
+              disabled={enrollmentBusy || !historicalEnrollmentFile}
+            >{enrollmentBusy ? t("Duke importuar...") : t("Importo regjistrimet")}</button>
+          </div>
+        </div>
+        {historicalEnrollmentImportResult && <div className="success-message" role="status">
+          {historicalEnrollmentImportResult.imported} {t("regjistrime historike u importuan.")}
+        </div>}
         <div className="admin-enrollment-filters">
           <input value={adminSearch} onChange={e=>setAdminSearch(e.target.value)} placeholder={t("Kërko student, numër ose lëndë...")} aria-label={t("Kërko regjistrime")}/>
           <select value={adminProgram} onChange={e=>setAdminProgram(e.target.value)} aria-label="Filtro sipas programit"><option value="all">{t("Të gjitha programet")}</option>{[...new Map(adminEnrollments.map(x=>[x.program_id,x.program_name])).entries()].map(([id,name])=><option key={id} value={String(id)}>{name}</option>)}</select>

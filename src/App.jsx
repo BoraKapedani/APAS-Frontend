@@ -88,6 +88,23 @@ async function fetchAllStudentGrades(token) {
   return allGrades;
 }
 
+async function fetchAllPages(path, token, pageSize = 100) {
+  const allRows = [];
+  let skip = 0;
+
+  while (true) {
+    const separator = path.includes("?") ? "&" : "?";
+    const page = await apiRequest(path + separator + "skip=" + skip + "&limit=" + pageSize, token);
+    const rows = Array.isArray(page) ? page : [];
+    allRows.push(...rows);
+
+    if (rows.length < pageSize) break;
+    skip += pageSize;
+  }
+
+  return allRows;
+}
+
 function Metric({ icon: Icon, label, value, detail, tone }) {
   return <article className="metric-card">
     <div className={"metric-icon " + tone}><Icon size={21} /></div>
@@ -250,6 +267,12 @@ export default function App() {
   const [adminSearch, setAdminSearch] = useState("");
   const [adminSemester, setAdminSemester] = useState("all");
   const [adminProgram, setAdminProgram] = useState("all");
+  const [userAdminSearch, setUserAdminSearch] = useState("");
+  const [userRoleFilter, setUserRoleFilter] = useState("all");
+  const [userStatusFilter, setUserStatusFilter] = useState("all");
+  const [userProgramFilter, setUserProgramFilter] = useState("all");
+  const [userYearFilter, setUserYearFilter] = useState("all");
+  const [userDepartmentFilter, setUserDepartmentFilter] = useState("all");
   const [enrollmentModal, setEnrollmentModal] = useState(null);
   const [deleteEnrollment, setDeleteEnrollment] = useState(null);
   const [enrollmentForm, setEnrollmentForm] = useState({ student_id: "", course_id: "", semester_id: "" });
@@ -406,14 +429,14 @@ export default function App() {
         setActivePage(["Regjistrimet", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
         const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
-          apiRequest("/students?limit=100", activeToken),
+          fetchAllPages("/students", activeToken),
           apiRequest("/courses", activeToken),
           apiRequest("/semesters", activeToken),
-          apiRequest("/users?limit=100", activeToken),
+          fetchAllPages("/users", activeToken),
           apiRequest("/programs", activeToken),
           apiRequest("/departments", activeToken),
-          apiRequest("/professors?limit=100", activeToken),
-          apiRequest("/academic-directors?limit=100", activeToken)
+          fetchAllPages("/professors", activeToken),
+          fetchAllPages("/academic-directors", activeToken)
         ]);
         setAdminEnrollments(allEnrollments || []);
         setAdminUsers(users || []);
@@ -1165,6 +1188,43 @@ export default function App() {
     return matchesSearch && matchesSemester && matchesProgram;
   });
 
+  const adminUserRows = adminUsers.map(item => {
+    const student = item.role === "Student" ? adminStudents.find(profile => profile.user_id === item.id) : null;
+    const professor = item.role === "Professor" ? adminProfessors.find(profile => profile.user_id === item.id) : null;
+    const director = item.role === "AcademicDirector" ? adminDirectors.find(profile => profile.user_id === item.id) : null;
+    const program = student ? adminPrograms.find(entry => entry.id === student.program_id) : null;
+    const departmentId = professor?.department_id ?? director?.department_id ?? program?.department_id ?? null;
+    const department = departmentId ? adminDepartments.find(entry => entry.id === departmentId) : null;
+    return {
+      ...item,
+      student_number: student?.student_number || "",
+      enrollment_year: student?.enrollment_year ?? null,
+      program_id: student?.program_id ?? null,
+      program_name: program?.name || "",
+      department_id: departmentId,
+      department_name: department?.name || "",
+      profile_label: student
+        ? (program?.name || "Programi nuk është caktuar")
+        : professor || director
+          ? (department?.name || "Departamenti nuk është caktuar")
+          : "—"
+    };
+  });
+
+  const adminFilteredUsers = adminUserRows.filter(item => {
+    const query = userAdminSearch.trim().toLowerCase();
+    const searchable = [item.full_name, item.email, item.id, item.student_number, item.program_name, item.department_name]
+      .some(value => String(value ?? "").toLowerCase().includes(query));
+    const matchesSearch = !query || searchable;
+    const matchesRole = userRoleFilter === "all" || item.role === userRoleFilter;
+    const matchesStatus = userStatusFilter === "all"
+      || (userStatusFilter === "active" ? item.is_active : !item.is_active);
+    const matchesProgram = userProgramFilter === "all" || String(item.program_id ?? "") === userProgramFilter;
+    const matchesYear = userYearFilter === "all" || String(item.enrollment_year ?? "") === userYearFilter;
+    const matchesDepartment = userDepartmentFilter === "all" || String(item.department_id ?? "") === userDepartmentFilter;
+    return matchesSearch && matchesRole && matchesStatus && matchesProgram && matchesYear && matchesDepartment;
+  });
+
   const visibleSecurityEvents = securityEvents.filter(item => {
     const matchesEvent = securityEventFilter === "all" || item.event_type === securityEventFilter;
     const matchesResult = securityResultFilter === "all"
@@ -1203,11 +1263,11 @@ export default function App() {
         view={activePage}
       />}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
-        <div className="admin-enrollment-heading"><div><h2>{t("Llogaritë e përdoruesve")}</h2><p>{adminUsers.length} përdorues të regjistruar në sistem</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>{t("+ Përdorues i ri")}</button></div>
+        <div className="admin-enrollment-heading"><div><h2>{t("Llogaritë e përdoruesve")}</h2><p>{adminFilteredUsers.length} nga {adminUsers.length} përdorues · listimi ngarkon të gjitha faqet</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>{t("+ Përdorues i ri")}</button></div>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
         <div className="admin-enrollment-heading" style={{marginTop:"18px"}}>
-          <div><h3>{t("Importo studentë nga CSV")}</h3><p>Kolonat: full_name, email, student_number, program_id, enrollment_year · Maksimumi 500 rreshta, 2 MB.</p></div>
+          <div><h3>{t("Importo studentë nga CSV")}</h3><p>Kolonat: full_name, email, student_number, program_id, enrollment_year · Maksimumi 500 rreshta për skedar, 2 MB. Për grupe më të mëdha, ngarko disa skedarë.</p></div>
           <div className="row-actions">
             <input type="file" accept=".csv,text/csv" aria-label="Zgjidh skedarin CSV" onChange={event=>{setStudentImportFile(event.target.files?.[0] || null);setStudentImportResult(null);}} disabled={enrollmentBusy}/>
             <button type="button" className="secondary-action" onClick={importStudentsCsv} disabled={enrollmentBusy || !studentImportFile}>{enrollmentBusy ? t("Duke importuar...") : t("Importo CSV")}</button>
@@ -1217,11 +1277,30 @@ export default function App() {
           {studentImportResult.imported} studentë u importuan.
           {Array.isArray(studentImportResult.accounts) && studentImportResult.accounts.some(account=>account.activation_url) && <ul>{studentImportResult.accounts.filter(account=>account.activation_url).map(account=><li key={account.id}>{account.full_name}: <a href={account.activation_url} target="_blank" rel="noreferrer">{t("Hap linkun e aktivizimit")}</a></li>)}</ul>}
         </div>}
-        <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Emri")}</th><th>Email</th><th>{t("Roli")}</th><th>{t("Statusi")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
-          {adminUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv / në pritje"}</span></td><td><div className="row-actions"><ActionIconButton variant="edit" label={t("Ndrysho përdoruesin")} onClick={()=>openEditUser(item)} disabled={enrollmentBusy} />{!item.is_active && <button type="button" className="secondary-action" onClick={()=>resendActivationInvite(item)} disabled={enrollmentBusy}>{t("Ridërgo ftesën")}</button>}{item.is_active && <ActionIconButton variant="deactivate" label={t("Çaktivizo përdoruesin")} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id} />}</div></td></tr>)}
-          {!adminUsers.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka përdorues për t’u shfaqur.")}</td></tr>}
+        <div className="admin-enrollment-filters" style={{marginTop:"20px"}}>
+          <input value={userAdminSearch} onChange={event=>setUserAdminSearch(event.target.value)} placeholder="Kërko emër, email, numër studenti..." aria-label="Kërko përdorues" />
+          <select value={userRoleFilter} onChange={event=>setUserRoleFilter(event.target.value)} aria-label="Filtro sipas rolit">
+            <option value="all">Të gjitha rolet</option><option value="Student">Studentë</option><option value="Professor">Pedagogë</option><option value="AcademicDirector">Drejtues akademikë</option><option value="Administrator">Administratorë</option>
+          </select>
+          <select value={userStatusFilter} onChange={event=>setUserStatusFilter(event.target.value)} aria-label="Filtro sipas statusit të llogarisë">
+            <option value="all">Të gjitha statuset</option><option value="active">Aktive</option><option value="pending">Në pritje të aktivizimit</option>
+          </select>
+          <select value={userProgramFilter} onChange={event=>setUserProgramFilter(event.target.value)} aria-label="Filtro sipas programit">
+            <option value="all">Të gjitha programet</option>{adminPrograms.map(item=><option key={item.id} value={String(item.id)}>{item.name}</option>)}
+          </select>
+          <select value={userYearFilter} onChange={event=>setUserYearFilter(event.target.value)} aria-label="Filtro sipas vitit të regjistrimit">
+            <option value="all">Të gjitha vitet e regjistrimit</option>{[...new Set(adminStudents.map(item=>item.enrollment_year).filter(value=>value != null))].sort((a,b)=>b-a).map(value=><option key={value} value={String(value)}>{value}</option>)}
+          </select>
+          <select value={userDepartmentFilter} onChange={event=>setUserDepartmentFilter(event.target.value)} aria-label="Filtro sipas departamentit">
+            <option value="all">Të gjitha departamentet</option>{adminDepartments.map(item=><option key={item.id} value={String(item.id)}>{item.name}</option>)}
+          </select>
+          <button type="button" className="secondary-action" onClick={()=>{setUserAdminSearch("");setUserRoleFilter("all");setUserStatusFilter("all");setUserProgramFilter("all");setUserYearFilter("all");setUserDepartmentFilter("all");}}>Pastro filtrat</button>
+        </div>
+        <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Emri")}</th><th>Email</th><th>{t("Roli")}</th><th>Programi / Departamenti</th><th>Viti / Numri</th><th>{t("Statusi")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
+          {adminFilteredUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td>{item.profile_label}</td><td>{item.role==="Student" ? <>{item.enrollment_year || "—"}<small>{item.student_number || "Numri mungon"}</small></> : "—"}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv / në pritje"}</span></td><td><div className="row-actions"><ActionIconButton variant="edit" label={t("Ndrysho përdoruesin")} onClick={()=>openEditUser(item)} disabled={enrollmentBusy} />{!item.is_active && <button type="button" className="secondary-action" onClick={()=>resendActivationInvite(item)} disabled={enrollmentBusy}>{t("Ridërgo ftesën")}</button>}{item.is_active && <ActionIconButton variant="deactivate" label={t("Çaktivizo përdoruesin")} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id} />}</div></td></tr>)}
+          {!adminFilteredUsers.length && <tr><td colSpan="7" className="empty-cell">{adminUsers.length ? "Nuk u gjet asnjë përdorues për filtrat e zgjedhur." : "Nuk ka përdorues për t’u shfaqur."}</td></tr>}
         </tbody></table></div>
-        <p className="admin-table-note">Llogaria jote nuk mund të çaktivizohet nga ky panel. Çaktivizimi nuk fshin të dhënat akademike të përdoruesit.</p>
+        <p className="admin-table-note">Llogaria jote nuk mund të çaktivizohet nga ky panel. Çaktivizimi nuk fshin të dhënat akademike të përdoruesit. Llogaritë në pritje aktivizohen vetëm përmes linkut individual.</p>
       </section>}
       {userModalOpen && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setUserModalOpen(false);}}>
         <section className="enrollment-modal" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">

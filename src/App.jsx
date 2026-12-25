@@ -1317,7 +1317,7 @@ export default function App() {
             <p>CSV: student_number, academic_year, program_id, study_year, status · Deri në 5,000 rreshta / 2 MB.</p>
             <p className="admin-table-note">Statuset: ACTIVE, REPEATING, INTERRUPTED, GRADUATED, WITHDRAWN. Vitet akademike që mungojnë krijohen automatikisht si jo-aktuale.</p>
             <a
-              href={"data:text/csv;charset=utf-8," + encodeURIComponent("student_number,academic_year,program_id,study_year,status\\n")}
+              href={"data:text/csv;charset=utf-8," + encodeURIComponent("student_number,academic_year,program_id,study_year,status\n")}
               download="apas-academic-history-template.csv"
               className="secondary-action"
             >Shkarko modelin CSV</a>

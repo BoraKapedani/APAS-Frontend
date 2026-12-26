@@ -1346,7 +1346,21 @@ export default function App() {
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
         <div className="admin-enrollment-heading" style={{marginTop:"18px"}}>
-          <div><h3>{t("Importo studentë nga CSV")}</h3><p>Kolonat: full_name, email, student_number, program_id, enrollment_year · Maksimumi 500 rreshta për skedar, 2 MB. Për grupe më të mëdha, ngarko disa skedarë.</p></div>
+          <div>
+            <h3>{t("Importo studentë nga CSV")}</h3>
+            <p>Kolonat: full_name, email, student_number, program_id, enrollment_year · Maksimumi 500 rreshta për skedar, 2 MB. Mund të përfshish studentë nga programe të ndryshme në të njëjtin skedar.</p>
+            <p className="admin-table-note">{t("Shkarko katalogun e programeve për të gjetur program_id, emrin, nivelin, kohëzgjatjen dhe departamentin e çdo programi.")}</p>
+            <a
+              href={"data:text/csv;charset=utf-8," + encodeURIComponent([
+                "program_id,program_name,degree_level,duration_years,department_name",
+                ...adminPrograms.map(program => [program.id, program.name, program.degree_level, program.duration_years ?? "", program.department_name]
+                  .map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"')
+                  .join(","))
+              ].join("\n"))}
+              download="apas-study-program-catalog.csv"
+              className="secondary-action"
+            >{t("Shkarko katalogun e programeve")}</a>
+          </div>
           <div className="row-actions">
             <input type="file" accept=".csv,text/csv" aria-label="Zgjidh skedarin CSV" onChange={event=>{setStudentImportFile(event.target.files?.[0] || null);setStudentImportResult(null);}} disabled={enrollmentBusy}/>
             <button type="button" className="secondary-action" onClick={importStudentsCsv} disabled={enrollmentBusy || !studentImportFile}>{enrollmentBusy ? t("Duke importuar...") : t("Importo CSV")}</button>

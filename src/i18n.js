@@ -512,6 +512,8 @@ const EN = {
   "Dështoi": "Failed",
   "Po ngarkohen regjistrat...": "Loading audit records...",
   "Nuk u gjetën ngjarje sipas filtrave.": "No events match the selected filters.",
+  "Shkarko katalogun e programeve": "Download study programme catalogue",
+  "Shkarko katalogun e programeve për të gjetur program_id, emrin, nivelin, kohëzgjatjen dhe departamentin e çdo programi.": "Download the study programme catalogue to find each programme ID, name, level, duration and department.",
   "Importo regjistrimet historike nga CSV": "Import historical course enrollments from CSV",
   "Kërkohet historiku vjetor për studentin dhe vitin përkatës. Importohen vetëm regjistrimet në lëndë; notat historike trajtohen veçmas.": "Annual academic history must exist for the student and selected year. Only course enrollments are imported; historical grades are handled separately.",
   "Zgjidh CSV për regjistrimet historike": "Choose CSV for historical enrollments",

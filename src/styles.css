@@ -6084,3 +6084,95 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
   background:#C65D6D;
   box-shadow:0 0 0 3px #C65D6D20;
 }
+
+
+/* Session controls — clear refresh and revoke actions */
+.settings-admin-panel .settings-session-refresh-button,
+.settings-admin-panel .settings-session-revoke-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:34px;
+  padding:8px 12px;
+  border-radius:8px;
+  font:inherit;
+  font-size:10px;
+  font-weight:800;
+  line-height:1;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.settings-admin-panel .settings-session-refresh-button{
+  border:1px solid #3A6798;
+  background:linear-gradient(135deg,#1D4169,#183455);
+  color:#C5DFFF;
+  box-shadow:0 3px 10px #02081722;
+}
+.settings-admin-panel .settings-session-refresh-button:hover:not(:disabled){
+  border-color:#68A5E8;
+  background:linear-gradient(135deg,#28588A,#1E426B);
+  color:#FFFFFF;
+  transform:translateY(-1px);
+  box-shadow:0 6px 15px #02081735;
+}
+.settings-admin-panel .settings-session-refresh-button:disabled{
+  opacity:.62;
+  cursor:wait;
+}
+.settings-admin-panel .settings-session-revoke-button{
+  border:1px solid #75414D;
+  background:linear-gradient(135deg,#3A202B,#301B25);
+  color:#F2AEB9;
+}
+.settings-admin-panel .settings-session-revoke-button:hover:not(:disabled){
+  border-color:#B85D6D;
+  background:linear-gradient(135deg,#572B38,#45232F);
+  color:#FFD8DE;
+  transform:translateY(-1px);
+}
+.settings-admin-panel .settings-session-revoke-button:disabled{
+  opacity:.62;
+  cursor:wait;
+}
+.settings-admin-panel .settings-session-refresh-button:focus-visible,
+.settings-admin-panel .settings-session-revoke-button:focus-visible{
+  outline:2px solid #79B7FF;
+  outline-offset:3px;
+}
+.settings-admin-panel .settings-session-revoke-button:focus-visible{
+  outline-color:#E58B99;
+}
+@media(max-width:760px){
+  .settings-admin-panel .settings-session-refresh-button,
+  .settings-admin-panel .settings-session-revoke-button{
+    min-height:36px;
+    padding:9px 12px;
+  }
+}
+:root[data-theme="light"] .settings-admin-panel .settings-session-refresh-button{
+  border-color:#B8D0EB;
+  background:linear-gradient(135deg,#EAF3FE,#DDEBFA);
+  color:#315F91;
+  box-shadow:0 3px 10px #24456A0A;
+}
+:root[data-theme="light"] .settings-admin-panel .settings-session-refresh-button:hover:not(:disabled){
+  border-color:#78A8D9;
+  background:linear-gradient(135deg,#DCEBFA,#CFE2F6);
+  color:#234E7C;
+}
+:root[data-theme="light"] .settings-admin-panel .settings-session-revoke-button{
+  border-color:#E7C2C8;
+  background:linear-gradient(135deg,#FFF1F2,#FCE7EA);
+  color:#A13D4D;
+}
+:root[data-theme="light"] .settings-admin-panel .settings-session-revoke-button:hover:not(:disabled){
+  border-color:#D88A96;
+  background:linear-gradient(135deg,#FFE4E8,#F8D4DA);
+  color:#8D2E40;
+}
+@media(prefers-reduced-motion:reduce){
+  .settings-admin-panel .settings-session-refresh-button,
+  .settings-admin-panel .settings-session-revoke-button{transition:none}
+}

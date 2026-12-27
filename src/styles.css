@@ -5763,3 +5763,170 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 :root[data-theme="light"] .profile-management-card-heading{border-color:#E3EAF2}
 :root[data-theme="light"] .profile-management-fields>div{border-color:#E5EBF2}
 :root[data-theme="light"] .profile-history-empty{background:#F8FAFD;border-color:#C9D9EA;color:#71839A}
+
+
+/* Notifications page — aligned with the APAS administration workspace */
+.announcements-admin-panel{
+  gap:16px;
+  margin:4px 0 24px;
+  padding:20px;
+  background:linear-gradient(150deg,#13243A 0%,#101B2D 100%);
+  border-color:#2A405D;
+}
+.announcements-admin-panel .announcements-toolbar{
+  padding:0 0 15px;
+  border-bottom:1px solid #263B55;
+}
+.announcements-admin-panel .announcements-heading-copy .eyebrow{
+  margin-bottom:5px;
+  color:#789FCF;
+  font-size:9px;
+  letter-spacing:1.2px;
+}
+.announcements-admin-panel .announcements-heading-copy h2{
+  margin:0 0 5px;
+  color:#E6EDF7;
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:-.35px;
+}
+.announcements-admin-panel .announcements-heading-copy p{
+  max-width:650px;
+  color:#91A3BA;
+  font-size:10px;
+  line-height:1.55;
+}
+.announcements-heading-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.announcements-create-button,
+.announcements-admin-panel .announcements-refresh{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:38px;
+  padding:9px 12px;
+  border-radius:8px;
+  font-size:10px;
+}
+.announcements-admin-panel .announcements-overview{gap:11px}
+.announcements-admin-panel .announcement-stat-card{
+  padding:14px 15px;
+  border-radius:10px;
+  box-shadow:none;
+}
+.announcements-admin-panel .announcement-list-heading{
+  padding-top:4px;
+  border-top:1px solid #263B55;
+}
+.announcements-admin-panel .announcement-list-heading h3{
+  font-size:14px;
+}
+.announcements-admin-panel .announcement-card{
+  border-radius:10px;
+  box-shadow:none;
+}
+.announcements-admin-panel .announcement-card:hover{
+  transform:translateY(-1px);
+}
+.announcements-feedback{margin:0!important}
+.announcement-modal-backdrop{z-index:35}
+.announcement-compose-modal{
+  display:grid;
+  gap:16px;
+  width:min(100%,650px);
+  max-height:min(88vh,820px);
+  overflow-y:auto;
+  padding:22px;
+  border-color:#304764;
+  background:linear-gradient(155deg,#17263C,#111C2E 72%);
+  box-shadow:0 24px 80px #0008;
+}
+.announcement-modal-close{
+  flex:0 0 30px;
+  margin-left:auto;
+}
+.announcement-compose-modal .announcement-compose-heading{
+  align-items:flex-start;
+}
+.announcement-compose-modal .announcement-compose-fields{gap:13px}
+.announcement-compose-modal .announcement-form-row{grid-template-columns:1.3fr .7fr}
+.announcement-compose-modal .announcement-compose-actions{
+  align-items:center;
+  gap:12px;
+}
+.announcement-compose-buttons{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.announcement-compose-buttons .secondary-action{
+  min-height:41px;
+  padding:10px 15px;
+  border-color:#38516E;
+  background:#17263C;
+  color:#C5D3E5;
+}
+.announcement-compose-buttons .secondary-action:hover:not(:disabled){
+  border-color:#5D789B;
+  background:#1D314C;
+}
+.announcement-compose-buttons .primary-action{justify-self:auto}
+@media(max-width:760px){
+  .announcements-admin-panel{padding:15px;gap:13px}
+  .announcements-admin-panel .announcements-toolbar{
+    align-items:stretch;
+    flex-direction:column;
+    gap:12px;
+  }
+  .announcements-heading-actions{justify-content:stretch}
+  .announcements-heading-actions>*{flex:1 1 150px}
+  .announcement-compose-modal{padding:18px}
+  .announcement-compose-modal .announcement-form-row{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+  .announcements-admin-panel .announcements-overview{grid-template-columns:minmax(0,1fr)}
+  .announcement-compose-modal .announcement-compose-heading{gap:10px}
+  .announcement-compose-modal .announcement-compose-heading>div{min-width:0}
+  .announcement-compose-modal .announcement-compose-actions{
+    align-items:stretch;
+    flex-direction:column;
+  }
+  .announcement-compose-buttons{display:grid;grid-template-columns:1fr}
+  .announcement-compose-buttons>*{width:100%;justify-content:center}
+}
+:root[data-theme="light"] .announcements-admin-panel{
+  background:linear-gradient(150deg,#FFFFFF 0%,#F7FAFE 100%);
+  border-color:#DCE5EF;
+}
+:root[data-theme="light"] .announcements-admin-panel .announcements-toolbar,
+:root[data-theme="light"] .announcements-admin-panel .announcement-list-heading{
+  border-color:#E3EAF2;
+}
+:root[data-theme="light"] .announcements-admin-panel .announcements-heading-copy .eyebrow{color:#3677B8}
+:root[data-theme="light"] .announcements-admin-panel .announcements-heading-copy h2{color:#203B5B}
+:root[data-theme="light"] .announcements-admin-panel .announcements-heading-copy p{color:#71839A}
+:root[data-theme="light"] .announcement-compose-modal{
+  background:linear-gradient(155deg,#FFFFFF,#F7FAFE 72%);
+  border-color:#DCE5EF;
+  box-shadow:0 24px 80px #24456A22;
+}
+:root[data-theme="light"] .announcement-compose-modal .announcement-compose-heading{border-color:#E3EAF2}
+:root[data-theme="light"] .announcement-compose-modal .announcement-compose-heading h3{color:#203B5B}
+:root[data-theme="light"] .announcement-compose-modal .announcement-compose-heading p{color:#70839A}
+:root[data-theme="light"] .announcement-compose-modal .announcement-compose-fields>label,
+:root[data-theme="light"] .announcement-compose-modal .announcement-compose-fields .announcement-form-row>label{color:#526A85}
+:root[data-theme="light"] .announcement-compose-modal .announcement-compose-actions{border-color:#E3EAF2}
+:root[data-theme="light"] .announcement-compose-buttons .secondary-action{
+  background:#FFFFFF;border-color:#D5E0EC;color:#526A85;
+}
+@media(prefers-reduced-motion:reduce){
+  .announcements-admin-panel .announcement-card:hover{transform:none}
+}

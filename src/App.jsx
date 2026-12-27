@@ -1341,90 +1341,173 @@ export default function App() {
         role={isAdmin ? "Administrator" : isProfessor ? "Professor" : isDirector ? "AcademicDirector" : "Student"}
         view={activePage}
       />}
-      {isAdmin && activePage === "Përdoruesit" && <section className="panel admin-enrollments-panel">
-        <div className="admin-enrollment-heading"><div><h2>{t("Llogaritë e përdoruesve")}</h2><p>{adminFilteredUsers.length} nga {adminUsers.length} përdorues · listimi ngarkon të gjitha faqet</p></div><button className="primary-action" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}>{t("+ Përdorues i ri")}</button></div>
-        {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
-        {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
-        <div className="admin-enrollment-heading" style={{marginTop:"18px"}}>
-          <div>
-            <h3>{t("Importo studentë nga CSV")}</h3>
-            <p>Kolonat: full_name, email, student_number, program_id, enrollment_year · Maksimumi 500 rreshta për skedar, 2 MB. Mund të përfshish studentë nga programe të ndryshme në të njëjtin skedar.</p>
-            <p className="admin-table-note">{t("Shkarko katalogun e programeve për të gjetur program_id, emrin, nivelin, kohëzgjatjen dhe departamentin e çdo programi.")}</p>
-            <a
-              href={"data:text/csv;charset=utf-8," + encodeURIComponent([
-                "program_id,program_name,degree_level,duration_years,department_name",
-                ...adminPrograms.map(program => [program.id, program.name, program.degree_level, program.duration_years ?? "", program.department_name]
-                  .map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"')
-                  .join(","))
-              ].join("\n"))}
-              download="apas-study-program-catalog.csv"
-              className="secondary-action"
-            >{t("Shkarko katalogun e programeve")}</a>
+      {isAdmin && activePage === "Përdoruesit" && <section className="panel users-admin-panel">
+        <header className="users-page-heading">
+          <div className="users-heading-copy">
+            <span className="eyebrow">{t("ADMINISTRIMI I LLOGARIVE")}</span>
+            <h2>{t("Menaxhimi i përdoruesve")}</h2>
+            <p>{t("Krijo llogari, importo studentë dhe administro statusin e përdoruesve të APAS.")}</p>
           </div>
-          <div className="row-actions">
-            <input type="file" accept=".csv,text/csv" aria-label="Zgjidh skedarin CSV" onChange={event=>{setStudentImportFile(event.target.files?.[0] || null);setStudentImportResult(null);}} disabled={enrollmentBusy}/>
-            <button type="button" className="secondary-action" onClick={importStudentsCsv} disabled={enrollmentBusy || !studentImportFile}>{enrollmentBusy ? t("Duke importuar...") : t("Importo CSV")}</button>
-          </div>
+          <button className="primary-action users-create-button" onClick={()=>{setEditingUser(null);setUserForm({full_name:"",email:"",password:"",role_name:"Student",program_id:"",department_id:"",student_number:"",enrollment_year:"2026"});setEnrollmentError("");setUserModalOpen(true);}}><CircleUserRound size={15}/>{t("+ Përdorues i ri")}</button>
+        </header>
+
+        <div className="users-overview-grid">
+          <article className="users-overview-card">
+            <span className="users-overview-icon"><Users size={17}/></span>
+            <div><strong>{adminUsers.length}</strong><span>{t("Përdorues gjithsej")}</span></div>
+          </article>
+          <article className="users-overview-card">
+            <span className="users-overview-icon is-active"><CheckCircle2 size={17}/></span>
+            <div><strong>{adminUsers.filter(item=>item.is_active).length}</strong><span>{t("Llogari aktive")}</span></div>
+          </article>
+          <article className="users-overview-card">
+            <span className="users-overview-icon is-pending"><Clock3 size={17}/></span>
+            <div><strong>{adminUsers.filter(item=>!item.is_active).length}</strong><span>{t("Në pritje të aktivizimit")}</span></div>
+          </article>
+          <article className="users-overview-card">
+            <span className="users-overview-icon is-student"><GraduationCap size={17}/></span>
+            <div><strong>{adminStudents.length}</strong><span>{t("Profile studentore")}</span></div>
+          </article>
         </div>
-        {studentImportResult && <div className="success-message" role="status">
-          {studentImportResult.imported} studentë u importuan.
+
+        {enrollmentMessage && <div className="success-message users-feedback" role="status">{enrollmentMessage}</div>}
+        {enrollmentError && <div className="form-error users-feedback" role="alert">{enrollmentError}</div>}
+
+        <div className="users-import-grid">
+          <section className="users-import-card">
+            <div className="users-import-card-heading">
+              <span className="users-import-icon"><Users size={19}/></span>
+              <div className="users-import-title">
+                <span className="eyebrow">{t("IMPORTIM MASIV")}</span>
+                <h3>{t("Importo studentë nga CSV")}</h3>
+                <p>{t("Krijo profile studentore nga disa programe në një import të vetëm.")}</p>
+              </div>
+              <span className="users-csv-badge">CSV · 500 {t("rreshta")}</span>
+            </div>
+            <div className="users-import-content">
+              <div className="users-import-schema">
+                <span>{t("Kolonat e kërkuara")}</span>
+                <code>full_name · email · student_number · program_id · enrollment_year</code>
+              </div>
+              <p className="users-import-help">{t("Shkarko katalogun e programeve për të gjetur program_id, emrin, nivelin, kohëzgjatjen dhe departamentin e çdo programi.")}</p>
+              <a
+                href={"data:text/csv;charset=utf-8," + encodeURIComponent([
+                  "program_id,program_name,degree_level,duration_years,department_name",
+                  ...adminPrograms.map(program => [program.id, program.name, program.degree_level, program.duration_years ?? "", program.department_name]
+                    .map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"')
+                    .join(","))
+                ].join("\n"))}
+                download="apas-study-program-catalog.csv"
+                className="secondary-action users-template-link"
+              ><Download size={14}/>{t("Shkarko katalogun e programeve")}</a>
+              <div className="users-import-controls">
+                <label className="users-file-picker">
+                  <input type="file" accept=".csv,text/csv" aria-label={t("Zgjidh skedarin CSV të studentëve")} onChange={event=>{setStudentImportFile(event.target.files?.[0] || null);setStudentImportResult(null);}} disabled={enrollmentBusy}/>
+                  <span className="users-file-picker-button">{t("Zgjidh skedarin")}</span>
+                  <span className="users-file-name">{studentImportFile?.name || t("Nuk është zgjedhur skedar")}</span>
+                </label>
+                <button type="button" className="primary-action users-import-button" onClick={importStudentsCsv} disabled={enrollmentBusy || !studentImportFile}>{enrollmentBusy ? t("Duke importuar...") : t("Importo CSV")}</button>
+              </div>
+              <p className="users-import-footnote">{t("Maksimumi 500 studentë për skedar dhe 2 MB. Llogaritë krijohen në pritje të aktivizimit individual.")}</p>
+            </div>
+          </section>
+
+          <section className="users-import-card">
+            <div className="users-import-card-heading">
+              <span className="users-import-icon is-history"><CalendarDays size={19}/></span>
+              <div className="users-import-title">
+                <span className="eyebrow">{t("HISTORIKU AKADEMIK")}</span>
+                <h3>{t("Importo historikun vjetor akademik")}</h3>
+                <p>{t("Regjistro ecurinë e studentëve sipas viteve akademike dhe programeve.")}</p>
+              </div>
+              <span className="users-csv-badge">CSV · 5,000 {t("rreshta")}</span>
+            </div>
+            <div className="users-import-content">
+              <div className="users-import-schema">
+                <span>{t("Kolonat e kërkuara")}</span>
+                <code>student_number · academic_year · program_id · study_year · status</code>
+              </div>
+              <p className="users-import-help">{t("Statuset e lejuara: ACTIVE, REPEATING, INTERRUPTED, GRADUATED dhe WITHDRAWN. Vitet që mungojnë krijohen automatikisht si jo-aktuale.")}</p>
+              <a
+                href={"data:text/csv;charset=utf-8," + encodeURIComponent("student_number,academic_year,program_id,study_year,status\n")}
+                download="apas-academic-history-template.csv"
+                className="secondary-action users-template-link"
+              ><Download size={14}/>{t("Shkarko modelin CSV")}</a>
+              <div className="users-import-controls">
+                <label className="users-file-picker">
+                  <input
+                    type="file"
+                    accept=".csv,text/csv"
+                    aria-label={t("Zgjidh CSV për historikun akademik")}
+                    onChange={event=>{setAcademicHistoryFile(event.target.files?.[0] || null);setAcademicHistoryImportResult(null);}}
+                    disabled={enrollmentBusy}
+                  />
+                  <span className="users-file-picker-button">{t("Zgjidh skedarin")}</span>
+                  <span className="users-file-name">{academicHistoryFile?.name || t("Nuk është zgjedhur skedar")}</span>
+                </label>
+                <button type="button" className="primary-action users-import-button" onClick={importAcademicHistoryCsv} disabled={enrollmentBusy || !academicHistoryFile}>{enrollmentBusy ? t("Duke importuar...") : t("Importo historikun")}</button>
+              </div>
+              <p className="users-import-footnote">{t("Maksimumi 5,000 rreshta dhe 2 MB për skedar. Çdo student duhet të ekzistojë paraprakisht në APAS.")}</p>
+            </div>
+          </section>
+        </div>
+
+        {studentImportResult && <div className="success-message users-import-result" role="status">
+          <strong>{studentImportResult.imported} {t("studentë u importuan.")}</strong>
           {Array.isArray(studentImportResult.accounts) && studentImportResult.accounts.some(account=>account.activation_url) && <ul>{studentImportResult.accounts.filter(account=>account.activation_url).map(account=><li key={account.id}>{account.full_name}: <a href={account.activation_url} target="_blank" rel="noreferrer">{t("Hap linkun e aktivizimit")}</a></li>)}</ul>}
         </div>}
-        <div className="admin-enrollment-heading" style={{marginTop:"18px"}}>
-          <div>
-            <h3>Importo historikun vjetor akademik</h3>
-            <p>CSV: student_number, academic_year, program_id, study_year, status · Deri në 5,000 rreshta / 2 MB.</p>
-            <p className="admin-table-note">Statuset: ACTIVE, REPEATING, INTERRUPTED, GRADUATED, WITHDRAWN. Vitet akademike që mungojnë krijohen automatikisht si jo-aktuale.</p>
-            <a
-              href={"data:text/csv;charset=utf-8," + encodeURIComponent("student_number,academic_year,program_id,study_year,status\n")}
-              download="apas-academic-history-template.csv"
-              className="secondary-action"
-            >Shkarko modelin CSV</a>
-          </div>
-          <div className="row-actions">
-            <input
-              type="file"
-              accept=".csv,text/csv"
-              aria-label="Zgjidh CSV për historikun akademik"
-              onChange={event=>{setAcademicHistoryFile(event.target.files?.[0] || null);setAcademicHistoryImportResult(null);}}
-              disabled={enrollmentBusy}
-            />
-            <button
-              type="button"
-              className="secondary-action"
-              onClick={importAcademicHistoryCsv}
-              disabled={enrollmentBusy || !academicHistoryFile}
-            >{enrollmentBusy ? "Duke importuar..." : "Importo historikun"}</button>
-          </div>
-        </div>
-        {academicHistoryImportResult && <div className="success-message" role="status">
-          {academicHistoryImportResult.imported} rreshta historikë u importuan.
-          {academicHistoryImportResult.academic_years_created ? " U krijuan " + academicHistoryImportResult.academic_years_created + " vite akademike dhe semestrat përkatës." : ""}
+        {academicHistoryImportResult && <div className="success-message users-import-result" role="status">
+          <strong>{academicHistoryImportResult.imported} {t("rreshta historikë u importuan.")}</strong>
+          {academicHistoryImportResult.academic_years_created ? " " + t("U krijuan") + " " + academicHistoryImportResult.academic_years_created + " " + t("vite akademike dhe semestrat përkatës.") : ""}
         </div>}
-        <div className="admin-enrollment-filters" style={{marginTop:"20px"}}>
-          <input value={userAdminSearch} onChange={event=>setUserAdminSearch(event.target.value)} placeholder="Kërko emër, email, numër studenti..." aria-label="Kërko përdorues" />
-          <select value={userRoleFilter} onChange={event=>setUserRoleFilter(event.target.value)} aria-label="Filtro sipas rolit">
-            <option value="all">Të gjitha rolet</option><option value="Student">Studentë</option><option value="Professor">Pedagogë</option><option value="AcademicDirector">Drejtues akademikë</option><option value="Administrator">Administratorë</option>
-          </select>
-          <select value={userStatusFilter} onChange={event=>setUserStatusFilter(event.target.value)} aria-label="Filtro sipas statusit të llogarisë">
-            <option value="all">Të gjitha statuset</option><option value="active">Aktive</option><option value="pending">Në pritje të aktivizimit</option>
-          </select>
-          <select value={userProgramFilter} onChange={event=>setUserProgramFilter(event.target.value)} aria-label="Filtro sipas programit">
-            <option value="all">Të gjitha programet</option>{adminPrograms.map(item=><option key={item.id} value={String(item.id)}>{item.name}</option>)}
-          </select>
-          <select value={userYearFilter} onChange={event=>setUserYearFilter(event.target.value)} aria-label="Filtro sipas vitit të regjistrimit">
-            <option value="all">Të gjitha vitet e regjistrimit</option>{[...new Set(adminStudents.map(item=>item.enrollment_year).filter(value=>value != null))].sort((a,b)=>b-a).map(value=><option key={value} value={String(value)}>{value}</option>)}
-          </select>
-          <select value={userDepartmentFilter} onChange={event=>setUserDepartmentFilter(event.target.value)} aria-label="Filtro sipas departamentit">
-            <option value="all">Të gjitha departamentet</option>{adminDepartments.map(item=><option key={item.id} value={String(item.id)}>{item.name}</option>)}
-          </select>
-          <button type="button" className="secondary-action" onClick={()=>{setUserAdminSearch("");setUserRoleFilter("all");setUserStatusFilter("all");setUserProgramFilter("all");setUserYearFilter("all");setUserDepartmentFilter("all");}}>Pastro filtrat</button>
-        </div>
-        <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Emri")}</th><th>Email</th><th>{t("Roli")}</th><th>Programi / Departamenti</th><th>Viti / Numri</th><th>{t("Statusi")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
-          {adminFilteredUsers.map(item=><tr key={item.id}><td><b>{item.full_name}</b><small>ID: {item.id}</small></td><td>{item.email}</td><td>{item.role}</td><td>{item.profile_label}</td><td>{item.role==="Student" ? <>{item.enrollment_year || "—"}<small>{item.student_number || "Numri mungon"}</small></> : "—"}</td><td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?"Aktiv":"Joaktiv / në pritje"}</span></td><td><div className="row-actions"><ActionIconButton variant="edit" label={t("Ndrysho përdoruesin")} onClick={()=>openEditUser(item)} disabled={enrollmentBusy} />{!item.is_active && <button type="button" className="secondary-action" onClick={()=>resendActivationInvite(item)} disabled={enrollmentBusy}>{t("Ridërgo ftesën")}</button>}{item.is_active && <ActionIconButton variant="deactivate" label={t("Çaktivizo përdoruesin")} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id} />}</div></td></tr>)}
-          {!adminFilteredUsers.length && <tr><td colSpan="7" className="empty-cell">{adminUsers.length ? "Nuk u gjet asnjë përdorues për filtrat e zgjedhur." : "Nuk ka përdorues për t’u shfaqur."}</td></tr>}
-        </tbody></table></div>
-        <p className="admin-table-note">Llogaria jote nuk mund të çaktivizohet nga ky panel. Çaktivizimi nuk fshin të dhënat akademike të përdoruesit. Llogaritë në pritje aktivizohen vetëm përmes linkut individual.</p>
+
+        <section className="users-directory-section">
+          <div className="users-directory-heading">
+            <div>
+              <span className="eyebrow">{t("DIREKTORIA E PËRDORUESVE")}</span>
+              <h3>{t("Llogaritë e regjistruara")}</h3>
+              <p>{t("Kërko, filtro dhe menaxho llogaritë sipas rolit, statusit dhe programit.")}</p>
+            </div>
+            <span className="users-directory-count">{adminFilteredUsers.length} / {adminUsers.length} {t("përdorues")}</span>
+          </div>
+          <div className="users-directory-filters admin-enrollment-filters">
+            <input value={userAdminSearch} onChange={event=>setUserAdminSearch(event.target.value)} placeholder={t("Kërko emër, email, numër studenti...")} aria-label={t("Kërko përdorues")}/>
+            <select value={userRoleFilter} onChange={event=>setUserRoleFilter(event.target.value)} aria-label={t("Filtro sipas rolit")}>
+              <option value="all">{t("Të gjitha rolet")}</option><option value="Student">{t("Studentë")}</option><option value="Professor">{t("Pedagogë")}</option><option value="AcademicDirector">{t("Drejtues akademikë")}</option><option value="Administrator">{t("Administratorë")}</option>
+            </select>
+            <select value={userStatusFilter} onChange={event=>setUserStatusFilter(event.target.value)} aria-label={t("Filtro sipas statusit të llogarisë")}>
+              <option value="all">{t("Të gjitha statuset")}</option><option value="active">{t("Aktive")}</option><option value="pending">{t("Në pritje të aktivizimit")}</option>
+            </select>
+            <select value={userProgramFilter} onChange={event=>setUserProgramFilter(event.target.value)} aria-label={t("Filtro sipas programit")}>
+              <option value="all">{t("Të gjitha programet")}</option>{adminPrograms.map(item=><option key={item.id} value={String(item.id)}>{item.name}</option>)}
+            </select>
+            <select value={userYearFilter} onChange={event=>setUserYearFilter(event.target.value)} aria-label={t("Filtro sipas vitit të regjistrimit")}>
+              <option value="all">{t("Të gjitha vitet e regjistrimit")}</option>{[...new Set(adminStudents.map(item=>item.enrollment_year).filter(value=>value != null))].sort((a,b)=>b-a).map(value=><option key={value} value={String(value)}>{value}</option>)}
+            </select>
+            <select value={userDepartmentFilter} onChange={event=>setUserDepartmentFilter(event.target.value)} aria-label={t("Filtro sipas departamentit")}>
+              <option value="all">{t("Të gjitha departamentet")}</option>{adminDepartments.map(item=><option key={item.id} value={String(item.id)}>{item.name}</option>)}
+            </select>
+            <button type="button" className="secondary-action users-clear-filters" onClick={()=>{setUserAdminSearch("");setUserRoleFilter("all");setUserStatusFilter("all");setUserProgramFilter("all");setUserYearFilter("all");setUserDepartmentFilter("all");}}>{t("Pastro filtrat")}</button>
+          </div>
+          <div className="table-scroll users-table-wrap">
+            <table className="admin-enrollment-table users-directory-table">
+              <thead><tr><th>{t("Emri")}</th><th>Email</th><th>{t("Roli")}</th><th>{t("Programi / Departamenti")}</th><th>{t("Viti / Numri")}</th><th>{t("Statusi")}</th><th>{t("Veprime")}</th></tr></thead>
+              <tbody>
+                {adminFilteredUsers.map(item=><tr key={item.id}>
+                  <td><b>{item.full_name}</b><small>ID: {item.id}</small></td>
+                  <td>{item.email}</td>
+                  <td><span className="users-role-pill">{t(item.role)}</span></td>
+                  <td>{item.profile_label}</td>
+                  <td>{item.role==="Student" ? <>{item.enrollment_year || "—"}<small>{item.student_number || t("Numri mungon")}</small></> : "—"}</td>
+                  <td><span className={"status-pill "+(item.is_active?"passed":"failed")}>{item.is_active?t("Aktiv"):t("Joaktiv / në pritje")}</span></td>
+                  <td><div className="row-actions"><ActionIconButton variant="edit" label={t("Ndrysho përdoruesin")} onClick={()=>openEditUser(item)} disabled={enrollmentBusy} />{!item.is_active && <button type="button" className="secondary-action" onClick={()=>resendActivationInvite(item)} disabled={enrollmentBusy}>{t("Ridërgo ftesën")}</button>}{item.is_active && <ActionIconButton variant="deactivate" label={t("Çaktivizo përdoruesin")} onClick={()=>toggleUserStatus(item)} disabled={enrollmentBusy || item.id===user?.id} />}</div></td>
+                </tr>)}
+                {!adminFilteredUsers.length && <tr><td colSpan="7" className="empty-cell">{adminUsers.length ? t("Nuk u gjet asnjë përdorues për filtrat e zgjedhur.") : t("Nuk ka përdorues për t’u shfaqur.")}</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          <p className="admin-table-note users-directory-footnote">{t("Llogaria jote nuk mund të çaktivizohet nga ky panel. Çaktivizimi nuk fshin të dhënat akademike të përdoruesit. Llogaritë në pritje aktivizohen vetëm përmes linkut individual.")}</p>
+        </section>
       </section>}
       {userModalOpen && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setUserModalOpen(false);}}>
         <section className="enrollment-modal" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">

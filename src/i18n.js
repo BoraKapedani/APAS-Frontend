@@ -656,6 +656,7 @@ const EN = {
   "Kapaciteti": "Capacity",
   "Mbyll": "Close",
   "Duke ruajtur...": "Saving...",
+  "Grupi": "Group",
 };
 
 export function translate(text, language = "sq") {

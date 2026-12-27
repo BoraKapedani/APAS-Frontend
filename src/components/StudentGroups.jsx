@@ -72,7 +72,7 @@ export default function StudentGroups({ token, language = "sq" }) {
   const degreeLevelLabel = level => {
     const raw = String(level || "").trim();
     if (!raw) return "";
-    const normalized = raw.toLocaleLowerCase("en").replace(/[_-]+/g, " ").replace(/\\s+/g, " ");
+    const normalized = raw.toLocaleLowerCase("en").replace(/[_-]+/g, " ").replace(/\s+/g, " ");
     const labels = {
       bachelor: "Bachelor",
       "bachelor degree": "Bachelor",

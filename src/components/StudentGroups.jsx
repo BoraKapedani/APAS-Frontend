@@ -66,11 +66,29 @@ export default function StudentGroups({ token, language = "sq" }) {
 
   const selectedGroup = groups.find(item => item.id === selectedGroupId) || null;
   const selectedProgram = options.programs.find(item => String(item.id) === filters.program_id) || null;
-  const selectedGroupProgram = selectedGroup
-    ? options.programs.find(item => String(item.id) === String(selectedGroup.program_id)) || null
-    : null;
+  const programForGroup = group =>
+    options.programs.find(item => String(item.id) === String(group?.program_id)) || null;
+  const selectedGroupProgram = programForGroup(selectedGroup);
+  const degreeLevelLabel = level => {
+    const raw = String(level || "").trim();
+    if (!raw) return "";
+    const normalized = raw.toLocaleLowerCase("en").replace(/[_-]+/g, " ").replace(/\\s+/g, " ");
+    const labels = {
+      bachelor: "Bachelor",
+      "bachelor degree": "Bachelor",
+      "bachelor's degree": "Bachelor",
+      "master professional": language === "en" ? "Professional Master" : "Master Profesional",
+      "professional master": language === "en" ? "Professional Master" : "Master Profesional",
+      "master profesional": language === "en" ? "Professional Master" : "Master Profesional",
+      "master of science": language === "en" ? "Master of Science" : "Master Shkencor",
+      "master scientific": language === "en" ? "Master of Science" : "Master Shkencor",
+      "scientific master": language === "en" ? "Master of Science" : "Master Shkencor",
+      "master shkencor": language === "en" ? "Master of Science" : "Master Shkencor"
+    };
+    return labels[normalized] || raw;
+  };
   const programLabel = program => {
-    const degreeLevel = String(program?.degree_level || "").trim();
+    const degreeLevel = degreeLevelLabel(program?.degree_level);
     const name = String(program?.name || "").trim();
     return [degreeLevel, name].filter(Boolean).join(" · ") || "—";
   };
@@ -375,11 +393,21 @@ export default function StudentGroups({ token, language = "sq" }) {
           ? <div className="student-groups-empty">{t("Duke ngarkuar grupet...")}</div>
           : filteredGroups.length
             ? <div className="student-groups-list">
-                {filteredGroups.map(group=><button type="button" key={group.id} className={selectedGroupId===group.id ? "student-group-card active" : "student-group-card"} onClick={()=>{setSelectedGroupId(group.id);setShowHistory(false);}}>
-                  <span className="student-group-card-icon"><Users size={17}/></span>
-                  <span className="student-group-card-copy"><strong>{group.name}</strong><small>{programLabel(options.programs.find(item=>String(item.id)===String(group.program_id)))+" · "+t("Viti")+" "+group.study_year+" · "+group.student_count+" "+t("studentë")}</small></span>
-                  <span className={group.is_active ? "student-group-dot" : "student-group-dot is-archived"}/>
-                </button>)}
+                {filteredGroups.map(group=>{
+                  const groupProgram = programForGroup(group);
+                  const degreeLabel = degreeLevelLabel(groupProgram?.degree_level);
+                  return <button type="button" key={group.id} className={selectedGroupId===group.id ? "student-group-card active" : "student-group-card"} onClick={()=>{setSelectedGroupId(group.id);setShowHistory(false);}}>
+                    <span className="student-group-card-icon"><Users size={17}/></span>
+                    <span className="student-group-card-copy">
+                      <strong>{group.name}</strong>
+                      <span className="student-group-card-meta">
+                        {degreeLabel && <span className="student-group-degree-badge">{degreeLabel}</span>}
+                        <small>{(groupProgram?.name || group.program_name)+" · "+t("Viti")+" "+group.study_year+" · "+group.student_count+" "+t("studentë")}</small>
+                      </span>
+                    </span>
+                    <span className={group.is_active ? "student-group-dot" : "student-group-dot is-archived"}/>
+                  </button>;
+                })}
               </div>
             : <div className="student-groups-empty">
                 <Users size={25}/>
@@ -395,7 +423,10 @@ export default function StudentGroups({ token, language = "sq" }) {
             <div>
               <span className="eyebrow">{selectedGroup.academic_year+" · "+t("Viti")+" "+selectedGroup.study_year}</span>
               <h3>{selectedGroup.name}</h3>
-              <p>{programLabel(selectedGroupProgram) !== "—" ? programLabel(selectedGroupProgram) : selectedGroup.program_name}</p>
+              <div className="student-groups-program-line">
+                {degreeLevelLabel(selectedGroupProgram?.degree_level) && <span className="student-group-degree-badge">{degreeLevelLabel(selectedGroupProgram?.degree_level)}</span>}
+                <p>{selectedGroupProgram?.name || selectedGroup.program_name}</p>
+              </div>
             </div>
             <div className="student-groups-detail-actions">
               <button type="button" className="secondary-action" onClick={()=>openEditGroup(selectedGroup)} disabled={loadingGroups}><Edit2 size={13}/>{t("Ndrysho")}</button>
@@ -434,7 +465,12 @@ export default function StudentGroups({ token, language = "sq" }) {
       <section className="enrollment-modal student-group-modal" role="dialog" aria-modal="true" aria-labelledby="student-group-modal-title">
         <div className="modal-heading"><div><span className="eyebrow">{t("ORGANIZIMI AKADEMIK")}</span><h2 id="student-group-modal-title">{editingGroup?t("Ndrysho grupin"):t("Krijo grup të ri")}</h2></div><button type="button" className="modal-close" aria-label={t("Mbyll")} onClick={()=>setShowGroupModal(false)} disabled={busy}><X size={17}/></button></div>
         <form onSubmit={saveGroup}>
-          {!editingGroup && <div className="student-group-modal-context"><span>{options.academic_years.find(item=>String(item.id)===filters.academic_year_id)?.label || "—"}</span><span>{programLabel(selectedProgram)}</span><span>{t("Viti")+" "+filters.study_year}</span></div>}
+          {!editingGroup && <div className="student-group-modal-context">
+            <span>{options.academic_years.find(item=>String(item.id)===filters.academic_year_id)?.label || "—"}</span>
+            {degreeLevelLabel(selectedProgram?.degree_level) && <span className="student-group-degree-badge">{degreeLevelLabel(selectedProgram?.degree_level)}</span>}
+            <span>{selectedProgram?.name || "—"}</span>
+            <span>{t("Viti")+" "+filters.study_year}</span>
+          </div>}
           <label>{t("Emri i grupit")}<input required maxLength="40" value={groupForm.name} onChange={event=>setGroupForm(current=>({...current,name:event.target.value}))} placeholder="p.sh. Grupi A"/></label>
           <label>{t("Kapaciteti maksimal (opsional)")}<input type="number" min="1" step="1" value={groupForm.capacity} onChange={event=>setGroupForm(current=>({...current,capacity:event.target.value}))} placeholder={t("Pa kufi të përcaktuar")}/></label>
           <p className="modal-hint">{t("Studentët transferohen pa humbur historikun e caktimeve të mëparshme.")}</p>

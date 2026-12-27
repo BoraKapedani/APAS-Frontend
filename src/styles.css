@@ -6336,8 +6336,8 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 }
 .app-shell > .main-content{
   width:100%!important;
-  max-width:none!important;
-  margin:0!important;
+  max-width:1480px!important;
+  margin:0 auto!important;
   padding-left:clamp(16px,2.4vw,36px)!important;
   padding-right:clamp(16px,2.4vw,36px)!important;
 }

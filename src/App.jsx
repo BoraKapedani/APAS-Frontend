@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AcademicPlanning from "./components/AcademicPlanning";
+import StudentGroups from "./components/StudentGroups";
 import ActionIconButton from "./components/ActionIconButton";
 import { translate } from "./i18n";
 import {
@@ -493,7 +494,7 @@ export default function App() {
       }
       if (roleName === "Administrator") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Regjistrimet", "Përdoruesit", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
+        setActivePage(["Regjistrimet", "Përdoruesit", "Grupet Studentore", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
         const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           fetchAllPages("/students", activeToken),
@@ -554,7 +555,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "AcademicDirector") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Analiza Departamentale", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Analiza Departamentale");
+        setActivePage(["Analiza Departamentale", "Grupet Studentore", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Analiza Departamentale");
         const dashboard = await apiRequest("/academic-director/dashboard", activeToken);
         setDirectorDashboard(dashboard);
         setDirectorFilters({ academic_year_id: "all", semester_id: "all", program_id: "all" });
@@ -1400,7 +1401,7 @@ export default function App() {
       </div>
       <div className="nav-caption">{t("MENUJA")}</div>
       <nav aria-label={t("Navigimi kryesor")}>
-        {(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" tabIndex={navigationOpen ? 0 : -1} aria-current={activePage===label ? "page" : undefined} onClick={event=>{event.preventDefault();setActivePage(label);setNavigationOpen(false);}}><Icon size={18}/><span>{t(label)}</span></a>)}
+        {(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" tabIndex={navigationOpen ? 0 : -1} aria-current={activePage===label ? "page" : undefined} onClick={event=>{event.preventDefault();setActivePage(label);setNavigationOpen(false);}}><Icon size={18}/><span>{t(label)}</span></a>)}
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-user">
@@ -1435,7 +1436,7 @@ export default function App() {
         </div>
         <div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div>
       </header>
-      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë", "Profili Im"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? t("Menaxhimi i regjistrimeve akademike të studentëve.") : isDirector ? t("Treguesit e performancës akademike për departamentin tënd.") : isProfessor ? t("Lëndët e caktuara dhe vlerësimi i studentëve.") : activePage==="Notat e Mia"?t("Të gjitha lëndët e regjistruara dhe rezultatet e tyre."):activePage==="Profili Im"?t("Të dhënat personale dhe programi yt i studimit."):activePage==="Analiza Akademike"?t("Analizë e notave, krediteve dhe ecurisë sipas semestrave."):activePage==="Caktimet"?t("Menaxhimi i caktimeve pedagog–lëndë–semesër."):activePage==="Orari Mësimor"?t("Orari javor i leksioneve, seminareve dhe laboratorëve."):activePage==="Provimet"?t("Kalendari i provimeve dhe afatet e vlerësimit."):activePage==="Njoftimet"?t("Njoftimet akademike për lëndët dhe periudhën tënde."):"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
+      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë", "Profili Im", "Grupet Studentore"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? t("Menaxhimi i regjistrimeve akademike të studentëve.") : isDirector ? t("Treguesit e performancës akademike për departamentin tënd.") : isProfessor ? t("Lëndët e caktuara dhe vlerësimi i studentëve.") : activePage==="Notat e Mia"?t("Të gjitha lëndët e regjistruara dhe rezultatet e tyre."):activePage==="Profili Im"?t("Të dhënat personale dhe programi yt i studimit."):activePage==="Analiza Akademike"?t("Analizë e notave, krediteve dhe ecurisë sipas semestrave."):activePage==="Caktimet"?t("Menaxhimi i caktimeve pedagog–lëndë–semesër."):activePage==="Orari Mësimor"?t("Orari javor i leksioneve, seminareve dhe laboratorëve."):activePage==="Provimet"?t("Kalendari i provimeve dhe afatet e vlerësimit."):activePage==="Njoftimet"?t("Njoftimet akademike për lëndët dhe periudhën tënde."):"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>{t("Provo përsëri")}</button></div>}
       {["Caktimet", "Orari Mësimor", "Provimet"].includes(activePage) && <AcademicPlanning
         token={token}
@@ -1443,6 +1444,7 @@ export default function App() {
         role={isAdmin ? "Administrator" : isProfessor ? "Professor" : isDirector ? "AcademicDirector" : "Student"}
         view={activePage}
       />}
+      {(isAdmin || isDirector) && activePage === "Grupet Studentore" && <StudentGroups token={token} language={language} />}
       {isAdmin && activePage === "Përdoruesit" && <section className="panel users-admin-panel">
         <header className="users-page-heading">
           <div className="users-heading-copy">

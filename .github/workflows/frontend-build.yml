@@ -2,9 +2,9 @@ name: Frontend build
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/account-activation]
   pull_request:
-    branches: [main]
+    branches: [main, feature/account-activation]
 
 jobs:
   build:

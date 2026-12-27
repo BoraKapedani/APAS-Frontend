@@ -531,6 +531,17 @@ const EN = {
   "Viti aktual": "Current year",
   "Historiku akademik nuk është regjistruar ende. Kur administrata të importojë të dhënat, ato do të shfaqen këtu.": "Your academic history has not been recorded yet. It will appear here after the administration imports the records.",
   "Shënim: regjistrat përmbajnë metadata të hyrjeve dhe veprimeve. Fjalëkalimet, kodet MFA dhe token-et nuk shfaqen këtu.": "Note: logs contain sign-in and action metadata. Passwords, MFA codes and tokens are not displayed here."
+  "ADMINISTRIMI AKADEMIK": "ACADEMIC ADMINISTRATION",
+  "Menaxho regjistrimet, shqyrto të dhënat dhe importo historikun akademik.": "Manage enrollments, review records and import academic history.",
+  "Regjistrime të shfaqura": "Enrollments shown",
+  "IMPORTIM MASIV": "BULK IMPORT",
+  "rreshta": "rows",
+  "Zgjidh skedarin": "Choose file",
+  "Nuk është zgjedhur skedar": "No file selected",
+  "Regjistrimet e regjistruara": "Recorded enrollments",
+  "Shqyrto, kërko dhe filtro regjistrimet sipas programit dhe semestrit.": "Review, search and filter enrollments by programme and semester.",
+  "rezultate": "results",
+  "Regjistrimet me notë të regjistruar nuk mund të ndryshohen ose fshihen. Kurse dhe semestra kontrollohen nga Backend-i.": "Enrollments with a recorded grade cannot be edited or deleted. Courses and semesters are validated by the backend.",
 };
 
 export function translate(text, language = "sq") {

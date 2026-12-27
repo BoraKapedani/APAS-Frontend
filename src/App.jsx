@@ -310,10 +310,11 @@ export default function App() {
   const [securitySearch, setSecuritySearch] = useState("");
   const [announcements, setAnnouncements] = useState([]);
   const [announcementCourses, setAnnouncementCourses] = useState([]);
+  const [announcementGroups, setAnnouncementGroups] = useState([]);
   const [announcementBusy, setAnnouncementBusy] = useState(false);
   const [announcementError, setAnnouncementError] = useState("");
   const [announcementMessage, setAnnouncementMessage] = useState("");
-  const [announcementForm, setAnnouncementForm] = useState({ title: "", body: "", course_id: "", priority: "NORMAL" });
+  const [announcementForm, setAnnouncementForm] = useState({ title: "", body: "", course_id: "", group_id: "", priority: "NORMAL" });
   const [announcementModalOpen, setAnnouncementModalOpen] = useState(false);
 
   useEffect(() => {
@@ -635,6 +636,25 @@ export default function App() {
     }
   }, [token, activePage, user, loadAnnouncements, loadAnnouncementCourses]);
 
+  useEffect(() => {
+    if (!token || !announcementModalOpen || !announcementForm.course_id) {
+      setAnnouncementGroups([]);
+      return;
+    }
+    let cancelled = false;
+    apiRequest("/announcements/options/groups?course_id=" + encodeURIComponent(announcementForm.course_id), token)
+      .then(items => {
+        if (!cancelled) setAnnouncementGroups(items || []);
+      })
+      .catch(err => {
+        if (!cancelled) {
+          setAnnouncementGroups([]);
+          setAnnouncementError(err.message || "Nuk u ngarkuan grupet për këtë lëndë.");
+        }
+      });
+    return () => { cancelled = true; };
+  }, [token, announcementModalOpen, announcementForm.course_id]);
+
 
   async function publishAnnouncement(event) {
     event.preventDefault();
@@ -649,10 +669,11 @@ export default function App() {
           title: announcementForm.title,
           body: announcementForm.body,
           course_id: announcementForm.course_id ? Number(announcementForm.course_id) : null,
+          group_id: announcementForm.group_id ? Number(announcementForm.group_id) : null,
           priority: announcementForm.priority
         })
       });
-      setAnnouncementForm({ title: "", body: "", course_id: "", priority: "NORMAL" });
+      setAnnouncementForm({ title: "", body: "", course_id: "", group_id: "", priority: "NORMAL" });
       setAnnouncementMessage("Njoftimi u publikua me sukses.");
       setAnnouncementModalOpen(false);
       await loadAnnouncements();
@@ -2086,8 +2107,8 @@ export default function App() {
               <span className="eyebrow">{t("KOMUNIKIM I RI")}</span>
               <h3 id="announcement-modal-title">{t("Krijo njoftim")}</h3>
               <p>{isProfessor
-                ? t("Njoftimi do t'u shfaqet studentëve të regjistruar në lëndën e zgjedhur.")
-                : t("Shkruaj një njoftim të përgjithshëm ose cakto një lëndë për audiencën përkatëse.")}</p>
+                ? t("Zgjidh lëndën dhe, kur nevojitet, një grup të caktuar studentor.")
+                : t("Publiko njoftim të përgjithshëm, për një lëndë ose për një grup të caktuar.")}</p>
             </div>
             <button type="button" className="modal-close announcement-modal-close" aria-label={t("Mbyll")} onClick={() => {
               if (!announcementBusy) setAnnouncementModalOpen(false);
@@ -2103,14 +2124,22 @@ export default function App() {
             </label>
             <div className="announcement-form-row">
               <label>{t("Audienca / Lënda")}
-                <select required={isProfessor} value={announcementForm.course_id} onChange={e=>setAnnouncementForm(v=>({...v,course_id:e.target.value}))}>
+                <select required={isProfessor} value={announcementForm.course_id} onChange={e=>setAnnouncementForm(v=>({...v,course_id:e.target.value,group_id:""}))}>
                   {isProfessor
                     ? <option value="" disabled>{t("Zgjidh lëndën ku je caktuar")}</option>
                     : <option value="">{t("Njoftim i përgjithshëm")}</option>}
                   {announcementCourses.map(item=><option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}
                 </select>
               </label>
-              <label>{t("Niveli i rëndësisë")}
+              <label>{t("Grupi studentor (opsional)")}
+                <select value={announcementForm.group_id} disabled={!announcementForm.course_id} onChange={e=>setAnnouncementForm(v=>({...v,group_id:e.target.value}))}>
+                  <option value="">{t("E gjithë lënda")}</option>
+                  {announcementGroups.map(item=><option key={item.id} value={item.id}>
+                    {item.name} · {item.academic_year} · {t("Viti")} {item.study_year}
+                  </option>)}
+                </select>
+              </label>
+                            <label>{t("Niveli i rëndësisë")}
                 <select value={announcementForm.priority} onChange={e=>setAnnouncementForm(v=>({...v,priority:e.target.value}))}>
                   <option value="NORMAL">{t("Normal")}</option>
                   <option value="IMPORTANT">{t("I rëndësishëm")}</option>
@@ -2156,7 +2185,7 @@ export default function App() {
             <h3>{item.title}</h3>
             <p>{item.body}</p>
             <div className="announcement-meta">
-              <span className="announcement-meta-course"><BookOpen size={14}/>{item.course_name || "Njoftim i përgjithshëm"}</span>
+              <span className="announcement-meta-course"><BookOpen size={14}/>{item.group_name ? (item.course_name || "")+" · "+t("Grupi")+" "+item.group_name : item.course_name || t("Njoftim i përgjithshëm")}</span>
               <span><CircleUserRound size={14}/>{item.author_name}</span>
             </div>
           </article>)}

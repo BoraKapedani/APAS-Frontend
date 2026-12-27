@@ -666,7 +666,6 @@ const EN = {
   "Zgjidh lëndën dhe, kur nevojitet, një grup të caktuar studentor.": "Choose a course and, when needed, a specific student group.",
   "Publiko njoftim të përgjithshëm, për një lëndë ose për një grup të caktuar.": "Publish a general announcement, or target a course or a specific group.",
   "Grupi studentor": "Student group",
-  "Të gjitha grupet": "All groups",
 };
 
 export function translate(text, language = "sq") {

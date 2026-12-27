@@ -4929,3 +4929,112 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
   .assignment-header-actions>*{flex:1 1 auto}
   .admin-enrollments-panel .assignment-filters{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Timetable workspace — align with the APAS administrative list pages */
+.planning-toolbar-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:9px;
+  flex-wrap:wrap;
+  flex-shrink:0;
+}
+.planning-toolbar-actions>.primary-action,
+.planning-toolbar-actions>.secondary-action{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:42px;
+  padding:10px 15px;
+  border-radius:10px;
+  font-size:11px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.planning-toolbar-actions>.secondary-action{
+  border:1px solid #304764;
+  background:#142238;
+  color:#C7D6E8;
+}
+.planning-toolbar-actions>.secondary-action:hover:not(:disabled){
+  border-color:#4777B7;
+  background:#1A2E4A;
+}
+.timetable-admin-panel{margin-top:0}
+.timetable-admin-panel .admin-enrollment-heading{
+  align-items:center;
+  padding-bottom:16px;
+  border-bottom:1px solid #263750;
+}
+.timetable-admin-panel .admin-enrollment-heading h2{
+  color:#E6EDF7;
+  font-size:16px;
+  font-weight:750;
+}
+.timetable-admin-panel .admin-enrollment-heading p{
+  color:#91A3BA;
+  font-size:11px;
+}
+.timetable-filters{
+  grid-template-columns:minmax(240px,1fr) minmax(170px,240px);
+  margin-bottom:15px;
+}
+.timetable-filters input,
+.timetable-filters select{
+  width:100%;
+  min-width:0;
+}
+.timetable-admin-panel .planning-schedule-table-wrap{
+  max-width:100%;
+  overflow-x:auto;
+  border:1px solid #263750;
+  border-radius:11px;
+  background:#0E192A;
+}
+.timetable-admin-panel .planning-schedule-table{
+  min-width:1040px;
+}
+.timetable-admin-panel .planning-schedule-table td{
+  vertical-align:middle;
+}
+.schedule-modal-form{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:end;
+}
+.schedule-modal-form>.planning-field:first-child,
+.schedule-modal-form>.schedule-modal-error,
+.schedule-modal-form>.modal-actions{
+  grid-column:1/-1;
+}
+.schedule-modal-form .planning-field select,
+.schedule-modal-form .planning-field input{
+  min-height:42px;
+}
+.schedule-modal-form .modal-actions{
+  margin-top:4px;
+}
+.schedule-modal-error{margin:0}
+@media(max-width:760px){
+  .planning-toolbar-actions{
+    width:100%;
+    justify-content:flex-start;
+  }
+  .planning-toolbar-actions>.primary-action,
+  .planning-toolbar-actions>.secondary-action{
+    flex:1 1 auto;
+  }
+  .timetable-filters{grid-template-columns:minmax(0,1fr)}
+  .schedule-modal-form{grid-template-columns:minmax(0,1fr)}
+  .schedule-modal-form>.planning-field:first-child,
+  .schedule-modal-form>.schedule-modal-error,
+  .schedule-modal-form>.modal-actions{grid-column:auto}
+  .schedule-modal-form .modal-actions{justify-content:stretch}
+  .schedule-modal-form .modal-actions>*{flex:1}
+}
+@media(max-width:480px){
+  .planning-toolbar-actions>.primary-action,
+  .planning-toolbar-actions>.secondary-action{width:100%}
+  .timetable-admin-panel .admin-enrollment-heading h2{font-size:14px}
+}

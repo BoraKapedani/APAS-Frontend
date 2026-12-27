@@ -530,7 +530,7 @@ const EN = {
   "Tërhequr": "Withdrawn",
   "Viti aktual": "Current year",
   "Historiku akademik nuk është regjistruar ende. Kur administrata të importojë të dhënat, ato do të shfaqen këtu.": "Your academic history has not been recorded yet. It will appear here after the administration imports the records.",
-  "Shënim: regjistrat përmbajnë metadata të hyrjeve dhe veprimeve. Fjalëkalimet, kodet MFA dhe token-et nuk shfaqen këtu.": "Note: logs contain sign-in and action metadata. Passwords, MFA codes and tokens are not displayed here."
+  "Shënim: regjistrat përmbajnë metadata të hyrjeve dhe veprimeve. Fjalëkalimet, kodet MFA dhe token-et nuk shfaqen këtu.": "Note: logs contain sign-in and action metadata. Passwords, MFA codes and tokens are not displayed here.",
   "ADMINISTRIMI AKADEMIK": "ACADEMIC ADMINISTRATION",
   "Menaxho regjistrimet, shqyrto të dhënat dhe importo historikun akademik.": "Manage enrollments, review records and import academic history.",
   "Regjistrime të shfaqura": "Enrollments shown",

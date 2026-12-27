@@ -1247,7 +1247,7 @@ export default function App() {
   const profileEmail = isStudent ? studentProfile?.email || accountProfile?.email || user?.email : accountProfile?.email || user?.email;
   const profileAvatarKey = isStudent ? studentProfile?.profile_avatar_key || accountProfile?.profile_avatar_key : accountProfile?.profile_avatar_key;
   const selectedProfileAvatar = profileAvatars.find(item => item.key === profileAvatarKey);
-  const profileInitials = profileName.trim().split(/\\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+  const profileInitials = profileName.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
   const profileDepartment = isStudent ? studentProfile?.department_name : accountProfile?.department_name;
   const t = value => translate(value, language);
   const professorStudents = professorAssignments.flatMap(course => course.students.map(student => ({ ...student, course_id: course.course_id, course_name: course.course_name, course_code: course.course_code, semester_number: course.semester_number, academic_year: course.academic_year, credits: course.credits })));

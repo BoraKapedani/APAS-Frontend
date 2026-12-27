@@ -6586,7 +6586,15 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 .student-group-card.active{border-color:#35577D;background:#1A3452;color:#F0F6FF;box-shadow:inset 3px 0 0 #70A9E8}
 .student-group-card-icon{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:8px;background:#1B3554;color:#8DB7E6}
 .student-group-card.active .student-group-card-icon{background:#24476D;color:#C5E0FF}
-.student-group-card-copy{display:grid;gap:4px;flex:1;min-width:0}
+.student-group-card-copy{display:grid;gap:5px;flex:1;min-width:0}
+.student-group-card-meta{display:grid;justify-items:start;gap:5px;min-width:0}
+.student-group-card-copy small{color:#91A5BE;font-size:9px;line-height:1.4;white-space:normal}
+.student-group-degree-badge{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:4px 8px;border:1px solid #36577A;border-radius:999px;background:#1B3655;color:#B9D8FA;font-size:8px;font-weight:800;letter-spacing:.2px;line-height:1.25;white-space:normal}
+.student-groups-program-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
+.student-groups-detail-heading .student-groups-program-line p{margin:0;color:#B0C0D3;font-size:10px;line-height:1.4}
+.student-group-modal-context .student-group-degree-badge{border-color:#36577A;background:#1B3655;color:#B9D8FA}
+:root[data-theme="light"] .student-group-card-copy small{color:#71839A}
+:root[data-theme="light"] .student-group-degree-badge{border-color:#D1E1F2;background:#EAF3FC;color:#315F91}
 .student-group-card-copy strong{overflow:hidden;font-size:10px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
 .student-group-card-copy small{color:#8196B0;font-size:8px;line-height:1.35}
 .student-group-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#4FC69A}

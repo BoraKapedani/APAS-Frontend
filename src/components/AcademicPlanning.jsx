@@ -107,6 +107,9 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
     start_time: "09:00", end_time: "11:00", room: "", notes: ""
   });
   const [editingExamId, setEditingExamId] = useState(null);
+  const [examModalOpen, setExamModalOpen] = useState(false);
+  const [examSearch, setExamSearch] = useState("");
+  const [examStatusFilter, setExamStatusFilter] = useState("all");
 
   const load = useCallback(async (showLoader = true) => {
     if (showLoader) setLoading(true);
@@ -323,6 +326,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
           ? t("Provimi u ruajt si draft dhe pret publikimin.")
           : t("Provimi u krijua si draft."));
       setEditingExamId(null);
+      setExamModalOpen(false);
       setExamForm({
         assignment_id: "", exam_type: "FINAL", exam_date: todayISO(),
         start_time: "09:00", end_time: "11:00", room: "", notes: ""
@@ -346,7 +350,19 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
       room: item.room,
       notes: item.notes || ""
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setError("");
+    setMessage("");
+    setExamModalOpen(true);
+  }
+
+  function cancelExamEdit() {
+    setEditingExamId(null);
+    setExamModalOpen(false);
+    setExamForm({
+      assignment_id: "", exam_type: "FINAL", exam_date: todayISO(),
+      start_time: "09:00", end_time: "11:00", room: "", notes: ""
+    });
+    setError("");
   }
 
   async function changeExamStatus(examId, status) {
@@ -426,6 +442,25 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
     });
   }, [schedule, scheduleSearch, scheduleDayFilter]);
 
+  const examStats = useMemo(() => ({
+    total: exams.length,
+    published: exams.filter(item => item.status === "PUBLISHED").length,
+    drafts: exams.filter(item => item.status === "DRAFT").length
+  }), [exams]);
+
+  const filteredExams = useMemo(() => {
+    const query = examSearch.trim().toLocaleLowerCase();
+    return exams.filter(item => {
+      const matchesStatus = examStatusFilter === "all" || item.status === examStatusFilter;
+      const searchable = [
+        item.course_code, item.course_name, item.professor_name, item.room,
+        item.exam_date, item.academic_year, item.semester_number,
+        EXAM_TYPES.find(([value]) => value === item.exam_type)?.[1], item.status
+      ].join(" ").toLocaleLowerCase();
+      return matchesStatus && (!query || searchable.includes(query));
+    });
+  }, [exams, examSearch, examStatusFilter]);
+
   if (loading) {
     return <section className="planning-page"><div className="panel planning-empty"><RefreshCw className="spin" size={22}/><h3>{t("Duke ngarkuar planifikimin...")}</h3></div></section>;
   }
@@ -460,12 +495,23 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
           >
             <Plus size={15}/> {t("Shto orar")}
           </button>}
+          {view === "Provimet" && canCreateExam && <button
+            type="button"
+            className="primary-action"
+            onClick={() => {
+              cancelExamEdit();
+              setMessage("");
+              setExamModalOpen(true);
+            }}
+          >
+            <Plus size={15}/> {t("Regjistro provim")}
+          </button>}
           <button type="button" className="secondary-action" onClick={() => load(true)} disabled={busy}>
             <RefreshCw size={15}/> {view === "Orari Mësimor" ? t("Përditëso orarin") : t("Përditëso të dhënat")}
           </button>
         </div>
       </div>
-      {!(view === "Orari Mësimor" && scheduleModalOpen) && <Message error>{error}</Message>}
+      {!(view === "Orari Mësimor" && scheduleModalOpen) && !(view === "Provimet" && examModalOpen) && <Message error>{error}</Message>}
       <Message>{message}</Message>
     </>}
 
@@ -733,50 +779,137 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
     </>}
 
     {view === "Provimet" && <>
-      {canCreateExam && <article className="panel planning-panel">
-        <div className="panel-title"><ClipboardList/><div><h3>{editingExamId ? t("Përditëso provim") : t("Regjistro provim")}</h3><p>{isProfessor ? t("Provimi ruhet si draft dhe dërgohet për publikim.") : t("Krijo një provim si draft; publikoje pasi të jetë verifikuar.")}</p></div></div>
-        <form className="planning-form planning-form-grid" onSubmit={createExam}>
-          <Field label={t("Lënda dhe pedagogu")}>
-            <select required disabled={Boolean(editingExamId)} value={examForm.assignment_id} onChange={e=>setExamForm(v=>({ ...v, assignment_id:e.target.value }))}>
-              <option value="">{assignments.length ? t("Zgjidh caktimin") : t("Nuk ka caktime. Krijo fillimisht te Caktimet.")}</option>
-              {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.academic_year}/S{item.semester_number}</option>)}
-            </select>
-          </Field>
-          <Field label={t("Lloji i provimit")}>
-            <select value={examForm.exam_type} onChange={e=>setExamForm(v=>({ ...v, exam_type:e.target.value }))}>
-              {EXAM_TYPES.map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}
-            </select>
-          </Field>
-          <Field label={t("Data")}><input type="date" required min={todayISO()} value={examForm.exam_date} onChange={e=>setExamForm(v=>({ ...v, exam_date:e.target.value }))}/></Field>
-          <Field label={t("Ora e fillimit")}><input type="time" required value={examForm.start_time} onChange={e=>setExamForm(v=>({ ...v, start_time:e.target.value }))}/></Field>
-          <Field label={t("Ora e përfundimit")}><input type="time" required value={examForm.end_time} onChange={e=>setExamForm(v=>({ ...v, end_time:e.target.value }))}/></Field>
-          <Field label={t("Salla")}><input required maxLength="100" value={examForm.room} onChange={e=>setExamForm(v=>({ ...v, room:e.target.value }))} placeholder={t("p.sh. Amfiteatri 1")}/></Field>
-          <Field label={t("Shënime (opsionale)")}><input maxLength="1000" value={examForm.notes} onChange={e=>setExamForm(v=>({ ...v, notes:e.target.value }))} placeholder={t("Informacion shtesë")}/></Field>
-          <div className="planning-form-action">
-            {editingExamId && <button type="button" className="secondary-action" onClick={()=>{setEditingExamId(null);setExamForm({assignment_id:"",exam_type:"FINAL",exam_date:todayISO(),start_time:"09:00",end_time:"11:00",room:"",notes:""});}} disabled={busy}>{t("Anulo editimin")}</button>}
-            <button className="primary-action" type="submit" disabled={busy || !examForm.assignment_id}><Plus size={16}/> {editingExamId?t("Ruaj ndryshimet"):t("Ruaj provimin")}</button>
+      <div className="planning-overview exam-overview" aria-label={t("Përmbledhje e provimeve")}>
+        <article className="planning-stat-card">
+          <span className="planning-stat-icon"><ClipboardList size={19}/></span>
+          <div><span>{t("Provime gjithsej")}</span><strong>{examStats.total}</strong><small>{t("Në kalendar")}</small></div>
+        </article>
+        <article className="planning-stat-card">
+          <span className="planning-stat-icon"><CheckCircle2 size={19}/></span>
+          <div><span>{t("Të publikuara")}</span><strong>{examStats.published}</strong><small>{t("Të dukshme për studentët")}</small></div>
+        </article>
+        <article className="planning-stat-card">
+          <span className="planning-stat-icon"><Clock3 size={19}/></span>
+          <div><span>{t("Në pritje")}</span><strong>{examStats.drafts}</strong><small>{t("Provime draft")}</small></div>
+        </article>
+      </div>
+
+      {canCreateExam && examModalOpen && <div
+        className="modal-backdrop"
+        role="presentation"
+        onMouseDown={event => {
+          if (event.target === event.currentTarget && !busy) cancelExamEdit();
+        }}
+      >
+        <section className="enrollment-modal exam-modal" role="dialog" aria-modal="true" aria-labelledby="exam-modal-title">
+          <div className="modal-heading">
+            <div>
+              <span className="eyebrow">{t("ADMINISTRIMI AKADEMIK")}</span>
+              <h2 id="exam-modal-title">{editingExamId ? t("Përditëso provim") : t("Regjistro provim")}</h2>
+              <p className="modal-hint">{isProfessor
+                ? t("Provimi ruhet si draft dhe dërgohet për publikim.")
+                : t("Krijo një provim si draft; publikoje pasi të jetë verifikuar.")}</p>
+            </div>
+            <button type="button" className="modal-close" onClick={cancelExamEdit} disabled={busy} aria-label={t("Mbyll")}>×</button>
           </div>
-        </form>
-      </article>}
-      <article className="panel planning-panel">
-        <div className="panel-title"><ClipboardList/><div><h3>{t("Kalendari i provimeve")}</h3><p>{exams.length} {t("provime të disponueshme")}</p></div></div>
-        <div className="table-scroll"><table className="admin-enrollment-table">
-          <thead><tr><th>{t("Data")}</th><th>{t("Ora")}</th><th>{t("Lënda")}</th><th>{t("Pedagogu")}</th><th>{t("Salla")}</th><th>{t("Lloji")}</th><th>{t("Statusi")}</th>{(canManage || isProfessor) && <th>{t("Veprime")}</th>}</tr></thead>
-          <tbody>{exams.map(item=><tr key={item.id}>
-            <td><b>{formatDate(item.exam_date, language)}</b></td>
-            <td>{formatTime(item.start_time)}–{formatTime(item.end_time)}</td>
-            <td>{item.course_code} · {item.course_name}</td><td>{item.professor_name}</td><td>{item.room}</td>
-            <td>{t(EXAM_TYPES.find(([value])=>value===item.exam_type)?.[1] || item.exam_type)}</td>
-            <td><span className={"status-pill " + (item.status==="PUBLISHED" ? "passed" : item.status==="CANCELLED" ? "failed" : "pending")}>{item.status==="PUBLISHED"?t("Publikuar"):item.status==="CANCELLED"?t("Anuluar"):t("Draft")}</span></td>
-            {(canManage || isProfessor) && <td className="planning-actions">
-              {((isProfessor && item.status==="DRAFT") || (canManage && item.status!=="CANCELLED")) && <ActionIconButton variant="edit" label={t("Modifiko provimin")} disabled={busy} onClick={()=>editExam(item)} />}
-              {canManage && item.status==="DRAFT" && <button type="button" className="row-action-button" disabled={busy} onClick={()=>changeExamStatus(item.id,"PUBLISHED")}>{t("Publiko")}</button>}
-              {canManage && item.status!=="CANCELLED" && <button type="button" className="row-action-button danger" disabled={busy} onClick={()=>changeExamStatus(item.id,"CANCELLED")}>{t("Anulo")}</button>}
-            </td>}
-          </tr>)}
-          {!exams.length && <tr><td colSpan={(canManage || isProfessor)?8:7} className="empty-cell">{isStudent ? t("Nuk ka provime të publikuara për lëndët ku je regjistruar.") : t("Nuk ka ende provime për t'u shfaqur.")}</td></tr>}</tbody>
-        </table></div>
-      </article>
+          <form className="planning-form planning-form-grid exam-modal-form" onSubmit={createExam}>
+            <Field label={t("Lënda dhe pedagogu")}>
+              <select required disabled={Boolean(editingExamId)} value={examForm.assignment_id} onChange={event=>setExamForm(value=>({ ...value, assignment_id:event.target.value }))}>
+                <option value="">{assignments.length ? t("Zgjidh caktimin") : t("Nuk ka caktime. Krijo fillimisht te Caktimet.")}</option>
+                {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.academic_year}/S{item.semester_number}</option>)}
+              </select>
+            </Field>
+            <Field label={t("Lloji i provimit")}>
+              <select value={examForm.exam_type} onChange={event=>setExamForm(value=>({ ...value, exam_type:event.target.value }))}>
+                {EXAM_TYPES.map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}
+              </select>
+            </Field>
+            <Field label={t("Data")}><input type="date" required min={editingExamId ? undefined : todayISO()} value={examForm.exam_date} onChange={event=>setExamForm(value=>({ ...value, exam_date:event.target.value }))}/></Field>
+            <Field label={t("Ora e fillimit")}><input type="time" required value={examForm.start_time} onChange={event=>setExamForm(value=>({ ...value, start_time:event.target.value }))}/></Field>
+            <Field label={t("Ora e përfundimit")}><input type="time" required value={examForm.end_time} onChange={event=>setExamForm(value=>({ ...value, end_time:event.target.value }))}/></Field>
+            <Field label={t("Salla")}><input required maxLength="100" value={examForm.room} onChange={event=>setExamForm(value=>({ ...value, room:event.target.value }))} placeholder={t("p.sh. Amfiteatri 1")}/></Field>
+            <Field label={t("Shënime (opsionale)")}><input maxLength="1000" value={examForm.notes} onChange={event=>setExamForm(value=>({ ...value, notes:event.target.value }))} placeholder={t("Informacion shtesë")}/></Field>
+            {error && <div className="form-error exam-modal-error" role="alert">{error}</div>}
+            <div className="modal-actions">
+              <button type="button" className="secondary-action" onClick={cancelExamEdit} disabled={busy}>{t("Anulo")}</button>
+              <button className="primary-action" type="submit" disabled={busy || !examForm.assignment_id}>
+                {busy ? t("Duke ruajtur...") : editingExamId ? t("Ruaj ndryshimet") : <><Plus size={15}/> {t("Ruaj provimin")}</>}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>}
+
+      <section className="panel admin-enrollments-panel exam-admin-panel">
+        <div className="admin-enrollment-heading">
+          <div>
+            <h2>{t("Kalendari i provimeve")}</h2>
+            <p>{filteredExams.length} {t("nga")} {exams.length} {t("provime të disponueshme")}</p>
+          </div>
+        </div>
+        <div className="admin-enrollment-filters exam-filters">
+          <input
+            type="search"
+            value={examSearch}
+            onChange={event=>setExamSearch(event.target.value)}
+            placeholder={t("Kërko lëndë, pedagog, sallë ose datë...")}
+            aria-label={t("Kërko provime")}
+          />
+          <select value={examStatusFilter} onChange={event=>setExamStatusFilter(event.target.value)} aria-label={t("Filtro sipas statusit")}>
+            <option value="all">{t("Të gjitha statuset")}</option>
+            <option value="PUBLISHED">{t("Publikuar")}</option>
+            <option value="DRAFT">{t("Draft")}</option>
+            <option value="CANCELLED">{t("Anuluar")}</option>
+          </select>
+        </div>
+        <div className="table-scroll exam-table-wrap">
+          <table className="admin-enrollment-table exam-table">
+            <thead>
+              <tr>
+                <th>{t("Data")}</th><th>{t("Ora")}</th><th>{t("Lënda")}</th>
+                <th>{t("Pedagogu")}</th><th>{t("Salla")}</th><th>{t("Lloji")}</th>
+                <th>{t("Statusi")}</th>{(canManage || isProfessor) && <th>{t("Veprime")}</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {filteredExams.map(item=><tr key={item.id}>
+                <td><b>{formatDate(item.exam_date, language)}</b></td>
+                <td><span className="planning-time-label"><Clock3 size={14}/>{formatTime(item.start_time)}–{formatTime(item.end_time)}</span></td>
+                <td><div className="planning-course-cell"><span>{item.course_code}</span><strong>{item.course_name}</strong></div></td>
+                <td>{item.professor_name}</td>
+                <td><span className="planning-room-label"><MapPin size={14}/>{item.room}</span></td>
+                <td>{t(EXAM_TYPES.find(([value])=>value===item.exam_type)?.[1] || item.exam_type)}</td>
+                <td><span className={"status-pill " + (item.status==="PUBLISHED" ? "passed" : item.status==="CANCELLED" ? "failed" : "pending")}>
+                  {item.status==="PUBLISHED" ? t("Publikuar") : item.status==="CANCELLED" ? t("Anuluar") : t("Draft")}
+                </span></td>
+                {(canManage || isProfessor) && <td>
+                  <div className="row-actions exam-row-actions">
+                    {((isProfessor && item.status==="DRAFT") || (canManage && item.status!=="CANCELLED")) && <ActionIconButton variant="edit" label={t("Modifiko provimin")} disabled={busy} onClick={()=>editExam(item)} />}
+                    {canManage && item.status==="DRAFT" && <button type="button" className="row-action-button" disabled={busy} onClick={()=>changeExamStatus(item.id,"PUBLISHED")}>{t("Publiko")}</button>}
+                    {canManage && item.status!=="CANCELLED" && <button type="button" className="row-action-button danger" disabled={busy} onClick={()=>changeExamStatus(item.id,"CANCELLED")}>{t("Anulo")}</button>}
+                  </div>
+                </td>}
+              </tr>)}
+              {!filteredExams.length && <tr>
+                <td colSpan={(canManage || isProfessor) ? 8 : 7} className="empty-cell">
+                  {exams.length
+                    ? t("Nuk u gjetën provime sipas filtrave.")
+                    : isStudent
+                      ? t("Nuk ka provime të publikuara për lëndët ku je regjistruar.")
+                      : t("Nuk ka ende provime për t'u shfaqur.")}
+                </td>
+              </tr>}
+            </tbody>
+          </table>
+        </div>
+        <p className="admin-table-note">
+          {isStudent
+            ? t("Shfaqen vetëm provimet e publikuara për lëndët në të cilat je i regjistruar.")
+            : isProfessor
+              ? t("Provimet e krijuara ruhen si draft. Administratori ose Drejtoria Akademike i publikon pasi të verifikohen.")
+              : t("Publikimi i bën provimet të dukshme për studentët e regjistruar. Provimet e anuluara ruhen në sistem.")}
+        </p>
+      </section>
     </>}
 
     <p className="planning-footnote">

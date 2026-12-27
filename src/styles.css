@@ -5689,7 +5689,7 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
   overflow-wrap:anywhere;
 }
 .profile-history-table-wrap{margin-top:14px}
-.profile-history-table{min-width:600px}
+.profile-history-table{min-width:700px}
 .profile-history-table th,.profile-history-table td{padding:10px 8px}
 .profile-history-empty{
   margin-top:14px;

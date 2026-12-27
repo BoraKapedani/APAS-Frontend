@@ -345,13 +345,13 @@ export default function StudentGroups({ token, language = "sq" }) {
     {error && <div className="form-error student-groups-feedback" role="alert">{error}</div>}
 
     <div className="admin-enrollment-filters student-groups-filters">
-      <select value={filters.academic_year_id} onChange={event=>setFilters(current=>({...current,academic_year_id:event.target.value}))} aria-label={t("Viti akademik")}>
+      <select value={filters.academic_year_id} onChange={event=>{setSelectedGroupId(null);setShowHistory(false);setFilters(current=>({...current,academic_year_id:event.target.value}));}} aria-label={t("Viti akademik")}>
         {options.academic_years.map(item=><option key={item.id} value={String(item.id)}>{item.label}{item.is_current ? " · "+t("Aktual") : ""}</option>)}
       </select>
-      <select value={filters.program_id} onChange={event=>setFilters(current=>({...current,program_id:event.target.value}))} aria-label={t("Programi i studimit")}>
+      <select value={filters.program_id} onChange={event=>{setSelectedGroupId(null);setShowHistory(false);setFilters(current=>({...current,program_id:event.target.value}));}} aria-label={t("Programi i studimit")}>
         {options.programs.map(item=><option key={item.id} value={String(item.id)}>{item.name}</option>)}
       </select>
-      <select value={filters.study_year} onChange={event=>setFilters(current=>({...current,study_year:event.target.value}))} aria-label={t("Viti i studimit")}>
+      <select value={filters.study_year} onChange={event=>{setSelectedGroupId(null);setShowHistory(false);setFilters(current=>({...current,study_year:event.target.value}));}} aria-label={t("Viti i studimit")}>
         {Array.from({length:maxStudyYear},(_,index)=>index+1).map(value=><option key={value} value={String(value)}>{t("Viti")+" "+value}</option>)}
       </select>
       <input value={search} onChange={event=>setSearch(event.target.value)} placeholder={t("Kërko grup...")} aria-label={t("Kërko grup")}/>
@@ -390,9 +390,9 @@ export default function StudentGroups({ token, language = "sq" }) {
               <p>{selectedGroup.program_name}</p>
             </div>
             <div className="student-groups-detail-actions">
-              <button type="button" className="secondary-action" onClick={()=>openEditGroup(selectedGroup)}><Edit2 size={13}/>{t("Ndrysho")}</button>
-              <button type="button" className="secondary-action" onClick={toggleHistory} disabled={loadingMembers}><History size={13}/>{t("Historiku")}</button>
-              {selectedGroup.is_active && <button type="button" className="primary-action" onClick={openAssignStudents}><UserPlus size={14}/>{t("Cakto studentë")}</button>}
+              <button type="button" className="secondary-action" onClick={()=>openEditGroup(selectedGroup)} disabled={loadingGroups}><Edit2 size={13}/>{t("Ndrysho")}</button>
+              <button type="button" className="secondary-action" onClick={toggleHistory} disabled={loadingMembers||loadingGroups}><History size={13}/>{t("Historiku")}</button>
+              {selectedGroup.is_active && <button type="button" className="primary-action" onClick={openAssignStudents} disabled={loadingGroups||busy}><UserPlus size={14}/>{t("Cakto studentë")}</button>}
               {!selectedGroup.is_active && <span className="student-group-archived-label">{t("Arkivuar")}</span>}
             </div>
           </header>

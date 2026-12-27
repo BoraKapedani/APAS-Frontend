@@ -405,14 +405,14 @@ export default function StudentGroups({ token, language = "sq" }) {
           {showHistory ? <div className="table-scroll student-groups-table-wrap">
             <table className="admin-enrollment-table student-groups-table">
               <thead><tr><th>{t("Studenti")}</th><th>{t("Nga grupi")}</th><th>{t("Në grupin")}</th><th>{t("Arsyeja")}</th><th>{t("Data")}</th></tr></thead>
-              <tbody>{historyRows.map(row=><tr key={row.id}><td><b>{row.full_name}</b><small>{row.student_number}</small></td><td>{row.previous_group_id ?? "—"}</td><td>{row.new_group_id ?? "—"}</td><td>{row.reason || "—"}</td><td>{row.changed_at ? new Date(row.changed_at).toLocaleString(language==="en"?"en-GB":"sq-AL") : "—"}</td></tr>)}
+              <tbody>{historyRows.map(row=><tr key={row.id}><td><b>{row.full_name}</b><small>{row.student_number}</small></td><td>{row.previous_group_name || "—"}</td><td>{row.new_group_name || "—"}</td><td>{row.reason || "—"}</td><td>{row.changed_at ? new Date(row.changed_at).toLocaleString(language==="en"?"en-GB":"sq-AL") : "—"}</td></tr>)}
                 {!historyRows.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka histori transferimesh për këtë grup.")}</td></tr>}
               </tbody>
             </table>
           </div> : <div className="table-scroll student-groups-table-wrap">
             <table className="admin-enrollment-table student-groups-table">
               <thead><tr><th>{t("Studenti")}</th><th>{t("Numri i studentit")}</th><th>Email</th><th>{t("Statusi")}</th><th>{t("Veprime")}</th></tr></thead>
-              <tbody>{members.map(student=><tr key={student.student_id}><td><b>{student.full_name}</b></td><td>{student.student_number}</td><td>{student.email}</td><td><span className={"status-pill "+(student.status==="ACTIVE"?"passed":"pending")}>{student.status==="ACTIVE"?t("Aktiv"):t("Përsëritës")}</span></td><td><button type="button" className="secondary-action student-group-remove" onClick={()=>removeStudent(student)} disabled={busy}>{t("Hiq")}</button></td></tr>)}
+              <tbody>{members.map(student=><tr key={student.student_id}><td><b>{student.full_name}</b></td><td>{student.student_number}</td><td>{student.email}</td><td><span className={"status-pill "+(student.status==="ACTIVE"?"passed":student.status==="REPEATING"?"pending":"")}>{student.status==="ACTIVE"?t("Aktiv"):student.status==="REPEATING"?t("Përsëritës"):t(student.status)}</span></td><td><button type="button" className="secondary-action student-group-remove" onClick={()=>removeStudent(student)} disabled={busy}>{t("Hiq")}</button></td></tr>)}
                 {!loadingMembers && !members.length && <tr><td colSpan="5" className="empty-cell">{t("Ky grup nuk ka ende studentë.")}</td></tr>}
                 {loadingMembers && <tr><td colSpan="5" className="empty-cell">{t("Duke ngarkuar studentët...")}</td></tr>}
               </tbody>

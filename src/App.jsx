@@ -6,7 +6,7 @@ import {
   Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, CheckCircle2, FileText,
   CircleUserRound, Users, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Camera, Download,
   Settings, Star, Target, TrendingUp, LockKeyhole, Mail, RefreshCw,
-  Palette, Globe2, Monitor, ShieldCheck, Plus
+  Palette, Globe2, Monitor, ShieldCheck, Plus, XCircle
 } from "lucide-react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
@@ -1918,8 +1918,8 @@ export default function App() {
             </div>
             <div className="settings-session-heading">
               <strong>{t("Sesione aktive")}</strong>
-              <button type="button" className="secondary-button" onClick={() => refreshSessions()} disabled={sessionsBusy}>
-                <RefreshCw size={14}/>{sessionsBusy ? t("Duke ngarkuar...") : t("Rifresko")}
+              <button type="button" className="settings-session-refresh-button" onClick={() => refreshSessions()} disabled={sessionsBusy} title={t("Rifresko listën e sesioneve")} aria-label={t("Rifresko sesionet aktive")}>
+                <RefreshCw size={14} className={sessionsBusy ? "spin" : ""}/>{sessionsBusy ? t("Duke ngarkuar...") : t("Rifresko")}
               </button>
             </div>
             {sessionsError && <div className="form-error" role="alert">{sessionsError}</div>}
@@ -1931,8 +1931,8 @@ export default function App() {
                   <small>{t("Hyrja")}: {new Date(item.created_at).toLocaleString(language === "en" ? "en-GB" : "sq-AL", { dateStyle: "medium", timeStyle: "short" })}</small>
                   <small>{item.ip_address ? "IP: " + item.ip_address : ""}{item.user_agent ? " · " + item.user_agent : ""}</small>
                 </div>
-                {!item.is_current && <button type="button" className="secondary-button" onClick={() => revokeSession(item.session_id)} disabled={revokingSessionId === item.session_id}>
-                  {revokingSessionId === item.session_id ? t("Duke revokuar...") : t("Revoko")}
+                {!item.is_current && <button type="button" className="settings-session-revoke-button" onClick={() => revokeSession(item.session_id)} disabled={revokingSessionId === item.session_id} title={t("Mbyll këtë sesion")} aria-label={t("Revoko sesionin tjetër")}>
+                  <XCircle size={14}/>{revokingSessionId === item.session_id ? t("Duke revokuar...") : t("Revoko")}
                 </button>}
               </div>)}
               {!sessionsBusy && sessions.length === 0 && <p className="admin-table-note">{t("Nuk ka sesione aktive për t’u shfaqur.")}</p>}

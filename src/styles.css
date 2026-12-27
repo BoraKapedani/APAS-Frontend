@@ -4886,3 +4886,46 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){
   .users-template-link{transition:none}
 }
+
+
+/* Caktimet — same administrative workspace layout as Regjistrimet and Përdoruesit */
+.assignment-header-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.assignment-header-actions .secondary-action,
+.assignment-header-actions .primary-action{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:37px;
+  white-space:nowrap;
+}
+.admin-enrollments-panel .assignment-filters{
+  grid-template-columns:minmax(240px,460px);
+}
+.assignment-filters input{
+  width:100%;
+  max-width:460px;
+}
+.assignment-table{min-width:760px}
+.assignment-modal{max-width:520px}
+.assignment-modal-form{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:14px;
+}
+.assignment-modal-form .planning-field select{
+  width:100%;
+  min-height:42px;
+}
+.assignment-modal .form-error{margin:0}
+@media(max-width:760px){
+  .assignment-header-actions{width:100%;justify-content:stretch}
+  .assignment-header-actions>*{flex:1 1 auto}
+  .admin-enrollments-panel .assignment-filters{grid-template-columns:minmax(0,1fr)}
+}

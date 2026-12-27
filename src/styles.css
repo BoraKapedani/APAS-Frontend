@@ -6572,7 +6572,7 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 .student-groups-metrics article strong{color:#E6EDF7;font-size:17px;font-weight:800;line-height:1.1}
 .student-groups-metrics article small{color:#8298B4;font-size:8px;line-height:1.4}
 .student-groups-feedback{margin:0!important}
-.student-groups-filters{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(190px,1.35fr) minmax(105px,.55fr) minmax(160px,1fr);gap:9px;margin-top:10px}
+.student-groups-filters{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(190px,1.35fr) minmax(105px,.55fr) minmax(160px,1fr);gap:9px;margin-top:20px}
 .student-groups-workspace{display:grid;grid-template-columns:minmax(225px,.72fr) minmax(0,1.75fr);gap:13px;align-items:stretch}
 .student-groups-directory,.student-groups-detail{min-width:0;padding:15px;border:1px solid #2A405D;border-radius:10px;background:#14243A}
 .student-groups-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 11px;border-bottom:1px solid #263B55}

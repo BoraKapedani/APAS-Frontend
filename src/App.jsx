@@ -1842,8 +1842,8 @@ export default function App() {
           <p className="security-monitoring-note">{t("Shënim: regjistrat përmbajnë metadata të hyrjeve dhe veprimeve. Fjalëkalimet, kodet MFA dhe token-et nuk shfaqen këtu.")}</p>
         </section>
       </section>}
-      {activePage === "Cilësimet" && <section className="account-settings-page">
-        <div className="settings-toolbar">
+      {activePage === "Cilësimet" && <section className="panel admin-enrollments-panel account-settings-page settings-admin-panel">
+        <div className="admin-enrollment-heading settings-toolbar">
           <div>
             <span className="eyebrow">{t("KONFIGURIMI I LLOGARISË")}</span>
             <h2>{t("Cilësimet")}</h2>
@@ -1863,7 +1863,7 @@ export default function App() {
                   ? <span style={{background:profileAvatars.find(item=>item.key===accountProfile?.profile_avatar_key).color}}>{profileAvatars.find(item=>item.key===accountProfile?.profile_avatar_key).emoji}</span>
                   : initials}
               </div>
-              <div><h4>{accountProfile?.full_name || fullName}</h4><p>{accountProfile?.role_name || user?.role || t("Përdorues")}</p><span className="settings-status"><i/> {t("Llogari aktive")}</span></div>
+              <div><h4>{accountProfile?.full_name || fullName}</h4><p>{accountProfile?.role_name || user?.role || t("Përdorues")}</p><span className={"settings-status" + (user?.is_active === false ? " is-inactive" : "")}><i/> {user?.is_active === false ? t("Llogari joaktive") : t("Llogari aktive")}</span></div>
             </div>
             <div className="settings-details">
               <div><span>{t("Emri i plotë")}</span><strong>{accountProfile?.full_name || fullName}</strong></div>

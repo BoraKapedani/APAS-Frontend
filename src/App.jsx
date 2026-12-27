@@ -1242,6 +1242,13 @@ export default function App() {
   const isAdmin = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Administrator";
   const isProfessor = (typeof user?.role === "string" ? user.role : user?.role?.name) === "Professor";
   const isDirector = (typeof user?.role === "string" ? user.role : user?.role?.name) === "AcademicDirector";
+  const profileName = isStudent ? studentProfile?.full_name || accountProfile?.full_name || fullName : accountProfile?.full_name || fullName;
+  const profileRole = accountProfile?.role_name || (typeof user?.role === "string" ? user.role : user?.role?.name) || "Përdorues";
+  const profileEmail = isStudent ? studentProfile?.email || accountProfile?.email || user?.email : accountProfile?.email || user?.email;
+  const profileAvatarKey = isStudent ? studentProfile?.profile_avatar_key || accountProfile?.profile_avatar_key : accountProfile?.profile_avatar_key;
+  const selectedProfileAvatar = profileAvatars.find(item => item.key === profileAvatarKey);
+  const profileInitials = profileName.trim().split(/\\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+  const profileDepartment = isStudent ? studentProfile?.department_name : accountProfile?.department_name;
   const t = value => translate(value, language);
   const professorStudents = professorAssignments.flatMap(course => course.students.map(student => ({ ...student, course_id: course.course_id, course_name: course.course_name, course_code: course.course_code, semester_number: course.semester_number, academic_year: course.academic_year, credits: course.credits })));
   const filteredProfessorCourses = professorAssignments.filter(course => professorCourseFilter === "all" || String(course.assignment_id) === professorCourseFilter);
@@ -1333,7 +1340,7 @@ export default function App() {
     </aside>
     <main className="main-content">
       <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? "Paneli i departamentit" : "Paneli akademik")}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
-      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? t("Menaxhimi i regjistrimeve akademike të studentëve.") : isDirector ? t("Treguesit e performancës akademike për departamentin tënd.") : isProfessor ? t("Lëndët e caktuara dhe vlerësimi i studentëve.") : activePage==="Notat e Mia"?t("Të gjitha lëndët e regjistruara dhe rezultatet e tyre."):activePage==="Profili Im"?t("Të dhënat personale dhe programi yt i studimit."):activePage==="Analiza Akademike"?t("Analizë e notave, krediteve dhe ecurisë sipas semestrave."):activePage==="Caktimet"?t("Menaxhimi i caktimeve pedagog–lëndë–semesër."):activePage==="Orari Mësimor"?t("Orari javor i leksioneve, seminareve dhe laboratorëve."):activePage==="Provimet"?t("Kalendari i provimeve dhe afatet e vlerësimit."):activePage==="Njoftimet"?t("Njoftimet akademike për lëndët dhe periudhën tënde."):"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
+      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë", "Profili Im"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? t("Menaxhimi i regjistrimeve akademike të studentëve.") : isDirector ? t("Treguesit e performancës akademike për departamentin tënd.") : isProfessor ? t("Lëndët e caktuara dhe vlerësimi i studentëve.") : activePage==="Notat e Mia"?t("Të gjitha lëndët e regjistruara dhe rezultatet e tyre."):activePage==="Profili Im"?t("Të dhënat personale dhe programi yt i studimit."):activePage==="Analiza Akademike"?t("Analizë e notave, krediteve dhe ecurisë sipas semestrave."):activePage==="Caktimet"?t("Menaxhimi i caktimeve pedagog–lëndë–semesër."):activePage==="Orari Mësimor"?t("Orari javor i leksioneve, seminareve dhe laboratorëve."):activePage==="Provimet"?t("Kalendari i provimeve dhe afatet e vlerësimit."):activePage==="Njoftimet"?t("Njoftimet akademike për lëndët dhe periudhën tënde."):"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>{t("Provo përsëri")}</button></div>}
       {["Caktimet", "Orari Mësimor", "Provimet"].includes(activePage) && <AcademicPlanning
         token={token}
@@ -2055,129 +2062,161 @@ export default function App() {
         <section className="modal-card avatar-picker-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title">
           <div className="modal-header"><div><span className="eyebrow">{t("PERSONALIZO PROFILIN")}</span><h2 id="avatar-picker-title">{t("Zgjidh avatarin tënd")}</h2><p>{t("Avatarët e APAS ruhen në profilin tënd.")}</p></div><button type="button" className="modal-close" onClick={()=>setAvatarPickerOpen(false)}>×</button></div>
           <div className="avatar-gallery">
-            {profileAvatars.map(avatar=><button type="button" key={avatar.key} className={"avatar-choice "+(accountProfile?.profile_avatar_key===avatar.key?"selected":"")} onClick={()=>saveStudentAvatar(avatar.key)} disabled={avatarBusy}>
+            {profileAvatars.map(avatar=><button type="button" key={avatar.key} className={"avatar-choice "+(profileAvatarKey===avatar.key?"selected":"")} onClick={()=>saveStudentAvatar(avatar.key)} disabled={avatarBusy}>
               <span className="avatar-choice-image" style={{background:avatar.color}}>{avatar.emoji}</span><span>{avatar.label}</span>
             </button>)}
           </div>
           <div className="avatar-picker-footer"><button type="button" className="secondary-button" onClick={()=>saveStudentAvatar(null)} disabled={avatarBusy}>{t("Përdor inicialet")}</button><span>{avatarBusy?"Duke ruajtur...":"Përzgjedhja ruhet automatikisht."}</span></div>
         </section>
       </div>}
-      {activePage === "Profili Im" && !isStudent && <section className="student-profile-layout">
-        <article className="panel student-profile-hero">
-          <div className="student-profile-cover" />
-          <div className="student-profile-identity">
-            <div className="student-profile-photo-wrap">
-              {accountProfile?.profile_avatar_key && profileAvatars.some(item=>item.key===accountProfile.profile_avatar_key)
-                ? <div className="student-profile-photo student-profile-avatar" style={{background:profileAvatars.find(item=>item.key===accountProfile.profile_avatar_key).color}}>{profileAvatars.find(item=>item.key===accountProfile.profile_avatar_key).emoji}</div>
-                : <div className="student-profile-photo student-profile-photo-placeholder">{(accountProfile?.full_name||fullName).trim().split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</div>}
-              <button type="button" className="profile-avatar-action" title="Zgjidh avatar nga APAS" onClick={()=>setAvatarPickerOpen(true)}><Star size={15}/></button>
-            </div>
-            <div className="student-profile-name"><span className="eyebrow">{t("PROFILI I LLOGARISË")}</span><h2>{accountProfile?.full_name||fullName}</h2><p>{accountProfile?.role_name||user?.role||"Përdorues"}</p><span className="student-profile-status"><i/> {t("Llogari aktive")}</span></div>
+      {activePage === "Profili Im" && <section className="panel admin-enrollments-panel profile-management-panel">
+        <header className="admin-enrollment-heading profile-management-heading">
+          <div>
+            <span className="eyebrow">{t("MENAXHIMI I PROFILIT")}</span>
+            <h2>{t("Profili im")}</h2>
+            <p>{isStudent
+              ? t("Shiko të dhënat personale, identifikimin dhe historikun tënd akademik.")
+              : t("Shiko informacionin e llogarisë dhe përkatësinë tënde në sistemin APAS.")}</p>
           </div>
-          <div className="student-profile-photo-note">{t("Zgjidh një avatar nga galeria e APAS ose përdor inicialet.")}</div>
-        </article>
-        <section className="panel student-profile-section">
-          <div className="student-profile-section-heading"><div><span className="eyebrow">{t("TË DHËNAT E LLOGARISË")}</span><h3>{t("Informacion personal")}</h3></div><CircleUserRound size={20}/></div>
-          <div className="student-profile-info-grid"><div><span>{t("Emri i plotë")}</span><strong>{accountProfile?.full_name||fullName}</strong></div><div><span>Email</span><strong>{accountProfile?.email||user?.email||"—"}</strong></div><div><span>{t("Roli në sistem")}</span><strong>{accountProfile?.role_name||user?.role||"—"}</strong></div>{(accountProfile?.role_name==="Professor"||accountProfile?.role_name==="AcademicDirector")&&<div><span>{t("Departamenti")}</span><strong>{accountProfile?.department_name||"Nuk është caktuar"}</strong></div>}{accountProfile?.role_name==="Administrator"&&<div><span>{t("Fusha e aksesit")}</span><strong>{t("Administrimi i sistemit APAS")}</strong></div>}</div>
-        </section>
-      </section>}
-      {activePage === "Profili Im" && isStudent && <section className="student-profile-layout">
-        <article className="panel student-profile-hero">
-          <div className="student-profile-cover" />
-          <div className="student-profile-identity">
-            <div className="student-profile-photo-wrap">
-              {profilePhotoPreview
-                ? <img className="student-profile-photo" src={profilePhotoPreview} alt="Foto e profilit" />
-                : studentProfile?.profile_avatar_key && profileAvatars.find(item => item.key === studentProfile.profile_avatar_key)
-                  ? <div className="student-profile-photo student-profile-avatar" style={{background:profileAvatars.find(item => item.key === studentProfile.profile_avatar_key).color}}>{profileAvatars.find(item => item.key === studentProfile.profile_avatar_key).emoji}</div>
-                  : <div className="student-profile-photo student-profile-photo-placeholder">{(studentProfile?.full_name||fullName).trim().split(/\\s+/).slice(0,2).map(part=>part[0]).join("").toUpperCase()}</div>}
-              <button type="button" className="profile-avatar-action" title="Zgjidh avatar nga APAS" onClick={()=>setAvatarPickerOpen(true)}><Star size={15}/></button>
-              <label className="profile-photo-action" title="Zgjidh foto profili">
+          <button type="button" className="primary-action" onClick={() => setAvatarPickerOpen(true)}>
+            <Star size={15}/>{t("Personalizo avatarin")}
+          </button>
+        </header>
+
+        <article className="profile-management-hero">
+          <div className="profile-management-cover"/>
+          <div className="profile-management-identity">
+            <div className="profile-management-avatar">
+              {isStudent && profilePhotoPreview
+                ? <img className="profile-management-avatar-image" src={profilePhotoPreview} alt={t("Parapamje e fotos së profilit")}/>
+                : selectedProfileAvatar
+                  ? <div className="profile-management-avatar-image profile-management-avatar-emoji" style={{background:selectedProfileAvatar.color}}>{selectedProfileAvatar.emoji}</div>
+                  : <div className="profile-management-avatar-image profile-management-avatar-placeholder">{profileInitials}</div>}
+              <button type="button" className="profile-avatar-action" title={t("Zgjidh avatar nga APAS")} aria-label={t("Personalizo avatarin")} onClick={() => setAvatarPickerOpen(true)}>
+                <Star size={15}/>
+              </button>
+              {isStudent && <label className="profile-photo-action" title={t("Zgjidh foto për parapamje")}>
                 <Camera size={16}/>
-                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{
-                  const file=event.target.files?.[0];
-                  if(!file)return;
-                  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){setDataError("Zgjidh një foto JPG, PNG ose WEBP deri në 5 MB.");event.target.value="";return;}
-                  const reader=new FileReader();
-                  reader.onload=()=>setProfilePhotoPreview(String(reader.result||""));
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+                    setDataError("Zgjidh një foto JPG, PNG ose WEBP deri në 5 MB.");
+                    event.target.value = "";
+                    return;
+                  }
+                  const reader = new FileReader();
+                  reader.onload = () => setProfilePhotoPreview(String(reader.result || ""));
                   reader.readAsDataURL(file);
                   setDataError("");
                 }}/>
-              </label>
+              </label>}
             </div>
-            <div className="student-profile-name">
-              <span className="eyebrow">{t("PROFILI STUDENTOR")}</span>
-              <h2>{studentProfile?.full_name || fullName}</h2>
-              <p>{studentProfile?.program_name || "Programi i studimit"} <span>·</span> {studentProfile?.degree_level || "Student"}</p>
-              <span className="student-profile-status"><i/> {t("Llogari aktive")}</span>
+
+            <div className="profile-management-name">
+              <span className="eyebrow">{isStudent ? t("PROFILI STUDENTOR") : t("PROFILI I LLOGARISË")}</span>
+              <h2>{profileName}</h2>
+              <p>{isStudent
+                ? <>{studentProfile?.program_name || t("Programi i studimit")} <span>·</span> {studentProfile?.degree_level || t("Student")}</>
+                : profileRole}</p>
+              <span className={"profile-management-status" + (user?.is_active === false ? " is-inactive" : "")}>
+                <i/>{user?.is_active === false ? t("Llogari joaktive") : t("Llogari aktive")}
+              </span>
+            </div>
+            <div className="profile-management-role">
+              <ShieldCheck size={15}/>{profileRole}
             </div>
           </div>
-          <div className="student-profile-photo-note">{t("Foto personale ose avatar nga galeria APAS · JPG, PNG ose WEBP deri në 5 MB")}</div>
+          <p className="profile-management-note">{isStudent
+            ? t("Avatarët e APAS ruhen në profil. Fotoja e ngarkuar këtu shërben si parapamje në këtë sesion.")
+            : t("Personalizo avatarin nga galeria e APAS. Përzgjedhja ruhet në profilin tënd.")}</p>
         </article>
-        <section className="panel student-profile-section">
-          <div className="student-profile-section-heading"><div><span className="eyebrow">{t("TË DHËNAT E LLOGARISË")}</span><h3>{t("Informacion personal")}</h3></div><CircleUserRound size={20}/></div>
-          <div className="student-profile-info-grid">
-            <div><span>Email</span><strong>{studentProfile?.email || user?.email || "—"}</strong></div>
-            <div><span>{t("Numri i studentit")}</span><strong>{studentProfile?.student_number || "—"}</strong></div>
-            <div><span>{t("Viti i regjistrimit")}</span><strong>{studentProfile?.enrollment_year || "—"}</strong></div>
-            <div><span>{t("Niveli i studimit")}</span><strong>{studentProfile?.degree_level || "—"}</strong></div>
-          </div>
-        </section>
-        <section className="panel student-profile-section">
-          <div className="student-profile-section-heading"><div><span className="eyebrow">{t("TË DHËNAT AKADEMIKE")}</span><h3>{t("Programi i studimit")}</h3></div><GraduationCap size={21}/></div>
-          <div className="student-profile-program"><span>{t("PROGRAMI")}</span><strong>{studentProfile?.program_name || "—"}</strong></div>
-          <div className="student-profile-info-grid">
-            <div><span>{t("Fakulteti")}</span><strong>{studentProfile?.faculty_name || "—"}</strong></div>
-            <div><span>{t("Departamenti")}</span><strong>{studentProfile?.department_name || "—"}</strong></div>
-          </div>
-        </section>
-        <section className="panel student-profile-section">
-          <div className="student-profile-section-heading">
+
+        <div className="profile-management-summary">
+          <article className="profile-summary-card">
+            <span className="profile-summary-icon"><Mail size={18}/></span>
+            <div><span>{t("ADRESA E EMAIL-IT")}</span><strong>{profileEmail || "—"}</strong></div>
+          </article>
+          <article className="profile-summary-card">
+            <span className="profile-summary-icon"><ShieldCheck size={18}/></span>
+            <div><span>{t("ROLI NË SISTEM")}</span><strong>{profileRole}</strong></div>
+          </article>
+          <article className="profile-summary-card">
+            <span className="profile-summary-icon"><GraduationCap size={18}/></span>
             <div>
-              <span className="eyebrow">{t("ECURIA AKADEMIKE")}</span>
-              <h3>{t("Historiku vjetor akademik")}</h3>
+              <span>{isStudent ? t("PROGRAMI I STUDIMIT") : t("DEPARTAMENTI")}</span>
+              <strong>{isStudent ? studentProfile?.program_name || "—" : profileDepartment || (isAdmin ? t("Administrimi i sistemit APAS") : "—")}</strong>
             </div>
-            <CalendarDays size={21}/>
-          </div>
-          <div className="enrollment-toolbar">
-            <div>
-              <p>{studentAcademicHistory.length} {t("vite akademike të regjistruara")}</p>
+          </article>
+        </div>
+
+        <div className={"profile-management-content" + (isStudent ? " has-history" : "")}>
+          <section className="profile-management-card">
+            <div className="profile-management-card-heading">
+              <span className="profile-management-card-icon"><CircleUserRound size={18}/></span>
+              <div><span className="eyebrow">{t("TË DHËNAT E LLOGARISË")}</span><h3>{t("Informacion personal")}</h3></div>
             </div>
-          </div>
-          {studentAcademicHistoryError
-            ? <div className="data-error" role="alert">{studentAcademicHistoryError}</div>
-            : studentAcademicHistory.length
-              ? <div className="table-scroll">
-                  <table className="enrollment-table">
-                    <thead><tr>
-                      <th>{t("Viti akademik")}</th>
-                      <th>{t("Programi i studimit")}</th>
-                      <th>{t("Viti i studimit")}</th>
-                      <th>{t("Statusi")}</th>
-                    </tr></thead>
-                    <tbody>
-                      {studentAcademicHistory.map(item => {
-                        const statusLabel = item.status === "ACTIVE" ? t("Aktiv")
-                          : item.status === "REPEATING" ? t("Përsëritës")
-                          : item.status === "INTERRUPTED" ? t("I ndërprerë")
-                          : item.status === "GRADUATED" ? t("Diplomuar")
-                          : item.status === "WITHDRAWN" ? t("Tërhequr")
-                          : item.status;
-                        const statusTone = item.status === "ACTIVE" || item.status === "GRADUATED"
-                          ? "passed"
-                          : item.status === "WITHDRAWN" ? "failed" : "pending";
-                        return <tr key={item.id}>
-                          <td><strong>{item.academic_year}</strong>{item.is_current ? <small> · {t("Viti aktual")}</small> : null}</td>
-                          <td>{item.program_name || "—"}</td>
-                          <td>{item.study_year}</td>
-                          <td><span className={"status-pill " + statusTone}>{statusLabel}</span></td>
-                        </tr>;
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              : <div className="empty-cell">{t("Historiku akademik nuk është regjistruar ende. Kur administrata të importojë të dhënat, ato do të shfaqen këtu.")}</div>}
-        </section>
+            <div className="profile-management-fields">
+              <div><span>{t("Emri i plotë")}</span><strong>{profileName}</strong></div>
+              <div><span>{t("Adresa e email-it")}</span><strong>{profileEmail || "—"}</strong></div>
+              <div><span>{t("Roli në sistem")}</span><strong>{profileRole}</strong></div>
+              {isStudent && <>
+                <div><span>{t("Numri i studentit")}</span><strong>{studentProfile?.student_number || "—"}</strong></div>
+                <div><span>{t("Viti i regjistrimit")}</span><strong>{studentProfile?.enrollment_year || "—"}</strong></div>
+                <div><span>{t("Niveli i studimit")}</span><strong>{studentProfile?.degree_level || "—"}</strong></div>
+                <div><span>{t("Fakulteti")}</span><strong>{studentProfile?.faculty_name || "—"}</strong></div>
+                <div><span>{t("Departamenti")}</span><strong>{studentProfile?.department_name || "—"}</strong></div>
+                <div className="profile-management-field-wide"><span>{t("Programi i studimit")}</span><strong>{studentProfile?.program_name || "—"}</strong></div>
+              </>}
+              {!isStudent && (profileRole === "Professor" || profileRole === "AcademicDirector") && <div><span>{t("Departamenti")}</span><strong>{accountProfile?.department_name || t("Nuk është caktuar")}</strong></div>}
+              {!isStudent && isAdmin && <div><span>{t("Fusha e aksesit")}</span><strong>{t("Administrimi i sistemit APAS")}</strong></div>}
+            </div>
+          </section>
+
+          {isStudent && <section className="profile-management-card profile-history-card">
+            <div className="profile-management-card-heading">
+              <span className="profile-management-card-icon"><CalendarDays size={18}/></span>
+              <div>
+                <span className="eyebrow">{t("ECURIA AKADEMIKE")}</span>
+                <h3>{t("Historiku vjetor akademik")}</h3>
+                <p>{studentAcademicHistory.length} {t("vite akademike të regjistruara")}</p>
+              </div>
+            </div>
+            {studentAcademicHistoryError
+              ? <div className="data-error" role="alert">{studentAcademicHistoryError}</div>
+              : studentAcademicHistory.length
+                ? <div className="table-scroll profile-history-table-wrap">
+                    <table className="enrollment-table profile-history-table">
+                      <thead><tr>
+                        <th>{t("Viti akademik")}</th>
+                        <th>{t("Programi i studimit")}</th>
+                        <th>{t("Viti i studimit")}</th>
+                        <th>{t("Statusi")}</th>
+                      </tr></thead>
+                      <tbody>
+                        {studentAcademicHistory.map(item => {
+                          const statusLabel = item.status === "ACTIVE" ? t("Aktiv")
+                            : item.status === "REPEATING" ? t("Përsëritës")
+                            : item.status === "INTERRUPTED" ? t("I ndërprerë")
+                            : item.status === "GRADUATED" ? t("Diplomuar")
+                            : item.status === "WITHDRAWN" ? t("Tërhequr")
+                            : item.status;
+                          const statusTone = item.status === "ACTIVE" || item.status === "GRADUATED"
+                            ? "passed"
+                            : item.status === "WITHDRAWN" ? "failed" : "pending";
+                          return <tr key={item.id}>
+                            <td><strong>{item.academic_year}</strong>{item.is_current ? <small> · {t("Viti aktual")}</small> : null}</td>
+                            <td>{item.program_name || "—"}</td>
+                            <td>{item.study_year}</td>
+                            <td><span className={"status-pill " + statusTone}>{statusLabel}</span></td>
+                          </tr>;
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                : <div className="profile-history-empty">{t("Historiku akademik nuk është regjistruar ende. Kur administrata të importojë të dhënat, ato do të shfaqen këtu.")}</div>}
+          </section>}
+        </div>
       </section>}
       {activePage === "Notat e Mia" && <section className="panel enrollments-panel">
         <div className="enrollment-toolbar">

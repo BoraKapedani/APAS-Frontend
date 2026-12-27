@@ -4161,3 +4161,322 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 @media(max-width:1050px){.security-monitoring-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.security-monitoring-toolbar{align-items:flex-start;flex-direction:column}.security-monitoring-filters{grid-template-columns:1fr}.security-monitoring-panel{padding:14px 12px}.security-monitoring-panel-heading{align-items:flex-start}.security-monitoring-metrics{gap:9px}}
 @media(max-width:420px){.security-monitoring-metrics{grid-template-columns:1fr}.security-monitoring-toolbar h2{font-size:19px}}
+
+
+/* Professional registrations workspace */
+.registrations-admin-panel{
+  display:grid;
+  gap:22px;
+  padding:clamp(17px,2vw,26px);
+  border:1px solid var(--apas-border,#263750);
+  border-radius:17px;
+  background:linear-gradient(145deg,var(--apas-surface,#121E31),var(--apas-raised,#17263C));
+  box-shadow:0 16px 38px #02081730;
+}
+.registrations-page-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:0 0 19px;
+  border-bottom:1px solid var(--apas-border,#263750);
+}
+.registrations-heading-copy{min-width:0}
+.registrations-heading-copy .eyebrow,
+.registrations-import-title .eyebrow{color:var(--apas-blue-soft,#60A5FA)}
+.registrations-heading-copy h2{
+  margin:7px 0 5px;
+  color:var(--apas-text,#E6EDF7);
+  font-size:clamp(19px,2vw,23px);
+  font-weight:800;
+  letter-spacing:-.65px;
+}
+.registrations-heading-copy p{
+  margin:0;
+  color:var(--apas-muted,#91A3BA);
+  font-size:11px;
+  line-height:1.65;
+}
+.registrations-heading-actions{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex:0 0 auto;
+}
+.registrations-total{
+  display:grid;
+  gap:3px;
+  min-width:92px;
+  padding:7px 13px;
+  border:1px solid var(--apas-border,#263750);
+  border-radius:10px;
+  background:var(--apas-surface,#121E31);
+  text-align:center;
+}
+.registrations-total strong{
+  color:var(--apas-text,#E6EDF7);
+  font-size:18px;
+  line-height:1.1;
+  font-weight:800;
+}
+.registrations-total span{
+  color:var(--apas-muted,#91A3BA);
+  font-size:8px;
+  font-weight:650;
+  white-space:nowrap;
+}
+.registrations-heading-actions .primary-action{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  padding:0 16px;
+  white-space:nowrap;
+}
+.registrations-import-card{
+  padding:18px;
+  border:1px solid var(--apas-border,#263750);
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--apas-raised,#17263C),var(--apas-surface,#121E31));
+}
+.registrations-import-heading{
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+.registrations-import-icon{
+  display:grid;
+  width:43px;
+  height:43px;
+  flex:0 0 43px;
+  place-items:center;
+  border:1px solid #3B6B9B;
+  border-radius:12px;
+  background:#1A3555;
+  color:#8FC1FF;
+}
+.registrations-import-title{min-width:0;flex:1}
+.registrations-import-title h3{
+  margin:4px 0 5px;
+  color:var(--apas-text,#E6EDF7);
+  font-size:14px;
+  font-weight:750;
+  letter-spacing:-.2px;
+}
+.registrations-import-title p{
+  margin:0;
+  color:var(--apas-muted,#91A3BA);
+  font-size:9px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+.registrations-csv-badge{
+  flex:0 0 auto;
+  padding:6px 9px;
+  border:1px solid var(--apas-border,#263750);
+  border-radius:7px;
+  background:var(--apas-surface,#121E31);
+  color:var(--apas-muted,#91A3BA);
+  font-size:9px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.registrations-import-body{
+  display:grid;
+  gap:14px;
+  margin-top:17px;
+  padding-top:15px;
+  border-top:1px solid var(--apas-border,#263750);
+}
+.registrations-import-note{
+  margin:0;
+  max-width:900px;
+  color:var(--apas-muted,#91A3BA);
+  font-size:10px;
+  line-height:1.65;
+}
+.registrations-import-controls{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.registrations-template-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:38px;
+  border-color:var(--apas-border,#30445F);
+  background:var(--apas-surface,#121E31);
+  color:var(--apas-text,#DCE7F5);
+  white-space:nowrap;
+  transition:border-color .18s ease,background .18s ease;
+}
+.registrations-template-link:hover{
+  border-color:#4B8FE8;
+  background:var(--apas-raised,#17263C);
+}
+.registrations-file-picker{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:220px;
+  max-width:100%;
+  flex:1 1 280px;
+  min-height:38px;
+  padding:4px 9px 4px 4px;
+  border:1px solid var(--apas-border,#30445F);
+  border-radius:9px;
+  background:var(--apas-surface,#0E192A);
+  cursor:pointer;
+}
+.registrations-file-picker input{
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  opacity:0;
+}
+.registrations-file-picker:focus-within{
+  outline:2px solid var(--apas-blue,#3B82F6);
+  outline-offset:2px;
+}
+.registrations-file-picker-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  min-height:29px;
+  padding:0 10px;
+  border:1px solid var(--apas-border,#30445F);
+  border-radius:7px;
+  background:var(--apas-raised,#17263C);
+  color:var(--apas-text,#DCE7F5);
+  font-size:9px;
+  font-weight:750;
+}
+.registrations-file-name{
+  overflow:hidden;
+  color:var(--apas-muted,#91A3BA);
+  font-size:9px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.registrations-import-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  min-width:145px;
+  border-radius:9px;
+  white-space:nowrap;
+}
+.registrations-list-heading{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:14px;
+  margin-top:1px;
+}
+.registrations-list-heading h3{
+  margin:0 0 4px;
+  color:var(--apas-text,#E6EDF7);
+  font-size:14px;
+  font-weight:750;
+}
+.registrations-list-heading p{
+  margin:0;
+  color:var(--apas-muted,#91A3BA);
+  font-size:10px;
+  line-height:1.55;
+}
+.registrations-result-count{
+  flex:0 0 auto;
+  padding:6px 9px;
+  border:1px solid var(--apas-border,#263750);
+  border-radius:7px;
+  background:var(--apas-surface,#121E31);
+  color:var(--apas-muted,#91A3BA);
+  font-size:9px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.registrations-filters{
+  margin:0;
+  padding:12px;
+  border:1px solid var(--apas-border,#263750);
+  border-radius:11px;
+  background:var(--apas-surface,#0E192A);
+}
+.registrations-filters input,
+.registrations-filters select{
+  height:40px;
+  background:var(--apas-raised,#17263C);
+  color:var(--apas-text,#DCE7F5);
+}
+.registrations-table-wrap{
+  border:1px solid var(--apas-border,#263750);
+  border-radius:11px;
+  background:var(--apas-surface,#0E192A);
+}
+.registrations-table{min-width:940px}
+.registrations-table th:first-child{border-top-left-radius:9px}
+.registrations-table th:last-child{border-top-right-radius:9px}
+.registrations-course-code{
+  display:inline-flex;
+  align-items:center;
+  padding:5px 8px;
+  border:1px solid var(--apas-border,#30445F);
+  border-radius:6px;
+  background:var(--apas-raised,#17263C);
+  color:var(--apas-blue-soft,#93C5FD);
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:9px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.registrations-footnote{margin-top:-5px!important}
+:root[data-theme="light"] .registrations-import-icon{
+  border-color:#D4E4F7;
+  background:#E8F1FC;
+  color:#2867A8;
+}
+:root[data-theme="light"] .registrations-file-picker-button{
+  background:#EDF4FC;
+  color:#315577;
+}
+:root[data-theme="light"] .registrations-course-code{
+  border-color:#D7E5F5;
+  background:#EDF4FC;
+  color:#2867A8;
+}
+:root[data-theme="light"] .registrations-admin-panel{
+  background:linear-gradient(145deg,#FFFFFF,#F7FAFE);
+}
+:root[data-theme="light"] .registrations-import-card{
+  background:linear-gradient(135deg,#F4F8FD,#FFFFFF);
+}
+@media(max-width:900px){
+  .registrations-page-heading{align-items:flex-start;flex-direction:column}
+  .registrations-heading-actions{width:100%;justify-content:space-between}
+}
+@media(max-width:680px){
+  .registrations-admin-panel{gap:17px;padding:15px}
+  .registrations-page-heading{gap:14px;padding-bottom:15px}
+  .registrations-heading-actions{align-items:stretch;gap:9px}
+  .registrations-total{min-width:84px}
+  .registrations-heading-actions .primary-action{flex:1}
+  .registrations-import-card{padding:14px}
+  .registrations-import-heading{align-items:flex-start;flex-wrap:wrap}
+  .registrations-csv-badge{margin-left:56px}
+  .registrations-import-controls{align-items:stretch;flex-direction:column}
+  .registrations-template-link,.registrations-import-button{width:100%}
+  .registrations-file-picker{width:100%;flex-basis:auto}
+  .registrations-list-heading{align-items:flex-start}
+  .registrations-filters{grid-template-columns:1fr;padding:9px}
+  .registrations-result-count{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .registrations-template-link{transition:none}
+}

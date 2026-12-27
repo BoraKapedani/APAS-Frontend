@@ -5930,3 +5930,157 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){
   .announcements-admin-panel .announcement-card:hover{transform:none}
 }
+
+
+/* Settings workspace — aligned with the APAS administration screens */
+.settings-admin-panel{
+  display:grid;
+  gap:16px;
+  margin:4px 0 24px;
+  padding:20px;
+  background:linear-gradient(150deg,#13243A 0%,#101B2D 100%);
+  border-color:#2A405D;
+}
+.settings-admin-panel .settings-toolbar{
+  align-items:center;
+  margin:0;
+  padding:0 0 15px;
+  border-bottom:1px solid #263B55;
+}
+.settings-admin-panel .settings-toolbar .eyebrow{
+  margin-bottom:5px;
+  color:#789FCF;
+  font-size:9px;
+  letter-spacing:1.2px;
+}
+.settings-admin-panel .settings-toolbar h2{
+  margin:0 0 5px;
+  color:#E6EDF7;
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:-.35px;
+}
+.settings-admin-panel .settings-toolbar p{
+  max-width:680px;
+  color:#91A3BA;
+  font-size:10px;
+  line-height:1.55;
+}
+.settings-admin-panel .settings-layout{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:13px;
+}
+.settings-admin-panel .settings-account-card,
+.settings-admin-panel .settings-preferences-card,
+.settings-admin-panel .settings-security-card{
+  min-width:0;
+  gap:16px;
+  padding:18px;
+  border:1px solid #2A405D;
+  border-radius:11px;
+  background:linear-gradient(145deg,#172B45,#14243A);
+  box-shadow:none;
+}
+.settings-admin-panel .settings-security-card{grid-column:1/-1}
+.settings-admin-panel .settings-section-heading{
+  gap:11px;
+  padding-bottom:13px;
+}
+.settings-admin-panel .settings-heading-icon{
+  width:38px;
+  height:38px;
+  flex-basis:38px;
+  border-radius:10px;
+}
+.settings-admin-panel .settings-section-heading h3{font-size:14px}
+.settings-admin-panel .settings-identity h4{font-size:15px}
+.settings-admin-panel .settings-details{gap:13px 12px;padding:14px}
+.settings-admin-panel .settings-preference-row{padding:12px 0}
+.settings-admin-panel .settings-information-note{margin-top:1px}
+.settings-admin-panel .settings-security-info{max-width:none}
+.settings-admin-panel .settings-session-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  padding-top:2px;
+}
+.settings-admin-panel .settings-session-heading>strong{
+  color:#E6EDF7;
+  font-size:12px;
+  font-weight:800;
+}
+.settings-admin-panel .settings-session-list{
+  display:grid;
+  gap:9px;
+}
+.settings-admin-panel .settings-session-list .settings-preference-row{
+  padding:12px;
+  border:1px solid #2A405D;
+  border-radius:9px;
+  background:#101B2D;
+}
+.settings-admin-panel .settings-session-details{gap:5px}
+.settings-admin-panel .settings-session-details small{
+  overflow-wrap:anywhere;
+  line-height:1.45;
+}
+.settings-admin-panel .settings-logout-button{
+  justify-self:start;
+  margin-top:2px;
+}
+.settings-admin-panel .settings-status.is-inactive{color:#F0A0AA}
+.settings-admin-panel .settings-status.is-inactive i{
+  background:#E47D89;
+  box-shadow:0 0 0 3px #E47D8920;
+}
+@media(max-width:900px){
+  .settings-admin-panel .settings-layout{grid-template-columns:minmax(0,1fr)}
+  .settings-admin-panel .settings-security-card{grid-column:auto}
+}
+@media(max-width:760px){
+  .settings-admin-panel{padding:15px;gap:13px}
+  .settings-admin-panel .settings-toolbar{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  .settings-admin-panel .settings-toolbar h2{font-size:16px}
+  .settings-admin-panel .settings-account-card,
+  .settings-admin-panel .settings-preferences-card,
+  .settings-admin-panel .settings-security-card{padding:15px 13px;gap:14px}
+  .settings-admin-panel .settings-card-actions{align-items:stretch;flex-direction:column}
+  .settings-admin-panel .settings-card-actions .primary-action{width:100%}
+  .settings-admin-panel .settings-session-list .settings-preference-row{
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  .settings-admin-panel .settings-session-details{flex:1 1 180px}
+}
+:root[data-theme="light"] .settings-admin-panel{
+  background:linear-gradient(150deg,#FFFFFF 0%,#F7FAFE 100%);
+  border-color:#DCE5EF;
+}
+:root[data-theme="light"] .settings-admin-panel .settings-toolbar{
+  border-color:#E3EAF2;
+}
+:root[data-theme="light"] .settings-admin-panel .settings-toolbar .eyebrow{color:#3677B8}
+:root[data-theme="light"] .settings-admin-panel .settings-toolbar h2{color:#203B5B}
+:root[data-theme="light"] .settings-admin-panel .settings-toolbar p{color:#71839A}
+:root[data-theme="light"] .settings-admin-panel .settings-account-card,
+:root[data-theme="light"] .settings-admin-panel .settings-preferences-card,
+:root[data-theme="light"] .settings-admin-panel .settings-security-card{
+  background:linear-gradient(145deg,#FFFFFF,#F7FAFE);
+  border-color:#DCE5EF;
+}
+:root[data-theme="light"] .settings-admin-panel .settings-session-list .settings-preference-row{
+  background:#F8FAFD;
+  border-color:#E3EAF2;
+}
+:root[data-theme="light"] .settings-admin-panel .settings-session-heading>strong{color:#294666}
+:root[data-theme="light"] .settings-admin-panel .settings-status.is-inactive{color:#B34E5B}
+:root[data-theme="light"] .settings-admin-panel .settings-status.is-inactive i{
+  background:#C65D6D;
+  box-shadow:0 0 0 3px #C65D6D20;
+}

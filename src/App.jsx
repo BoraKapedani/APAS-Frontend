@@ -1446,53 +1446,83 @@ export default function App() {
           </form>
         </section>
       </div>}
-      {isAdmin && activePage === "Regjistrimet" && <section className="panel admin-enrollments-panel">
-        <div className="admin-enrollment-heading">
-          <div><h2>{t("Regjistrimet e studentëve")}</h2><p>{adminFilteredEnrollments.length} nga {adminEnrollments.length} regjistrime</p></div>
-          <button className="primary-action" onClick={() => { setEnrollmentForm({student_id:"",course_id:"",semester_id:""}); setEnrollmentError(""); setEnrollmentModal({mode:"create"}); }}>{t("+ Regjistrim i ri")}</button>
-        </div>
+      {isAdmin && activePage === "Regjistrimet" && <section className="panel admin-enrollments-panel registrations-admin-panel">
+        <header className="registrations-page-heading">
+          <div className="registrations-heading-copy">
+            <span className="eyebrow">{t("ADMINISTRIMI AKADEMIK")}</span>
+            <h2>{t("Regjistrimet e studentëve")}</h2>
+            <p>{t("Menaxho regjistrimet, shqyrto të dhënat dhe importo historikun akademik.")}</p>
+          </div>
+          <div className="registrations-heading-actions">
+            <div className="registrations-total">
+              <strong>{adminFilteredEnrollments.length}</strong>
+              <span>{t("Regjistrime të shfaqura")}</span>
+            </div>
+            <button className="primary-action" onClick={() => { setEnrollmentForm({student_id:"",course_id:"",semester_id:""}); setEnrollmentError(""); setEnrollmentModal({mode:"create"}); }}>{t("+ Regjistrim i ri")}</button>
+          </div>
+        </header>
         {enrollmentMessage && <div className="success-message" role="status">{enrollmentMessage}</div>}
         {enrollmentError && <div className="form-error" role="alert">{enrollmentError}</div>}
-        <div className="admin-enrollment-heading" style={{marginTop:"18px"}}>
-          <div>
-            <h3>{t("Importo regjistrimet historike nga CSV")}</h3>
-            <p>CSV: student_number, course_code, academic_year, semester_number · Deri në 500 rreshta / 2 MB.</p>
-            <p className="admin-table-note">{t("Kërkohet historiku vjetor për studentin dhe vitin përkatës. Importohen vetëm regjistrimet në lëndë; notat historike trajtohen veçmas.")}</p>
-            <a
-              href={"data:text/csv;charset=utf-8," + encodeURIComponent("student_number,course_code,academic_year,semester_number\n")}
-              download="apas-historical-enrollments-template.csv"
-              className="secondary-action"
-            >{t("Shkarko modelin CSV")}</a>
+
+        <section className="registrations-import-card">
+          <div className="registrations-import-heading">
+            <div className="registrations-import-icon"><FileText size={20}/></div>
+            <div className="registrations-import-title">
+              <span className="eyebrow">{t("IMPORTIM MASIV")}</span>
+              <h3>{t("Importo regjistrimet historike nga CSV")}</h3>
+              <p>student_number · course_code · academic_year · semester_number</p>
+            </div>
+            <span className="registrations-csv-badge">CSV · 500 {t("rreshta")}</span>
           </div>
-          <div className="row-actions">
-            <input
-              type="file"
-              accept=".csv,text/csv"
-              aria-label={t("Zgjidh CSV për regjistrimet historike")}
-              onChange={event=>{setHistoricalEnrollmentFile(event.target.files?.[0] || null);setHistoricalEnrollmentImportResult(null);}}
-              disabled={enrollmentBusy}
-            />
-            <button
-              type="button"
-              className="secondary-action"
-              onClick={importHistoricalEnrollmentsCsv}
-              disabled={enrollmentBusy || !historicalEnrollmentFile}
-            >{enrollmentBusy ? t("Duke importuar...") : t("Importo regjistrimet")}</button>
+          <div className="registrations-import-body">
+            <p className="registrations-import-note">{t("Kërkohet historiku vjetor për studentin dhe vitin përkatës. Importohen vetëm regjistrimet në lëndë; notat historike trajtohen veçmas.")}</p>
+            <div className="registrations-import-controls">
+              <a
+                href={"data:text/csv;charset=utf-8," + encodeURIComponent("student_number,course_code,academic_year,semester_number\n")}
+                download="apas-historical-enrollments-template.csv"
+                className="secondary-action registrations-template-link"
+              ><Download size={14}/>{t("Shkarko modelin CSV")}</a>
+              <label className="registrations-file-picker">
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  aria-label={t("Zgjidh CSV për regjistrimet historike")}
+                  onChange={event=>{setHistoricalEnrollmentFile(event.target.files?.[0] || null);setHistoricalEnrollmentImportResult(null);}}
+                  disabled={enrollmentBusy}
+                />
+                <span className="registrations-file-picker-button">{t("Zgjidh skedarin")}</span>
+                <span className="registrations-file-name">{historicalEnrollmentFile?.name || t("Nuk është zgjedhur skedar")}</span>
+              </label>
+              <button
+                type="button"
+                className="primary-action registrations-import-button"
+                onClick={importHistoricalEnrollmentsCsv}
+                disabled={enrollmentBusy || !historicalEnrollmentFile}
+              >{enrollmentBusy ? t("Duke importuar...") : t("Importo regjistrimet")}</button>
+            </div>
           </div>
-        </div>
+        </section>
         {historicalEnrollmentImportResult && <div className="success-message" role="status">
           {historicalEnrollmentImportResult.imported} {t("regjistrime historike u importuan.")}
         </div>}
-        <div className="admin-enrollment-filters">
+
+        <div className="registrations-list-heading">
+          <div>
+            <h3>{t("Regjistrimet e regjistruara")}</h3>
+            <p>{t("Shqyrto, kërko dhe filtro regjistrimet sipas programit dhe semestrit.")}</p>
+          </div>
+          <span className="registrations-result-count">{adminFilteredEnrollments.length} {t("rezultate")}</span>
+        </div>
+        <div className="admin-enrollment-filters registrations-filters">
           <input value={adminSearch} onChange={e=>setAdminSearch(e.target.value)} placeholder={t("Kërko student, numër ose lëndë...")} aria-label={t("Kërko regjistrime")}/>
           <select value={adminProgram} onChange={e=>setAdminProgram(e.target.value)} aria-label="Filtro sipas programit"><option value="all">{t("Të gjitha programet")}</option>{[...new Map(adminEnrollments.map(x=>[x.program_id,x.program_name])).entries()].map(([id,name])=><option key={id} value={String(id)}>{name}</option>)}</select>
           <select value={adminSemester} onChange={e=>setAdminSemester(e.target.value)} aria-label="Filtro sipas semestrit"><option value="all">{t("Të gjithë semestrat")}</option>{[...new Map(adminEnrollments.map(x=>[x.semester_id, "Semestri "+x.semester_number+" · "+x.academic_year])).entries()].map(([id,name])=><option key={id} value={String(id)}>{name}</option>)}</select>
         </div>
-        <div className="table-scroll"><table className="admin-enrollment-table"><thead><tr><th>{t("Studenti")}</th><th>{t("Programi")}</th><th>{t("Kodi")}</th><th>{t("Lënda")}</th><th>{t("ECTS")}</th><th>{t("Semestri")}</th><th>{t("Nota")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
-          {adminFilteredEnrollments.map(item=><tr key={item.id}><td><b>{item.student_name}</b><small>{item.student_number}</small></td><td>{item.program_name}</td><td>{item.course_code}</td><td>{item.course_name}</td><td>{item.credits}</td><td>{item.semester_number}</td><td>{item.grade ?? "—"}</td><td><div className="row-actions"><ActionIconButton variant="edit" label={t(item.grade != null ? "Regjistrimi me notë nuk mund të ndryshohet" : "Ndrysho regjistrimin")} onClick={()=>{setEnrollmentForm({student_id:String(item.student_id),course_id:String(item.course_id),semester_id:String(item.semester_id)});setEnrollmentError("");setEnrollmentModal({mode:"edit",id:item.id});}} disabled={enrollmentBusy || item.grade != null} /><ActionIconButton variant="delete" label={t(item.grade != null ? "Regjistrimi me notë nuk mund të fshihet" : "Fshi regjistrimin")} onClick={()=>{setDeleteEnrollment(item);setEnrollmentError("");}} disabled={enrollmentBusy || item.grade != null} /></div></td></tr>)}
+        <div className="table-scroll registrations-table-wrap"><table className="admin-enrollment-table registrations-table"><thead><tr><th>{t("Studenti")}</th><th>{t("Programi")}</th><th>{t("Kodi")}</th><th>{t("Lënda")}</th><th>{t("ECTS")}</th><th>{t("Semestri")}</th><th>{t("Nota")}</th><th>{t("Veprime")}</th></tr></thead><tbody>
+          {adminFilteredEnrollments.map(item=><tr key={item.id}><td><b>{item.student_name}</b><small>{item.student_number}</small></td><td>{item.program_name}</td><td><span className="registrations-course-code">{item.course_code}</span></td><td>{item.course_name}</td><td>{item.credits}</td><td>{item.semester_number}</td><td>{item.grade ?? "—"}</td><td><div className="row-actions"><ActionIconButton variant="edit" label={t(item.grade != null ? "Regjistrimi me notë nuk mund të ndryshohet" : "Ndrysho regjistrimin")} onClick={()=>{setEnrollmentForm({student_id:String(item.student_id),course_id:String(item.course_id),semester_id:String(item.semester_id)});setEnrollmentError("");setEnrollmentModal({mode:"edit",id:item.id});}} disabled={enrollmentBusy || item.grade != null} /><ActionIconButton variant="delete" label={t(item.grade != null ? "Regjistrimi me notë nuk mund të fshihet" : "Fshi regjistrimin")} onClick={()=>{setDeleteEnrollment(item);setEnrollmentError("");}} disabled={enrollmentBusy || item.grade != null} /></div></td></tr>)}
           {!adminFilteredEnrollments.length && <tr><td colSpan="8" className="empty-cell">{t("Nuk u gjetën regjistrime.")}</td></tr>}
         </tbody></table></div>
-        <p className="admin-table-note">Regjistrimet me notë të regjistruar nuk mund të ndryshohen ose fshihen. Kurse dhe semestra kontrollohen nga Backend-i.</p>
+        <p className="admin-table-note registrations-footnote">{t("Regjistrimet me notë të regjistruar nuk mund të ndryshohen ose fshihen. Kurse dhe semestra kontrollohen nga Backend-i.")}</p>
       </section>}
       {deleteEnrollment && <div className="modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!enrollmentBusy)setDeleteEnrollment(null);}}>
         <section className="enrollment-modal delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-description">

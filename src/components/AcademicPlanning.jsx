@@ -861,7 +861,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             <Field label={t("Lënda dhe pedagogu")}>
               <select required disabled={Boolean(editingExamId)} value={examForm.assignment_id} onChange={event=>setExamForm(value=>({ ...value, assignment_id:event.target.value }))}>
                 <option value="">{assignments.length ? t("Zgjidh caktimin") : t("Nuk ka caktime. Krijo fillimisht te Caktimet.")}</option>
-                {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.academic_year}/S{item.semester_number}</option>)}
+                {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.group_name || t("Të gjitha grupet")} · {item.academic_year}/S{item.semester_number}</option>)}
               </select>
             </Field>
             <Field label={t("Lloji i provimit")}>

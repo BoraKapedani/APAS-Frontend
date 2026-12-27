@@ -92,6 +92,8 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
   const [assignmentForm, setAssignmentForm] = useState({
     professor_id: "", course_id: "", semester_id: ""
   });
+  const [assignmentModalOpen, setAssignmentModalOpen] = useState(false);
+  const [assignmentSearch, setAssignmentSearch] = useState("");
   const [scheduleForm, setScheduleForm] = useState({
     assignment_id: "", day_of_week: "1", start_time: "08:00",
     end_time: "09:30", room: "", session_type: "LECTURE"
@@ -215,7 +217,10 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
       course_id: Number(assignmentForm.course_id),
       semester_id: Number(assignmentForm.semester_id)
     }, t("Caktimi i pedagogut u ruajt me sukses."));
-    if (ok) setAssignmentForm({ professor_id: "", course_id: "", semester_id: "" });
+    if (ok) {
+      setAssignmentForm({ professor_id: "", course_id: "", semester_id: "" });
+      setAssignmentModalOpen(false);
+    }
   }
 
   async function createSchedule(event) {
@@ -382,6 +387,17 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
   }
 
   const assignmentForSelect = assignments;
+  const filteredAssignments = useMemo(() => {
+    const query = assignmentSearch.trim().toLocaleLowerCase();
+    if (!query) return assignments;
+    return assignments.filter(item => [
+      item.professor_name,
+      item.course_code,
+      item.course_name,
+      item.semester_number,
+      item.academic_year
+    ].some(value => String(value ?? "").toLocaleLowerCase().includes(query)));
+  }, [assignments, assignmentSearch]);
 
   const scheduleStats = useMemo(() => ({
     sessions: schedule.length,
@@ -394,14 +410,13 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
   }
 
   return <section className="planning-page">
-    <div className="planning-toolbar">
-      <div className="planning-heading-copy">
-        <span className="eyebrow">{isStudent ? t("PANELI STUDENTOR") : isProfessor ? t("PANELI I PEDAGOGUT") : t("ADMINISTRIMI AKADEMIK")}</span>
-        <h2>{view === "Caktimet" ? t("Caktimet e pedagogëve") : view === "Orari Mësimor" ? t("Orari mësimor") : t("Kalendari i provimeve")}</h2>
-        <p>
-          {view === "Caktimet"
-            ? t("Menaxho caktimet e pedagogëve sipas lëndëve dhe semestrave.")
-            : view === "Orari Mësimor"
+    {view !== "Caktimet" && <>
+      <div className="planning-toolbar">
+        <div className="planning-heading-copy">
+          <span className="eyebrow">{isStudent ? t("PANELI STUDENTOR") : isProfessor ? t("PANELI I PEDAGOGUT") : t("ADMINISTRIMI AKADEMIK")}</span>
+          <h2>{view === "Orari Mësimor" ? t("Orari mësimor") : t("Kalendari i provimeve")}</h2>
+          <p>
+            {view === "Orari Mësimor"
               ? isStudent
                 ? t("Shiko oraret e leksioneve, seminareve dhe laboratorëve për lëndët ku je i regjistruar.")
                 : isProfessor
@@ -410,53 +425,151 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
               : isStudent
                 ? t("Konsulto datat, oraret dhe ambientet e provimeve të publikuara për lëndët e tua.")
                 : t("Planifiko, shqyrto dhe publiko afatet e provimeve.")}
-        </p>
+          </p>
+        </div>
+        <button type="button" className="secondary-action" onClick={() => load(true)} disabled={busy}>
+          <RefreshCw size={15}/> {view === "Orari Mësimor" ? t("Përditëso orarin") : t("Përditëso të dhënat")}
+        </button>
       </div>
-      <button type="button" className="secondary-action" onClick={() => load(true)} disabled={busy}>
-        <RefreshCw size={15}/> {view === "Orari Mësimor" ? t("Përditëso orarin") : t("Përditëso të dhënat")}
-      </button>
-    </div>
-
-    <Message error>{error}</Message>
-    <Message>{message}</Message>
+      <Message error>{error}</Message>
+      <Message>{message}</Message>
+    </>}
 
     {view === "Caktimet" && canManage && <>
-      <article className="panel planning-panel">
-        <div className="panel-title"><GraduationCap/><div><h3>{t("Cakto pedagog në lëndë")}</h3><p>{t("Zgjidh pedagogun, lëndën dhe semestrin përkatës.")}</p></div></div>
-        <form className="planning-form planning-form-grid" onSubmit={createAssignment}>
-          <Field label={t("Pedagogu")}>
-            <select required value={assignmentForm.professor_id} onChange={e=>setAssignmentForm({ professor_id:e.target.value, course_id:"", semester_id:"" })}>
-              <option value="">{options.professors.length ? t("Zgjidh pedagogun") : t("Nuk u gjet pedagog aktiv")}</option>
-              {options.professors.map(item=><option key={item.id} value={item.id}>{item.full_name}</option>)}
-            </select>
-          </Field>
-          <Field label={t("Lënda")}>
-            <select required value={assignmentForm.course_id} onChange={e=>setAssignmentForm(v=>({ ...v, course_id:e.target.value, semester_id:"" }))}>
-              <option value="">{t("Zgjidh lëndën")}</option>
-              {courseOptions.map(item=><option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}
-            </select>
-          </Field>
-          <Field label={t("Semestri")}>
-            <select required value={assignmentForm.semester_id} onChange={e=>setAssignmentForm(v=>({ ...v, semester_id:e.target.value }))}>
-              <option value="">{t("Zgjidh semestrin")}</option>
-              {semesterOptions.map(item=><option key={item.id} value={item.id}>{item.academic_year} · Semestri {item.number}{item.is_current?" · Aktual":""}</option>)}
-            </select>
-          </Field>
-          <div className="planning-form-action"><button className="primary-action" type="submit" disabled={busy || !assignmentForm.professor_id || !assignmentForm.course_id || !assignmentForm.semester_id}><Plus size={16}/> {t("Krijo caktimin")}</button></div>
-        </form>
-      </article>
-      <article className="panel planning-panel">
-        <div className="panel-title"><ClipboardList/><div><h3>{t("Caktimet ekzistuese")}</h3><p>{assignments.length} {t("caktime të regjistruara")}</p></div></div>
-        <div className="table-scroll"><table className="admin-enrollment-table">
-          <thead><tr><th>{t("Pedagogu")}</th><th>{t("Lënda")}</th><th>{t("Semestri")}</th><th>{t("Viti akademik")}</th><th>{t("Veprime")}</th></tr></thead>
-          <tbody>{assignments.map(item=><tr key={item.id}>
-            <td><b>{item.professor_name}</b></td><td>{item.course_code} · {item.course_name}</td>
-            <td>{t("Semestri")} {item.semester_number}</td><td>{item.academic_year}</td>
-            <td><ActionIconButton variant="delete" label={t(item.has_linked_records ? "Caktimi nuk mund të fshihet sepse ka të dhëna historike" : "Fshi caktimin")} disabled={busy || item.has_linked_records} onClick={()=>removeItem("/planning/assignments/"+item.id,t("Të fshihet caktimi i pedagogut?"),t("Caktimi u fshi."))} /></td>
-          </tr>)}
-          {!assignments.length && <tr><td colSpan="5" className="empty-cell">{t("Nuk ka ende caktime pedagogësh.")}</td></tr>}</tbody>
-        </table></div>
-      </article>
+      <section className="panel admin-enrollments-panel assignment-admin-panel">
+        <div className="admin-enrollment-heading">
+          <div>
+            <h2>{t("Caktimet e pedagogëve")}</h2>
+            <p>{assignments.length} {t("caktime të regjistruara")}</p>
+          </div>
+          <div className="assignment-header-actions">
+            <button type="button" className="secondary-action" onClick={() => load(true)} disabled={busy}>
+              <RefreshCw size={14}/> {t("Rifresko")}
+            </button>
+            <button type="button" className="primary-action" onClick={() => {
+              setAssignmentForm({ professor_id: "", course_id: "", semester_id: "" });
+              setError("");
+              setMessage("");
+              setAssignmentModalOpen(true);
+            }}>
+              <Plus size={15}/> {t("+ Caktim i ri")}
+            </button>
+          </div>
+        </div>
+
+        <Message error>{error}</Message>
+        <Message>{message}</Message>
+
+        <div className="admin-enrollment-filters assignment-filters">
+          <input
+            type="search"
+            value={assignmentSearch}
+            onChange={event => setAssignmentSearch(event.target.value)}
+            placeholder={t("Kërko pedagog, lëndë ose vit akademik...")}
+            aria-label={t("Kërko caktime")}
+          />
+        </div>
+
+        <div className="table-scroll">
+          <table className="admin-enrollment-table assignment-table">
+            <thead>
+              <tr>
+                <th>{t("Pedagogu")}</th>
+                <th>{t("Lënda")}</th>
+                <th>{t("Semestri")}</th>
+                <th>{t("Viti akademik")}</th>
+                <th>{t("Veprime")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredAssignments.map(item => <tr key={item.id}>
+                <td><b>{item.professor_name}</b></td>
+                <td><b>{item.course_code}</b><small>{item.course_name}</small></td>
+                <td>{t("Semestri")} {item.semester_number}</td>
+                <td>{item.academic_year}</td>
+                <td>
+                  <div className="row-actions">
+                    <ActionIconButton
+                      variant="delete"
+                      label={t(item.has_linked_records ? "Caktimi nuk mund të fshihet sepse ka të dhëna historike" : "Fshi caktimin")}
+                      disabled={busy || item.has_linked_records}
+                      onClick={() => removeItem(
+                        "/planning/assignments/" + item.id,
+                        t("Të fshihet caktimi i pedagogut?"),
+                        t("Caktimi u fshi.")
+                      )}
+                    />
+                  </div>
+                </td>
+              </tr>)}
+              {!filteredAssignments.length && <tr>
+                <td colSpan="5" className="empty-cell">
+                  {assignments.length
+                    ? t("Nuk u gjetën caktime sipas kërkimit.")
+                    : t("Nuk ka ende caktime pedagogësh.")}
+                </td>
+              </tr>}
+            </tbody>
+          </table>
+        </div>
+        <p className="admin-table-note">
+          {t("Caktimet me regjistrime ose të dhëna historike nuk mund të fshihen.")}
+        </p>
+      </section>
+
+      {assignmentModalOpen && <div
+        className="modal-backdrop"
+        role="presentation"
+        onMouseDown={event => {
+          if (event.target === event.currentTarget && !busy) setAssignmentModalOpen(false);
+        }}
+      >
+        <section className="enrollment-modal assignment-modal" role="dialog" aria-modal="true" aria-labelledby="assignment-modal-title">
+          <div className="modal-heading">
+            <div>
+              <span className="eyebrow">{t("ADMINISTRIMI")}</span>
+              <h2 id="assignment-modal-title">{t("Cakto pedagog në lëndë")}</h2>
+              <p className="modal-hint">{t("Zgjidh pedagogun, lëndën dhe semestrin përkatës.")}</p>
+            </div>
+            <button type="button" className="modal-close" onClick={() => setAssignmentModalOpen(false)} disabled={busy} aria-label={t("Mbyll")}>×</button>
+          </div>
+          <form className="planning-form assignment-modal-form" onSubmit={createAssignment}>
+            <Field label={t("Pedagogu")}>
+              <select required value={assignmentForm.professor_id} onChange={event => setAssignmentForm({
+                professor_id: event.target.value, course_id: "", semester_id: ""
+              })}>
+                <option value="">{options.professors.length ? t("Zgjidh pedagogun") : t("Nuk u gjet pedagog aktiv")}</option>
+                {options.professors.map(item => <option key={item.id} value={item.id}>{item.full_name}</option>)}
+              </select>
+            </Field>
+            <Field label={t("Lënda")}>
+              <select required value={assignmentForm.course_id} onChange={event => setAssignmentForm(value => ({
+                ...value, course_id: event.target.value, semester_id: ""
+              }))}>
+                <option value="">{t("Zgjidh lëndën")}</option>
+                {courseOptions.map(item => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}
+              </select>
+            </Field>
+            <Field label={t("Semestri")}>
+              <select required value={assignmentForm.semester_id} onChange={event => setAssignmentForm(value => ({
+                ...value, semester_id: event.target.value
+              }))}>
+                <option value="">{t("Zgjidh semestrin")}</option>
+                {semesterOptions.map(item => <option key={item.id} value={item.id}>
+                  {item.academic_year} · Semestri {item.number}{item.is_current ? " · Aktual" : ""}
+                </option>)}
+              </select>
+            </Field>
+            {error && <div className="form-error" role="alert">{error}</div>}
+            <div className="modal-actions">
+              <button type="button" className="secondary-action" onClick={() => setAssignmentModalOpen(false)} disabled={busy}>{t("Anulo")}</button>
+              <button className="primary-action" type="submit" disabled={busy || !assignmentForm.professor_id || !assignmentForm.course_id || !assignmentForm.semester_id}>
+                {busy ? t("Duke ruajtur...") : <><Plus size={15}/> {t("Krijo caktimin")}</>}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>}
     </>}
 
     {view === "Orari Mësimor" && <>

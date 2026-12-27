@@ -1747,7 +1747,7 @@ export default function App() {
           </button>
         </div>
 
-        {securityEventsError && <div className="form-error" role="alert">{securityEventsError}</div>}
+        {securityEventsError && <div className="form-error security-feedback" role="alert">{securityEventsError}</div>}
 
         <div className="security-monitoring-metrics">
           <Metric icon={ShieldCheck} label={t("Ngjarje të fundit")} value={securityEvents.length} detail={t("Regjistrat e fundit të auditimit")} tone="navy"/>
@@ -1756,21 +1756,21 @@ export default function App() {
           <Metric icon={LockKeyhole} label={t("Sesione të revokuara")} value={securityRevocations} detail={t("Revokime të regjistruara")} tone="purple"/>
         </div>
 
-        <article className="panel security-monitoring-panel">
-          <div className="security-monitoring-panel-heading">
+        <section className="panel admin-enrollments-panel security-monitoring-panel">
+          <div className="admin-enrollment-heading security-monitoring-panel-heading">
             <div>
-              <h3>{t("Regjistri i ngjarjeve")}</h3>
+              <h2>{t("Regjistri i ngjarjeve")}</h2>
               <p>{t("Shfaqen deri në 100 ngjarjet më të fundit. Të dhënat janë të kufizuara për Administratorin.")}</p>
             </div>
             <span className="security-event-count">{visibleSecurityEvents.length} / {securityEvents.length}</span>
           </div>
 
-          <div className="security-monitoring-filters">
+          <div className="admin-enrollment-filters security-monitoring-filters">
             <input
               type="search"
               value={securitySearch}
               onChange={event => setSecuritySearch(event.target.value)}
-              placeholder={t("Kërko sipas përdoruesit, IP-së ose ngjarjes...")}
+              placeholder={t("Kërko përdorues, IP, ngjarje ose pajisje...")}
               aria-label={t("Kërko regjistrat e sigurisë")}
             />
             <select value={securityEventFilter} onChange={event => setSecurityEventFilter(event.target.value)} aria-label={t("Filtro sipas ngjarjes")}>
@@ -1788,10 +1788,19 @@ export default function App() {
               <option value="success">{t("Suksese")}</option>
               <option value="failed">{t("Dështime")}</option>
             </select>
+            {(securitySearch || securityEventFilter !== "all" || securityResultFilter !== "all") && <button
+              type="button"
+              className="secondary-action security-clear-filters"
+              onClick={() => {
+                setSecuritySearch("");
+                setSecurityEventFilter("all");
+                setSecurityResultFilter("all");
+              }}
+            >{t("Pastro filtrat")}</button>}
           </div>
 
           <div className="table-scroll security-event-table-wrap">
-            <table className="security-event-table">
+            <table className="admin-enrollment-table security-event-table">
               <thead><tr>
                 <th>{t("Data / Ora")}</th>
                 <th>{t("Ngjarja")}</th>
@@ -1807,11 +1816,11 @@ export default function App() {
                   try { details = item.details_json ? JSON.parse(item.details_json) : {}; } catch {}
                   const detailText = Object.entries(details).map(([key, value]) => key + ": " + String(value)).join(" · ");
                   return <tr key={item.id}>
-                    <td>{new Date(item.created_at).toLocaleString(language === "en" ? "en-GB" : "sq-AL", { dateStyle: "medium", timeStyle: "short" })}</td>
-                    <td><code className="security-event-type">{item.event_type}</code></td>
+                    <td><span className="security-event-date">{new Date(item.created_at).toLocaleString(language === "en" ? "en-GB" : "sq-AL", { dateStyle: "medium", timeStyle: "short" })}</span></td>
+                    <td><code className={"security-event-type" + (item.success ? "" : " is-failed")}>{item.event_type}</code></td>
                     <td><strong>{item.user_name || item.user_email || (item.user_id ? "User #" + item.user_id : "—")}</strong><small>{item.user_email && item.user_name ? item.user_email : item.user_id ? "ID: " + item.user_id : t("Pa përdorues të lidhur")}</small></td>
                     <td><span className={item.success ? "security-event-result success" : "security-event-result failed"}>{item.success ? t("Sukses") : t("Dështoi")}</span></td>
-                    <td>{item.ip_address || "—"}</td>
+                    <td><span className="security-event-ip">{item.ip_address || "—"}</span></td>
                     <td><span className="security-event-agent" title={item.user_agent || ""}>{item.user_agent || "—"}</span></td>
                     <td><span className="security-event-details" title={detailText}>{detailText || "—"}</span></td>
                   </tr>;
@@ -1821,7 +1830,7 @@ export default function App() {
             </table>
           </div>
           <p className="security-monitoring-note">{t("Shënim: regjistrat përmbajnë metadata të hyrjeve dhe veprimeve. Fjalëkalimet, kodet MFA dhe token-et nuk shfaqen këtu.")}</p>
-        </article>
+        </section>
       </section>}
       {activePage === "Cilësimet" && <section className="account-settings-page">
         <div className="settings-toolbar">

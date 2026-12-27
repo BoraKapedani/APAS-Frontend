@@ -6,7 +6,7 @@ import {
   Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, CheckCircle2, FileText,
   CircleUserRound, Users, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Camera, Download,
   Settings, Star, Target, TrendingUp, LockKeyhole, Mail, RefreshCw,
-  Palette, Globe2, Monitor, ShieldCheck
+  Palette, Globe2, Monitor, ShieldCheck, Plus
 } from "lucide-react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
@@ -309,6 +309,7 @@ export default function App() {
   const [announcementError, setAnnouncementError] = useState("");
   const [announcementMessage, setAnnouncementMessage] = useState("");
   const [announcementForm, setAnnouncementForm] = useState({ title: "", body: "", course_id: "", priority: "NORMAL" });
+  const [announcementModalOpen, setAnnouncementModalOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -604,6 +605,7 @@ export default function App() {
       });
       setAnnouncementForm({ title: "", body: "", course_id: "", priority: "NORMAL" });
       setAnnouncementMessage("Njoftimi u publikua me sukses.");
+      setAnnouncementModalOpen(false);
       await loadAnnouncements();
     } catch (err) {
       setAnnouncementError(err.message || "Njoftimi nuk u publikua.");
@@ -1938,8 +1940,8 @@ export default function App() {
           </article>
         </div>
       </section>}
-      {activePage === "Njoftimet" && <section className="announcements-page">
-        <div className="announcements-toolbar">
+      {activePage === "Njoftimet" && <section className="panel admin-enrollments-panel announcements-page announcements-admin-panel">
+        <div className="admin-enrollment-heading announcements-toolbar">
           <div className="announcements-heading-copy">
             <span className="eyebrow">{t("QENDRA E KOMUNIKIMIT AKADEMIK")}</span>
             <h2>{t("Njoftimet akademike")}</h2>
@@ -1949,10 +1951,19 @@ export default function App() {
                 ? t("Komuniko me studentët e regjistruar në lëndët që të janë caktuar.")
                 : t("Publiko dhe menaxho komunikimet akademike për studentët dhe stafin.")}</p>
           </div>
-          <button className="secondary-action announcements-refresh" onClick={loadAnnouncements} disabled={announcementBusy}>
-            <RefreshCw size={15} className={announcementBusy ? "spin" : ""}/>
-            {announcementBusy ? t("Duke rifreskuar...") : t("Përditëso njoftimet")}
-          </button>
+          <div className="announcements-heading-actions">
+            {(isProfessor || isAdmin || isDirector) && <button type="button" className="primary-action announcements-create-button" onClick={() => {
+              setAnnouncementError("");
+              setAnnouncementMessage("");
+              setAnnouncementModalOpen(true);
+            }}>
+              <Plus size={15}/>{t("Krijo njoftim")}
+            </button>}
+            <button className="secondary-action announcements-refresh" onClick={loadAnnouncements} disabled={announcementBusy}>
+              <RefreshCw size={15} className={announcementBusy ? "spin" : ""}/>
+              {announcementBusy ? t("Duke rifreskuar...") : t("Përditëso njoftimet")}
+            </button>
+          </div>
         </div>
 
         <div className="announcements-overview" aria-label={t("Përmbledhje e njoftimeve")}>
@@ -1970,7 +1981,10 @@ export default function App() {
           </article>
         </div>
 
-        {(isProfessor || isAdmin || isDirector) && <form className="panel announcement-compose" onSubmit={publishAnnouncement}>
+        {(isProfessor || isAdmin || isDirector) && announcementModalOpen && <div className="modal-backdrop announcement-modal-backdrop" role="presentation" onClick={event => {
+          if (event.target === event.currentTarget && !announcementBusy) setAnnouncementModalOpen(false);
+        }}>
+          <form className="enrollment-modal announcement-compose announcement-compose-modal" onSubmit={publishAnnouncement}>
           <div className="announcement-compose-heading">
             <span className="announcement-compose-icon"><Bell size={19}/></span>
             <div>
@@ -1980,8 +1994,11 @@ export default function App() {
                 ? t("Njoftimi do t'u shfaqet studentëve të regjistruar në lëndën e zgjedhur.")
                 : t("Shkruaj një njoftim të përgjithshëm ose cakto një lëndë për audiencën përkatëse.")}</p>
             </div>
+            <button type="button" className="modal-close announcement-modal-close" aria-label={t("Mbyll")} onClick={() => {
+              if (!announcementBusy) setAnnouncementModalOpen(false);
+            }}>×</button>
           </div>
-          {announcementMessage && <div className="success-message" role="status">{announcementMessage}</div>}
+          {announcementError && <div className="form-error" role="alert">{announcementError}</div>}
           <div className="announcement-compose-fields">
             <label>{t("Titulli i njoftimit")}
               <input required minLength="4" maxLength="180" value={announcementForm.title} onChange={e=>setAnnouncementForm(v=>({...v,title:e.target.value}))} placeholder={t("p.sh. Njoftim për zhvillimin e leksionit")}/>
@@ -2009,13 +2026,18 @@ export default function App() {
           {isProfessor && !announcementCourses.length && <p className="admin-table-note">{t("Nuk ke ende lëndë të caktuara për publikimin e njoftimeve.")}</p>}
           <div className="announcement-compose-actions">
             <span>{t("Fushat me * janë të detyrueshme.")}</span>
-            <button className="primary-action" type="submit" disabled={announcementBusy || (isProfessor && !announcementCourses.length)}>
-              <Bell size={15}/>{announcementBusy ? t("Duke publikuar...") : t("Publiko njoftimin")}
-            </button>
+            <div className="announcement-compose-buttons">
+              <button type="button" className="secondary-action" onClick={() => setAnnouncementModalOpen(false)} disabled={announcementBusy}>{t("Anulo")}</button>
+              <button className="primary-action" type="submit" disabled={announcementBusy || (isProfessor && !announcementCourses.length)}>
+                <Bell size={15}/>{announcementBusy ? t("Duke publikuar...") : t("Publiko njoftimin")}
+              </button>
+            </div>
           </div>
-        </form>}
+          </form>
+        </div>}
 
-        {announcementError && <div className="form-error" role="alert">{announcementError}</div>}
+        {announcementMessage && <div className="success-message announcements-feedback" role="status">{announcementMessage}</div>}
+        {announcementError && !announcementModalOpen && <div className="form-error announcements-feedback" role="alert">{announcementError}</div>}
 
         <div className="announcement-list-heading">
           <div>

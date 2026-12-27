@@ -5038,3 +5038,114 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
   .planning-toolbar-actions>.secondary-action{width:100%}
   .timetable-admin-panel .admin-enrollment-heading h2{font-size:14px}
 }
+
+
+/* Exams workspace — consistent administrative list, filters and modal form */
+.exam-overview{grid-template-columns:repeat(3,minmax(0,1fr))}
+.exam-admin-panel{margin-top:0}
+.exam-admin-panel .admin-enrollment-heading{
+  padding-bottom:16px;
+  border-bottom:1px solid #263750;
+}
+.exam-admin-panel .admin-enrollment-heading h2{
+  color:#E6EDF7;
+  font-size:16px;
+  font-weight:750;
+}
+.exam-admin-panel .admin-enrollment-heading p{
+  color:#91A3BA;
+  font-size:11px;
+}
+.exam-filters{
+  grid-template-columns:minmax(240px,1fr) minmax(170px,240px);
+}
+.exam-filters input,.exam-filters select{width:100%;min-width:0}
+.exam-table-wrap{
+  max-width:100%;
+  overflow-x:auto;
+  border:1px solid #263750;
+  border-radius:11px;
+  background:#0E192A;
+}
+.exam-table{min-width:1120px}
+.exam-table td{vertical-align:middle}
+.exam-row-actions{
+  min-width:150px;
+  align-items:center;
+}
+.exam-row-actions .row-action-button{
+  min-height:29px;
+  padding:6px 9px;
+  border:1px solid #34516F;
+  border-radius:7px;
+  background:#172A42;
+  color:#B9D7FA;
+  font-family:Manrope,sans-serif;
+  font-size:9px;
+  font-weight:700;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease;
+}
+.exam-row-actions .row-action-button:hover:not(:disabled){
+  border-color:#4D8DD8;
+  background:#203B5D;
+}
+.exam-row-actions .row-action-button.danger{
+  border-color:#65404B;
+  background:#30232E;
+  color:#F0A0AA;
+}
+.exam-row-actions .row-action-button.danger:hover:not(:disabled){
+  border-color:#A85B69;
+  background:#422832;
+}
+.exam-row-actions .row-action-button:disabled{opacity:.5;cursor:not-allowed}
+.exam-modal{max-width:640px}
+.exam-modal-form{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:end;
+  gap:14px;
+}
+.exam-modal-form>.planning-field:first-child,
+.exam-modal-form>.planning-field:last-of-type,
+.exam-modal-form>.exam-modal-error,
+.exam-modal-form>.modal-actions{
+  grid-column:1/-1;
+}
+.exam-modal-form .planning-field input,
+.exam-modal-form .planning-field select{min-height:43px}
+.exam-modal-error{margin:0}
+.exam-modal-form .modal-actions{margin-top:4px}
+@media(max-width:760px){
+  .exam-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .exam-filters{grid-template-columns:minmax(0,1fr)}
+  .exam-modal-form{grid-template-columns:minmax(0,1fr)}
+  .exam-modal-form>.planning-field:first-child,
+  .exam-modal-form>.planning-field:last-of-type,
+  .exam-modal-form>.exam-modal-error,
+  .exam-modal-form>.modal-actions{grid-column:auto}
+  .exam-modal-form .modal-actions{justify-content:stretch}
+  .exam-modal-form .modal-actions>*{flex:1}
+}
+@media(max-width:480px){
+  .exam-overview{grid-template-columns:minmax(0,1fr)}
+  .exam-admin-panel .admin-enrollment-heading h2{font-size:14px}
+}
+:root[data-theme="light"] .exam-admin-panel .admin-enrollment-heading h2{color:#203B5B}
+:root[data-theme="light"] .exam-admin-panel .admin-enrollment-heading p{color:#71839A}
+:root[data-theme="light"] .exam-admin-panel .admin-enrollment-heading{border-color:#DFE7F0}
+:root[data-theme="light"] .exam-table-wrap{background:#FFFFFF;border-color:#DFE7F0}
+:root[data-theme="light"] .exam-row-actions .row-action-button{
+  border-color:#D5E1EE;background:#F2F6FB;color:#315E90;
+}
+:root[data-theme="light"] .exam-row-actions .row-action-button:hover:not(:disabled){
+  background:#E6F0FC;border-color:#AFC9E8;color:#245487;
+}
+:root[data-theme="light"] .exam-row-actions .row-action-button.danger{
+  border-color:#F0D2D6;background:#FFF1F2;color:#B34E59;
+}
+:root[data-theme="light"] .exam-row-actions .row-action-button.danger:hover:not(:disabled){
+  background:#FFE6E9;border-color:#E9B9C0;color:#A63C4B;
+}

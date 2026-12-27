@@ -649,6 +649,13 @@ const EN = {
   "studentë u caktuan ose transferuan.": "students were assigned or transferred.",
   "Viti": "Year",
   "Nuk u ngarkuan programet dhe vitet akademike.": "Programmes and academic years could not be loaded.",
+  "studentë": "students",
+  "Caktim ose transferim nga moduli Grupet Studentore": "Assignment or transfer from the Student Groups module",
+  "Aktual": "Current",
+  "Duke ngarkuar grupet...": "Loading groups...",
+  "Kapaciteti": "Capacity",
+  "Mbyll": "Close",
+  "Duke ruajtur...": "Saving...",
 };
 
 export function translate(text, language = "sq") {

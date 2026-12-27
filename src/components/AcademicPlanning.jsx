@@ -99,6 +99,9 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
     end_time: "09:30", room: "", session_type: "LECTURE"
   });
   const [editingScheduleId, setEditingScheduleId] = useState(null);
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
+  const [scheduleSearch, setScheduleSearch] = useState("");
+  const [scheduleDayFilter, setScheduleDayFilter] = useState("all");
   const [examForm, setExamForm] = useState({
     assignment_id: "", exam_type: "FINAL", exam_date: todayISO(),
     start_time: "09:00", end_time: "11:00", room: "", notes: ""
@@ -252,6 +255,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
         ? t("Orari u përditësua me sukses.")
         : t("Orari u regjistrua me sukses."));
       setEditingScheduleId(null);
+      setScheduleModalOpen(false);
       setScheduleForm({
         assignment_id: "", day_of_week: "1", start_time: "08:00",
         end_time: "09:30", room: "", session_type: "LECTURE"
@@ -274,11 +278,14 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
       room: item.room || "",
       session_type: item.session_type
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setError("");
+    setMessage("");
+    setScheduleModalOpen(true);
   }
 
   function cancelScheduleEdit() {
     setEditingScheduleId(null);
+    setScheduleModalOpen(false);
     setScheduleForm({
       assignment_id: "", day_of_week: "1", start_time: "08:00",
       end_time: "09:30", room: "", session_type: "LECTURE"
@@ -405,6 +412,20 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
     days: new Set(schedule.map(item => item.day_of_week)).size
   }), [schedule]);
 
+  const filteredSchedule = useMemo(() => {
+    const query = scheduleSearch.trim().toLocaleLowerCase();
+    return schedule.filter(item => {
+      const matchesDay = scheduleDayFilter === "all"
+        || String(item.day_of_week) === scheduleDayFilter;
+      const searchable = [
+        item.course_code, item.course_name, item.professor_name, item.room,
+        item.academic_year, item.semester_number, item.session_type,
+        DAYS.find(([value]) => value === item.day_of_week)?.[1]
+      ].join(" ").toLocaleLowerCase();
+      return matchesDay && (!query || searchable.includes(query));
+    });
+  }, [schedule, scheduleSearch, scheduleDayFilter]);
+
   if (loading) {
     return <section className="planning-page"><div className="panel planning-empty"><RefreshCw className="spin" size={22}/><h3>{t("Duke ngarkuar planifikimin...")}</h3></div></section>;
   }
@@ -427,11 +448,24 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
                 : t("Planifiko, shqyrto dhe publiko afatet e provimeve.")}
           </p>
         </div>
-        <button type="button" className="secondary-action" onClick={() => load(true)} disabled={busy}>
-          <RefreshCw size={15}/> {view === "Orari Mësimor" ? t("Përditëso orarin") : t("Përditëso të dhënat")}
-        </button>
+        <div className="planning-toolbar-actions">
+          {view === "Orari Mësimor" && canManage && <button
+            type="button"
+            className="primary-action"
+            onClick={() => {
+              cancelScheduleEdit();
+              setMessage("");
+              setScheduleModalOpen(true);
+            }}
+          >
+            <Plus size={15}/> {t("Shto orar")}
+          </button>}
+          <button type="button" className="secondary-action" onClick={() => load(true)} disabled={busy}>
+            <RefreshCw size={15}/> {view === "Orari Mësimor" ? t("Përditëso orarin") : t("Përditëso të dhënat")}
+          </button>
+        </div>
       </div>
-      <Message error>{error}</Message>
+      {!(view === "Orari Mësimor" && scheduleModalOpen) && <Message error>{error}</Message>}
       <Message>{message}</Message>
     </>}
 
@@ -573,35 +607,56 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
     </>}
 
     {view === "Orari Mësimor" && <>
-      {canManage && <article className="panel planning-panel">
-        <div className="panel-title"><CalendarDays/><div><h3>{editingScheduleId ? t("Ndrysho orarin") : t("Shto orar mësimor")}</h3><p>{t("Orari lidhet me një caktim ekzistues pedagog–lëndë–semesër.")}</p></div></div>
-        <form className="planning-form planning-form-grid" onSubmit={createSchedule}>
-          <Field label={t("Lënda dhe pedagogu")}>
-            <select required disabled={Boolean(editingScheduleId)} value={scheduleForm.assignment_id} onChange={e=>setScheduleForm(v=>({ ...v, assignment_id:e.target.value }))}>
-              <option value="">{assignments.length ? t("Zgjidh caktimin") : t("Nuk ka caktime. Krijo fillimisht te Caktimet.")}</option>
-              {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.academic_year}/S{item.semester_number}</option>)}
-            </select>
-          </Field>
-          <Field label={t("Dita")}>
-            <select value={scheduleForm.day_of_week} onChange={e=>setScheduleForm(v=>({ ...v, day_of_week:e.target.value }))}>
-              {DAYS.map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}
-            </select>
-          </Field>
-          <Field label={t("Lloji i orës")}>
-            <select value={scheduleForm.session_type} onChange={e=>setScheduleForm(v=>({ ...v, session_type:e.target.value }))}>
-              {SESSION_TYPES.map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}
-            </select>
-          </Field>
-          <Field label={t("Ora e fillimit")}><input type="time" required value={scheduleForm.start_time} onChange={e=>setScheduleForm(v=>({ ...v, start_time:e.target.value }))}/></Field>
-          <Field label={t("Ora e përfundimit")}><input type="time" required value={scheduleForm.end_time} onChange={e=>setScheduleForm(v=>({ ...v, end_time:e.target.value }))}/></Field>
-          <Field label={t("Salla")}><input required maxLength="100" value={scheduleForm.room} onChange={e=>setScheduleForm(v=>({ ...v, room:e.target.value }))} placeholder={t("p.sh. Salla 204")}/></Field>
-          <div className="planning-form-action">{editingScheduleId && <button type="button" className="secondary-action" onClick={cancelScheduleEdit} disabled={busy}>{t("Anulo editimin")}</button>}<button className="primary-action" type="submit" disabled={busy || !scheduleForm.assignment_id}>{editingScheduleId ? t("Ruaj ndryshimet") : <><Plus size={16}/> {t("Shto në orar")}</>}</button></div>
-        </form>
-      </article>}
+      {canManage && scheduleModalOpen && <div
+        className="modal-backdrop"
+        role="presentation"
+        onMouseDown={event => {
+          if (event.target === event.currentTarget && !busy) cancelScheduleEdit();
+        }}
+      >
+        <section className="enrollment-modal schedule-modal" role="dialog" aria-modal="true" aria-labelledby="schedule-modal-title">
+          <div className="modal-heading">
+            <div>
+              <span className="eyebrow">{t("ADMINISTRIMI AKADEMIK")}</span>
+              <h2 id="schedule-modal-title">{editingScheduleId ? t("Ndrysho orarin") : t("Shto orar mësimor")}</h2>
+              <p className="modal-hint">{t("Orari lidhet me një caktim ekzistues pedagog–lëndë–semesër.")}</p>
+            </div>
+            <button type="button" className="modal-close" onClick={cancelScheduleEdit} disabled={busy} aria-label={t("Mbyll")}>×</button>
+          </div>
+          <form className="planning-form planning-form-grid schedule-modal-form" onSubmit={createSchedule}>
+            <Field label={t("Lënda dhe pedagogu")}>
+              <select required disabled={Boolean(editingScheduleId)} value={scheduleForm.assignment_id} onChange={event=>setScheduleForm(value=>({ ...value, assignment_id:event.target.value }))}>
+                <option value="">{assignments.length ? t("Zgjidh caktimin") : t("Nuk ka caktime. Krijo fillimisht te Caktimet.")}</option>
+                {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.academic_year}/S{item.semester_number}</option>)}
+              </select>
+            </Field>
+            <Field label={t("Dita")}>
+              <select value={scheduleForm.day_of_week} onChange={event=>setScheduleForm(value=>({ ...value, day_of_week:event.target.value }))}>
+                {DAYS.map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}
+              </select>
+            </Field>
+            <Field label={t("Lloji i orës")}>
+              <select value={scheduleForm.session_type} onChange={event=>setScheduleForm(value=>({ ...value, session_type:event.target.value }))}>
+                {SESSION_TYPES.map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}
+              </select>
+            </Field>
+            <Field label={t("Ora e fillimit")}><input type="time" required value={scheduleForm.start_time} onChange={event=>setScheduleForm(value=>({ ...value, start_time:event.target.value }))}/></Field>
+            <Field label={t("Ora e përfundimit")}><input type="time" required value={scheduleForm.end_time} onChange={event=>setScheduleForm(value=>({ ...value, end_time:event.target.value }))}/></Field>
+            <Field label={t("Salla")}><input required maxLength="100" value={scheduleForm.room} onChange={event=>setScheduleForm(value=>({ ...value, room:event.target.value }))} placeholder={t("p.sh. Salla 204")}/></Field>
+            {error && <div className="form-error schedule-modal-error" role="alert">{error}</div>}
+            <div className="modal-actions">
+              <button type="button" className="secondary-action" onClick={cancelScheduleEdit} disabled={busy}>{t("Anulo")}</button>
+              <button className="primary-action" type="submit" disabled={busy || !scheduleForm.assignment_id}>
+                {busy ? t("Duke ruajtur...") : editingScheduleId ? t("Ruaj ndryshimet") : <><Plus size={15}/> {t("Shto në orar")}</>}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>}
       {view === "Orari Mësimor" && <div className="planning-overview" aria-label={t("Përmbledhje e orarit")}>
         <article className="planning-stat-card">
           <span className="planning-stat-icon"><CalendarDays size={19}/></span>
-          <div><span>{t("Seanca këtë javë")}</span><strong>{scheduleStats.sessions}</strong><small>{t("Seanca të publikuara")}</small></div>
+          <div><span>{t("Seanca në orar")}</span><strong>{scheduleStats.sessions}</strong><small>{t("Seanca të regjistruara")}</small></div>
         </article>
         <article className="planning-stat-card">
           <span className="planning-stat-icon"><BookOpen size={19}/></span>
@@ -612,38 +667,69 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
           <div><span>{t("Ditë me mësim")}</span><strong>{scheduleStats.days}</strong><small>{t("Ditë me seanca të planifikuara")}</small></div>
         </article>
       </div>}
-      <article className="panel planning-panel planning-schedule-panel">
-        <div className="panel-title">
-          <CalendarDays/>
-          <div><h3>{t("Orari javor")}</h3><p>{t("Seancat mësimore sipas ditës, orarit dhe ambientit.")}</p></div>
-        </div>
-        {schedule.length ? <div className="table-scroll planning-schedule-table-wrap">
-          <table className="admin-enrollment-table planning-schedule-table">
-            <thead><tr><th>{t("Dita")}</th><th>{t("Ora")}</th><th>{t("Lënda")}</th><th>{t("Pedagogu")}</th><th>{t("Ambienti")}</th><th>{t("Aktiviteti")}</th><th>{t("Periudha akademike")}</th>{canManage && <th>{t("Veprime")}</th>}</tr></thead>
-            <tbody>{schedule.map(item=><tr key={item.id}>
-              <td><span className="planning-day-label">{t(DAYS.find(([value])=>value===item.day_of_week)?.[1] || String(item.day_of_week))}</span></td>
-              <td><span className="planning-time-label"><Clock3 size={14}/>{formatTime(item.start_time)}–{formatTime(item.end_time)}</span></td>
-              <td><div className="planning-course-cell"><span>{item.course_code}</span><strong>{item.course_name}</strong></div></td>
-              <td>{item.professor_name}</td>
-              <td><span className="planning-room-label"><MapPin size={14}/>{item.room}</span></td>
-              <td><span className={"planning-type-pill " + String(item.session_type || "").toLowerCase()}>{t(SESSION_TYPES.find(([value])=>value===item.session_type)?.[1] || item.session_type)}</span></td>
-              <td><span className="planning-period-label">{item.academic_year}</span><small className="planning-period-detail">{t("Semestri")} {item.semester_number}</small></td>
-              {canManage && <td><div className="planning-actions"><ActionIconButton variant="edit" label={t("Ndrysho orarin")} disabled={busy} onClick={()=>editSchedule(item)} /><ActionIconButton variant="delete" label={t("Hiq seancën")} disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,t("Të hiqet kjo seancë nga orari?"),t("Seanca u hoq nga orari."))} /></div></td>}
-            </tr>)}</tbody>
-          </table>
-        </div> : <div className="planning-schedule-empty">
-          <span className="planning-schedule-empty-icon"><CalendarDays size={25}/></span>
+      <section className="panel admin-enrollments-panel timetable-admin-panel">
+        <div className="admin-enrollment-heading">
           <div>
-            <span className="eyebrow">{t("ORARI JAVOR")}</span>
-            <h4>{t("Nuk ka ende orar të publikuar")}</h4>
-            <p>{isStudent
-              ? t("Për momentin nuk ka seanca mësimore të publikuara për lëndët ku je i regjistruar. Kur orari të jetë gati, do të shfaqet këtu.")
-              : isProfessor
-                ? t("Seancat e lëndëve që të janë caktuar do të shfaqen këtu pasi të publikohen.")
-                : t("Nuk ka seanca mësimore të regjistruara për periudhën e përzgjedhur.")}</p>
+            <h2>{t("Orari javor")}</h2>
+            <p>{filteredSchedule.length} {t("nga")} {schedule.length} {t("seanca mësimore")}</p>
           </div>
-        </div>}
-      </article>
+        </div>
+        <div className="admin-enrollment-filters timetable-filters">
+          <input
+            type="search"
+            value={scheduleSearch}
+            onChange={event=>setScheduleSearch(event.target.value)}
+            placeholder={t("Kërko lëndë, pedagog, sallë ose vit akademik...")}
+            aria-label={t("Kërko në orar")}
+          />
+          <select value={scheduleDayFilter} onChange={event=>setScheduleDayFilter(event.target.value)} aria-label={t("Filtro sipas ditës")}>
+            <option value="all">{t("Të gjitha ditët")}</option>
+            {DAYS.map(([value,label])=><option key={value} value={String(value)}>{t(label)}</option>)}
+          </select>
+        </div>
+        <div className="table-scroll planning-schedule-table-wrap">
+          <table className="admin-enrollment-table planning-schedule-table">
+            <thead>
+              <tr>
+                <th>{t("Dita")}</th><th>{t("Ora")}</th><th>{t("Lënda")}</th>
+                <th>{t("Pedagogu")}</th><th>{t("Ambienti")}</th><th>{t("Aktiviteti")}</th>
+                <th>{t("Periudha akademike")}</th>{canManage && <th>{t("Veprime")}</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {filteredSchedule.map(item=><tr key={item.id}>
+                <td><span className="planning-day-label">{t(DAYS.find(([value])=>value===item.day_of_week)?.[1] || String(item.day_of_week))}</span></td>
+                <td><span className="planning-time-label"><Clock3 size={14}/>{formatTime(item.start_time)}–{formatTime(item.end_time)}</span></td>
+                <td><div className="planning-course-cell"><span>{item.course_code}</span><strong>{item.course_name}</strong></div></td>
+                <td>{item.professor_name}</td>
+                <td><span className="planning-room-label"><MapPin size={14}/>{item.room}</span></td>
+                <td><span className={"planning-type-pill " + String(item.session_type || "").toLowerCase()}>{t(SESSION_TYPES.find(([value])=>value===item.session_type)?.[1] || item.session_type)}</span></td>
+                <td><span className="planning-period-label">{item.academic_year}</span><small className="planning-period-detail">{t("Semestri")} {item.semester_number}</small></td>
+                {canManage && <td><div className="planning-actions">
+                  <ActionIconButton variant="edit" label={t("Ndrysho orarin")} disabled={busy} onClick={()=>editSchedule(item)} />
+                  <ActionIconButton variant="delete" label={t("Hiq seancën")} disabled={busy} onClick={()=>removeItem("/planning/schedule/"+item.id,t("Të hiqet kjo seancë nga orari?"),t("Seanca u hoq nga orari."))} />
+                </div></td>}
+              </tr>)}
+              {!filteredSchedule.length && <tr>
+                <td colSpan={canManage ? 8 : 7} className="empty-cell">
+                  {schedule.length
+                    ? t("Nuk u gjetën seanca sipas filtrave.")
+                    : isStudent
+                      ? t("Për momentin nuk ka seanca mësimore të publikuara për lëndët ku je i regjistruar.")
+                      : isProfessor
+                        ? t("Seancat e lëndëve që të janë caktuar do të shfaqen këtu pasi të publikohen.")
+                        : t("Nuk ka seanca mësimore të regjistruara.")}
+                </td>
+              </tr>}
+            </tbody>
+          </table>
+        </div>
+        <p className="admin-table-note">
+          {canManage
+            ? t("Orari lidhet me caktimin pedagog–lëndë–semesër. Ndryshimet përditësohen në listën e orarit.")
+            : t("Shfaqen vetëm seancat për lëndët përkatëse të rolit tënd.")}
+        </p>
+      </section>
     </>}
 
     {view === "Provimet" && <>

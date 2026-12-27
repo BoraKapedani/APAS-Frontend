@@ -657,6 +657,16 @@ const EN = {
   "Mbyll": "Close",
   "Duke ruajtur...": "Saving...",
   "Grupi": "Group",
+  "Të gjitha grupet": "All groups",
+  "Pa grup": "No group",
+  "Grupi studentor (opsional)": "Student group (optional)",
+  "Pa grup – caktim i përgjithshëm": "No group – general assignment",
+  "Filtro sipas grupit": "Filter by group",
+  "E gjithë lënda": "Entire course",
+  "Zgjidh lëndën dhe, kur nevojitet, një grup të caktuar studentor.": "Choose a course and, when needed, a specific student group.",
+  "Publiko njoftim të përgjithshëm, për një lëndë ose për një grup të caktuar.": "Publish a general announcement, or target a course or a specific group.",
+  "Grupi studentor": "Student group",
+  "Të gjitha grupet": "All groups",
 };
 
 export function translate(text, language = "sq") {

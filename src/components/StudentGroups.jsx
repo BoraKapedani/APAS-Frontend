@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { translate } from "../i18n";
 import {
-  Users, Plus, Search, RefreshCw, Edit2, Archive, UserPlus,
-  UserMinus, History, X, CheckCircle2, AlertCircle, GraduationCap
+  Users, Plus, RefreshCw, Edit2, Archive, UserPlus, History, X, GraduationCap
 } from "lucide-react";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1";

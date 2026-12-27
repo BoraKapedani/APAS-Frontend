@@ -66,6 +66,14 @@ export default function StudentGroups({ token, language = "sq" }) {
 
   const selectedGroup = groups.find(item => item.id === selectedGroupId) || null;
   const selectedProgram = options.programs.find(item => String(item.id) === filters.program_id) || null;
+  const selectedGroupProgram = selectedGroup
+    ? options.programs.find(item => String(item.id) === String(selectedGroup.program_id)) || null
+    : null;
+  const programLabel = program => {
+    const degreeLevel = String(program?.degree_level || "").trim();
+    const name = String(program?.name || "").trim();
+    return [degreeLevel, name].filter(Boolean).join(" · ") || "—";
+  };
   const maxStudyYear = Math.max(1, Number(selectedProgram?.duration_years) || 8);
 
   const loadOptions = useCallback(async () => {
@@ -349,7 +357,7 @@ export default function StudentGroups({ token, language = "sq" }) {
         {options.academic_years.map(item=><option key={item.id} value={String(item.id)}>{item.label}{item.is_current ? " · "+t("Aktual") : ""}</option>)}
       </select>
       <select value={filters.program_id} onChange={event=>{setSelectedGroupId(null);setShowHistory(false);setFilters(current=>({...current,program_id:event.target.value}));}} aria-label={t("Programi i studimit")}>
-        {options.programs.map(item=><option key={item.id} value={String(item.id)}>{item.name}</option>)}
+        {options.programs.map(item=><option key={item.id} value={String(item.id)}>{programLabel(item)}</option>)}
       </select>
       <select value={filters.study_year} onChange={event=>{setSelectedGroupId(null);setShowHistory(false);setFilters(current=>({...current,study_year:event.target.value}));}} aria-label={t("Viti i studimit")}>
         {Array.from({length:maxStudyYear},(_,index)=>index+1).map(value=><option key={value} value={String(value)}>{t("Viti")+" "+value}</option>)}
@@ -369,7 +377,7 @@ export default function StudentGroups({ token, language = "sq" }) {
             ? <div className="student-groups-list">
                 {filteredGroups.map(group=><button type="button" key={group.id} className={selectedGroupId===group.id ? "student-group-card active" : "student-group-card"} onClick={()=>{setSelectedGroupId(group.id);setShowHistory(false);}}>
                   <span className="student-group-card-icon"><Users size={17}/></span>
-                  <span className="student-group-card-copy"><strong>{group.name}</strong><small>{t("Viti")+" "+group.study_year+" · "+group.student_count+" "+t("studentë")}</small></span>
+                  <span className="student-group-card-copy"><strong>{group.name}</strong><small>{programLabel(options.programs.find(item=>String(item.id)===String(group.program_id)))+" · "+t("Viti")+" "+group.study_year+" · "+group.student_count+" "+t("studentë")}</small></span>
                   <span className={group.is_active ? "student-group-dot" : "student-group-dot is-archived"}/>
                 </button>)}
               </div>
@@ -387,7 +395,7 @@ export default function StudentGroups({ token, language = "sq" }) {
             <div>
               <span className="eyebrow">{selectedGroup.academic_year+" · "+t("Viti")+" "+selectedGroup.study_year}</span>
               <h3>{selectedGroup.name}</h3>
-              <p>{selectedGroup.program_name}</p>
+              <p>{programLabel(selectedGroupProgram) !== "—" ? programLabel(selectedGroupProgram) : selectedGroup.program_name}</p>
             </div>
             <div className="student-groups-detail-actions">
               <button type="button" className="secondary-action" onClick={()=>openEditGroup(selectedGroup)} disabled={loadingGroups}><Edit2 size={13}/>{t("Ndrysho")}</button>
@@ -426,7 +434,7 @@ export default function StudentGroups({ token, language = "sq" }) {
       <section className="enrollment-modal student-group-modal" role="dialog" aria-modal="true" aria-labelledby="student-group-modal-title">
         <div className="modal-heading"><div><span className="eyebrow">{t("ORGANIZIMI AKADEMIK")}</span><h2 id="student-group-modal-title">{editingGroup?t("Ndrysho grupin"):t("Krijo grup të ri")}</h2></div><button type="button" className="modal-close" aria-label={t("Mbyll")} onClick={()=>setShowGroupModal(false)} disabled={busy}><X size={17}/></button></div>
         <form onSubmit={saveGroup}>
-          {!editingGroup && <div className="student-group-modal-context"><span>{options.academic_years.find(item=>String(item.id)===filters.academic_year_id)?.label || "—"}</span><span>{selectedProgram?.name || "—"}</span><span>{t("Viti")+" "+filters.study_year}</span></div>}
+          {!editingGroup && <div className="student-group-modal-context"><span>{options.academic_years.find(item=>String(item.id)===filters.academic_year_id)?.label || "—"}</span><span>{programLabel(selectedProgram)}</span><span>{t("Viti")+" "+filters.study_year}</span></div>}
           <label>{t("Emri i grupit")}<input required maxLength="40" value={groupForm.name} onChange={event=>setGroupForm(current=>({...current,name:event.target.value}))} placeholder="p.sh. Grupi A"/></label>
           <label>{t("Kapaciteti maksimal (opsional)")}<input type="number" min="1" step="1" value={groupForm.capacity} onChange={event=>setGroupForm(current=>({...current,capacity:event.target.value}))} placeholder={t("Pa kufi të përcaktuar")}/></label>
           <p className="modal-hint">{t("Studentët transferohen pa humbur historikun e caktimeve të mëparshme.")}</p>

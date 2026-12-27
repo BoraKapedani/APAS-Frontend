@@ -291,6 +291,7 @@ export default function App() {
   const [navigationOpen, setNavigationOpen] = useState(false);
   const navigationTriggerRef = useRef(null);
   const navigationCloseRef = useRef(null);
+  const navigationDrawerRef = useRef(null);
   const [semesterFilter, setSemesterFilter] = useState("all");
   const [busy, setBusy] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
@@ -328,17 +329,41 @@ export default function App() {
     if (!navigationOpen) return undefined;
 
     const previousOverflow = document.body.style.overflow;
-    const closeOnEscape = event => {
-      if (event.key === "Escape") setNavigationOpen(false);
+    const handleDrawerKeys = event => {
+      if (event.key === "Escape") {
+        setNavigationOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = Array.from(
+        navigationDrawerRef.current?.querySelectorAll('a[href], button:not([disabled])') || []
+      ).filter(element => element.tabIndex >= 0);
+      if (!focusable.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const focusIsInsideDrawer = navigationDrawerRef.current?.contains(document.activeElement);
+
+      if (!focusIsInsideDrawer) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
     document.body.style.overflow = "hidden";
     navigationCloseRef.current?.focus();
-    window.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("keydown", handleDrawerKeys);
 
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("keydown", handleDrawerKeys);
       navigationTriggerRef.current?.focus();
     };
   }, [navigationOpen]);
@@ -1355,6 +1380,7 @@ export default function App() {
   return <div className="app-shell">
     <aside
       id="apas-navigation-drawer"
+      ref={navigationDrawerRef}
       className={navigationOpen ? "sidebar is-open" : "sidebar"}
       aria-hidden={!navigationOpen}
     >

@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AcademicPlanning from "./components/AcademicPlanning";
 import ActionIconButton from "./components/ActionIconButton";
 import { translate } from "./i18n";
 import {
   Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, CheckCircle2, FileText,
   CircleUserRound, Users, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Camera, Download,
-  Settings, Star, Target, TrendingUp, LockKeyhole, Mail, RefreshCw,
+  Settings, Menu, X, Star, Target, TrendingUp, LockKeyhole, Mail, RefreshCw,
   Palette, Globe2, Monitor, ShieldCheck, Plus, XCircle
 } from "lucide-react";
 import {
@@ -288,6 +288,9 @@ export default function App() {
   const [historicalEnrollmentFile, setHistoricalEnrollmentFile] = useState(null);
   const [historicalEnrollmentImportResult, setHistoricalEnrollmentImportResult] = useState(null);
   const [activePage, setActivePage] = useState(() => sessionStorage.getItem("apas_active_page") || "Dashboard");
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const navigationTriggerRef = useRef(null);
+  const navigationCloseRef = useRef(null);
   const [semesterFilter, setSemesterFilter] = useState("all");
   const [busy, setBusy] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
@@ -320,6 +323,25 @@ export default function App() {
     document.documentElement.lang = language === "en" ? "en" : "sq";
     localStorage.setItem("apas_language", language);
   }, [language]);
+
+  useEffect(() => {
+    if (!navigationOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = event => {
+      if (event.key === "Escape") setNavigationOpen(false);
+    };
+
+    document.body.style.overflow = "hidden";
+    navigationCloseRef.current?.focus();
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+      navigationTriggerRef.current?.focus();
+    };
+  }, [navigationOpen]);
 
   const refreshSessions = useCallback(async (activeToken = token) => {
     if (!activeToken) return;
@@ -1331,18 +1353,56 @@ export default function App() {
   const securityRevocations = securityEvents.filter(item => item.event_type === "session_revoked").length;
 
   return <div className="app-shell">
-    <aside className="sidebar">
-      <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
+    <aside
+      id="apas-navigation-drawer"
+      className={navigationOpen ? "sidebar is-open" : "sidebar"}
+      aria-hidden={!navigationOpen}
+    >
+      <div className="sidebar-brand-row">
+        <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
+        <button
+          ref={navigationCloseRef}
+          type="button"
+          className="sidebar-close"
+          onClick={() => setNavigationOpen(false)}
+          aria-label={t("Mbyll menunë")}
+          tabIndex={navigationOpen ? 0 : -1}
+        ><X size={19}/></button>
+      </div>
       <div className="nav-caption">{t("MENUJA")}</div>
-      <nav>{(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" onClick={e=>{e.preventDefault(); setActivePage(label);}}><Icon size={18}/><span>{t(label)}</span></a>)}</nav>
+      <nav aria-label={t("Navigimi kryesor")}>
+        {(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" tabIndex={navigationOpen ? 0 : -1} aria-current={activePage===label ? "page" : undefined} onClick={event=>{event.preventDefault();setActivePage(label);setNavigationOpen(false);}}><Icon size={18}/><span>{t(label)}</span></a>)}
+      </nav>
       <div className="sidebar-bottom">
-        <button type="button" className={activePage==="Cilësimet"?"nav-item active":"nav-item"} onClick={()=>setActivePage("Cilësimet")}><Settings size={18}/><span>{t("Cilësimet")}</span></button>
-        <button className="nav-item sidebar-logout" onClick={logout}><LogOut size={18}/>{t("Dil")}</button>
+        <button type="button" className={activePage==="Cilësimet"?"nav-item active":"nav-item"} onClick={()=>{setActivePage("Cilësimet");setNavigationOpen(false);}} tabIndex={navigationOpen ? 0 : -1}><Settings size={18}/><span>{t("Cilësimet")}</span></button>
+        <button type="button" className="nav-item sidebar-logout" onClick={()=>{setNavigationOpen(false);logout();}} tabIndex={navigationOpen ? 0 : -1}><LogOut size={18}/><span>{t("Dil")}</span></button>
         <div className="sidebar-user"><div className="avatar">{initials}</div><div><strong>{fullName}</strong><small>{user?.role || "Student"}</small></div></div>
       </div>
     </aside>
+    <button
+      type="button"
+      className={navigationOpen ? "sidebar-backdrop is-visible" : "sidebar-backdrop"}
+      aria-label={t("Mbyll menunë")}
+      aria-hidden={!navigationOpen}
+      tabIndex={navigationOpen ? 0 : -1}
+      onClick={() => setNavigationOpen(false)}
+    />
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? "Paneli i departamentit" : "Paneli akademik")}</strong></div><div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div></header>
+      <header className="topbar">
+        <div className="topbar-title-group">
+          <button
+            ref={navigationTriggerRef}
+            type="button"
+            className="menu-toggle"
+            aria-label={navigationOpen ? t("Mbyll menunë") : t("Hap menunë")}
+            aria-expanded={navigationOpen}
+            aria-controls="apas-navigation-drawer"
+            onClick={() => setNavigationOpen(open => !open)}
+          >{navigationOpen ? <X size={20}/> : <Menu size={20}/>}</button>
+          <div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? "Paneli i departamentit" : "Paneli akademik")}</strong></div>
+        </div>
+        <div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div>
+      </header>
       {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë", "Profili Im"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? t("Menaxhimi i regjistrimeve akademike të studentëve.") : isDirector ? t("Treguesit e performancës akademike për departamentin tënd.") : isProfessor ? t("Lëndët e caktuara dhe vlerësimi i studentëve.") : activePage==="Notat e Mia"?t("Të gjitha lëndët e regjistruara dhe rezultatet e tyre."):activePage==="Profili Im"?t("Të dhënat personale dhe programi yt i studimit."):activePage==="Analiza Akademike"?t("Analizë e notave, krediteve dhe ecurisë sipas semestrave."):activePage==="Caktimet"?t("Menaxhimi i caktimeve pedagog–lëndë–semesër."):activePage==="Orari Mësimor"?t("Orari javor i leksioneve, seminareve dhe laboratorëve."):activePage==="Provimet"?t("Kalendari i provimeve dhe afatet e vlerësimit."):activePage==="Njoftimet"?t("Njoftimet akademike për lëndët dhe periudhën tënde."):"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>{t("Provo përsëri")}</button></div>}
       {["Caktimet", "Orari Mësimor", "Provimet"].includes(activePage) && <AcademicPlanning

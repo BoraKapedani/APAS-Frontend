@@ -1385,7 +1385,11 @@ export default function App() {
       aria-hidden={!navigationOpen}
     >
       <div className="sidebar-brand-row">
-        <div className="brand"><div className="brand-logo"><GraduationCap size={27}/></div><div><strong>APAS</strong><small>Academic Performance<br/>Analytics System</small></div></div>
+        <div className="brand">
+          <div className="brand-logo"><GraduationCap size={27}/></div>
+          <div><strong>APAS</strong><small>ACADEMIC PERFORMANCE<br/>ANALYTICS SYSTEM</small></div>
+        </div>
+        <span className="sidebar-brand-tag">ACADEMIC PORTAL</span>
         <button
           ref={navigationCloseRef}
           type="button"
@@ -1395,14 +1399,27 @@ export default function App() {
           tabIndex={navigationOpen ? 0 : -1}
         ><X size={19}/></button>
       </div>
-      <div className="nav-caption">{t("MENUJA")}</div>
+      <div className="sidebar-context-card">
+        <div className="sidebar-context-icon"><ShieldCheck size={17}/></div>
+        <div>
+          <span>{t("HAPËSIRA JOTE")}</span>
+          <strong>{isAdmin ? t("Administrimi i sistemit") : isProfessor ? t("Hapësira pedagogjike") : isDirector ? t("Drejtimi akademik") : t("Portali studentor")}</strong>
+        </div>
+        <span className="sidebar-context-status" aria-label={t("Aktiv")}/>
+      </div>
+      <div className="nav-caption"><span>{t("NAVIGIMI")}</span><small>{t("MODULI AKTUAL")}</small></div>
       <nav aria-label={t("Navigimi kryesor")}>
-        {(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" tabIndex={navigationOpen ? 0 : -1} aria-current={activePage===label ? "page" : undefined} onClick={event=>{event.preventDefault();setActivePage(label);setNavigationOpen(false);}}><Icon size={18}/><span>{t(label)}</span></a>)}
+        {(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" tabIndex={navigationOpen ? 0 : -1} aria-current={activePage===label ? "page" : undefined} onClick={event=>{event.preventDefault();setActivePage(label);setNavigationOpen(false);}}><span className="nav-icon-wrap"><Icon size={17}/></span><span className="nav-label">{t(label)}</span><span className="nav-item-indicator" aria-hidden="true"/></a>)}
       </nav>
       <div className="sidebar-bottom">
-        <button type="button" className={activePage==="Cilësimet"?"nav-item active":"nav-item"} onClick={()=>{setActivePage("Cilësimet");setNavigationOpen(false);}} tabIndex={navigationOpen ? 0 : -1}><Settings size={18}/><span>{t("Cilësimet")}</span></button>
-        <button type="button" className="nav-item sidebar-logout" onClick={()=>{setNavigationOpen(false);logout();}} tabIndex={navigationOpen ? 0 : -1}><LogOut size={18}/><span>{t("Dil")}</span></button>
-        <div className="sidebar-user"><div className="avatar">{initials}</div><div><strong>{fullName}</strong><small>{user?.role || "Student"}</small></div></div>
+        <div className="sidebar-bottom-caption">{t("LLOGARIA")}</div>
+        <div className="sidebar-user">
+          <div className="avatar">{initials}</div>
+          <div className="sidebar-user-copy"><strong>{fullName}</strong><small>{t(user?.role || "Student")}</small></div>
+          <span className="sidebar-user-status" aria-label={t("Aktiv")}/>
+        </div>
+        <button type="button" className={activePage==="Cilësimet"?"nav-item active":"nav-item"} onClick={()=>{setActivePage("Cilësimet");setNavigationOpen(false);}} tabIndex={navigationOpen ? 0 : -1}><span className="nav-icon-wrap"><Settings size={17}/></span><span className="nav-label">{t("Cilësimet")}</span><span className="nav-item-indicator" aria-hidden="true"/></button>
+        <button type="button" className="nav-item sidebar-logout" onClick={()=>{setNavigationOpen(false);logout();}} tabIndex={navigationOpen ? 0 : -1}><span className="nav-icon-wrap"><LogOut size={17}/></span><span className="nav-label">{t("Dil")}</span></button>
       </div>
     </aside>
     <button

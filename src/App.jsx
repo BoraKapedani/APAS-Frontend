@@ -4,7 +4,7 @@ import ActionIconButton from "./components/ActionIconButton";
 import { translate } from "./i18n";
 import {
   Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, CheckCircle2, FileText,
-  CircleUserRound, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Camera, Download,
+  CircleUserRound, Users, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Camera, Download,
   Settings, Star, Target, TrendingUp, LockKeyhole, Mail, RefreshCw,
   Palette, Globe2, Monitor, ShieldCheck
 } from "lucide-react";

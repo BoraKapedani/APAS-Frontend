@@ -583,6 +583,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
               <tr>
                 <th>{t("Pedagogu")}</th>
                 <th>{t("Lënda")}</th>
+                <th>{t("Grupi")}</th>
                 <th>{t("Semestri")}</th>
                 <th>{t("Viti akademik")}</th>
                 <th>{t("Veprime")}</th>
@@ -592,6 +593,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
               {filteredAssignments.map(item => <tr key={item.id}>
                 <td><b>{item.professor_name}</b></td>
                 <td><b>{item.course_code}</b><small>{item.course_name}</small></td>
+                <td>{item.group_name || t("Të gjitha grupet")}</td>
                 <td>{t("Semestri")} {item.semester_number}</td>
                 <td>{item.academic_year}</td>
                 <td>
@@ -610,7 +612,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
                 </td>
               </tr>)}
               {!filteredAssignments.length && <tr>
-                <td colSpan="5" className="empty-cell">
+                <td colSpan="6" className="empty-cell">
                   {assignments.length
                     ? t("Nuk u gjetën caktime sipas kërkimit.")
                     : t("Nuk ka ende caktime pedagogësh.")}
@@ -643,7 +645,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
           <form className="planning-form assignment-modal-form" onSubmit={createAssignment}>
             <Field label={t("Pedagogu")}>
               <select required value={assignmentForm.professor_id} onChange={event => setAssignmentForm({
-                professor_id: event.target.value, course_id: "", semester_id: ""
+                professor_id: event.target.value, course_id: "", semester_id: "", group_id: ""
               })}>
                 <option value="">{options.professors.length ? t("Zgjidh pedagogun") : t("Nuk u gjet pedagog aktiv")}</option>
                 {options.professors.map(item => <option key={item.id} value={item.id}>{item.full_name}</option>)}
@@ -651,7 +653,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             </Field>
             <Field label={t("Lënda")}>
               <select required value={assignmentForm.course_id} onChange={event => setAssignmentForm(value => ({
-                ...value, course_id: event.target.value, semester_id: ""
+                ...value, course_id: event.target.value, semester_id: "", group_id: ""
               }))}>
                 <option value="">{t("Zgjidh lëndën")}</option>
                 {courseOptions.map(item => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}
@@ -659,11 +661,21 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             </Field>
             <Field label={t("Semestri")}>
               <select required value={assignmentForm.semester_id} onChange={event => setAssignmentForm(value => ({
-                ...value, semester_id: event.target.value
+                ...value, semester_id: event.target.value, group_id: ""
               }))}>
                 <option value="">{t("Zgjidh semestrin")}</option>
                 {semesterOptions.map(item => <option key={item.id} value={item.id}>
                   {item.academic_year} · Semestri {item.number}{item.is_current ? " · Aktual" : ""}
+                </option>)}
+              </select>
+            </Field>
+            <Field label={t("Grupi studentor (opsional)")}>
+              <select value={assignmentForm.group_id} onChange={event => setAssignmentForm(value => ({
+                ...value, group_id: event.target.value
+              }))} disabled={!assignmentForm.course_id || !assignmentForm.semester_id}>
+                <option value="">{t("Pa grup – caktim i përgjithshëm")}</option>
+                {assignmentGroupOptions.map(item=><option key={item.id} value={item.id}>
+                  {item.name} · {t("Viti")} {item.study_year}
                 </option>)}
               </select>
             </Field>
@@ -700,7 +712,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             <Field label={t("Lënda dhe pedagogu")}>
               <select required disabled={Boolean(editingScheduleId)} value={scheduleForm.assignment_id} onChange={event=>setScheduleForm(value=>({ ...value, assignment_id:event.target.value }))}>
                 <option value="">{assignments.length ? t("Zgjidh caktimin") : t("Nuk ka caktime. Krijo fillimisht te Caktimet.")}</option>
-                {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.academic_year}/S{item.semester_number}</option>)}
+                {assignmentForSelect.map(item=><option key={item.id} value={item.id}>{item.course_code} · {item.course_name} — {item.professor_name} · {item.group_name || t("Të gjitha grupet")} · {item.academic_year}/S{item.semester_number}</option>)}
               </select>
             </Field>
             <Field label={t("Dita")}>
@@ -759,13 +771,18 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             <option value="all">{t("Të gjitha ditët")}</option>
             {DAYS.map(([value,label])=><option key={value} value={String(value)}>{t(label)}</option>)}
           </select>
+          <select value={scheduleGroupFilter} onChange={event=>setScheduleGroupFilter(event.target.value)} aria-label={t("Filtro sipas grupit")}>
+            <option value="all">{t("Të gjitha grupet")}</option>
+            {scheduleGroupOptions.map(item=><option key={item.id} value={String(item.id)}>{item.name}</option>)}
+            {schedule.some(item=>item.group_id == null) && <option value="">{t("Pa grup")}</option>}
+          </select>
         </div>
         <div className="table-scroll planning-schedule-table-wrap">
           <table className="admin-enrollment-table planning-schedule-table">
             <thead>
               <tr>
                 <th>{t("Dita")}</th><th>{t("Ora")}</th><th>{t("Lënda")}</th>
-                <th>{t("Pedagogu")}</th><th>{t("Ambienti")}</th><th>{t("Aktiviteti")}</th>
+                <th>{t("Pedagogu")}</th><th>{t("Grupi")}</th><th>{t("Ambienti")}</th><th>{t("Aktiviteti")}</th>
                 <th>{t("Periudha akademike")}</th>{canManage && <th>{t("Veprime")}</th>}
               </tr>
             </thead>
@@ -775,6 +792,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
                 <td><span className="planning-time-label"><Clock3 size={14}/>{formatTime(item.start_time)}–{formatTime(item.end_time)}</span></td>
                 <td><div className="planning-course-cell"><span>{item.course_code}</span><strong>{item.course_name}</strong></div></td>
                 <td>{item.professor_name}</td>
+                <td>{item.group_name || t("Të gjitha grupet")}</td>
                 <td><span className="planning-room-label"><MapPin size={14}/>{item.room}</span></td>
                 <td><span className={"planning-type-pill " + String(item.session_type || "").toLowerCase()}>{t(SESSION_TYPES.find(([value])=>value===item.session_type)?.[1] || item.session_type)}</span></td>
                 <td><span className="planning-period-label">{item.academic_year}</span><small className="planning-period-detail">{t("Semestri")} {item.semester_number}</small></td>
@@ -784,7 +802,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
                 </div></td>}
               </tr>)}
               {!filteredSchedule.length && <tr>
-                <td colSpan={canManage ? 8 : 7} className="empty-cell">
+                <td colSpan={canManage ? 9 : 8} className="empty-cell">
                   {schedule.length
                     ? t("Nuk u gjetën seanca sipas filtrave.")
                     : isStudent
@@ -799,7 +817,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
         </div>
         <p className="admin-table-note">
           {canManage
-            ? t("Orari lidhet me caktimin pedagog–lëndë–semesër. Ndryshimet përditësohen në listën e orarit.")
+            ? t("Orari lidhet me caktimin pedagog–lëndë–semesër dhe grupin e zgjedhur. Ndryshimet përditësohen në listën e orarit.")
             : t("Shfaqen vetëm seancat për lëndët përkatëse të rolit tënd.")}
         </p>
       </section>
@@ -894,7 +912,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             <thead>
               <tr>
                 <th>{t("Data")}</th><th>{t("Ora")}</th><th>{t("Lënda")}</th>
-                <th>{t("Pedagogu")}</th><th>{t("Salla")}</th><th>{t("Lloji")}</th>
+                <th>{t("Pedagogu")}</th><th>{t("Grupi")}</th><th>{t("Salla")}</th><th>{t("Lloji")}</th>
                 <th>{t("Statusi")}</th>{(canManage || isProfessor) && <th>{t("Veprime")}</th>}
               </tr>
             </thead>
@@ -904,6 +922,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
                 <td><span className="planning-time-label"><Clock3 size={14}/>{formatTime(item.start_time)}–{formatTime(item.end_time)}</span></td>
                 <td><div className="planning-course-cell"><span>{item.course_code}</span><strong>{item.course_name}</strong></div></td>
                 <td>{item.professor_name}</td>
+                <td>{item.group_name || t("Të gjitha grupet")}</td>
                 <td><span className="planning-room-label"><MapPin size={14}/>{item.room}</span></td>
                 <td>{t(EXAM_TYPES.find(([value])=>value===item.exam_type)?.[1] || item.exam_type)}</td>
                 <td><span className={"status-pill " + (item.status==="PUBLISHED" ? "passed" : item.status==="CANCELLED" ? "failed" : "pending")}>
@@ -918,7 +937,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
                 </td>}
               </tr>)}
               {!filteredExams.length && <tr>
-                <td colSpan={(canManage || isProfessor) ? 8 : 7} className="empty-cell">
+                <td colSpan={(canManage || isProfessor) ? 9 : 8} className="empty-cell">
                   {exams.length
                     ? t("Nuk u gjetën provime sipas filtrave.")
                     : isStudent

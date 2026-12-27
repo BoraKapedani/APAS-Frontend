@@ -396,6 +396,7 @@ export default function App() {
     setDirectorDashboard(null);
     setAnnouncements([]);
     setAnnouncementCourses([]);
+    setAnnouncementModalOpen(false);
     setAnnouncementForm({ title: "", body: "", course_id: "", priority: "NORMAL" });
     setAnnouncementError("");
     setAnnouncementMessage("");
@@ -1984,12 +1985,12 @@ export default function App() {
         {(isProfessor || isAdmin || isDirector) && announcementModalOpen && <div className="modal-backdrop announcement-modal-backdrop" role="presentation" onClick={event => {
           if (event.target === event.currentTarget && !announcementBusy) setAnnouncementModalOpen(false);
         }}>
-          <form className="enrollment-modal announcement-compose announcement-compose-modal" onSubmit={publishAnnouncement}>
+          <form className="enrollment-modal announcement-compose announcement-compose-modal" role="dialog" aria-modal="true" aria-labelledby="announcement-modal-title" onSubmit={publishAnnouncement}>
           <div className="announcement-compose-heading">
             <span className="announcement-compose-icon"><Bell size={19}/></span>
             <div>
               <span className="eyebrow">{t("KOMUNIKIM I RI")}</span>
-              <h3>{t("Krijo njoftim")}</h3>
+              <h3 id="announcement-modal-title">{t("Krijo njoftim")}</h3>
               <p>{isProfessor
                 ? t("Njoftimi do t'u shfaqet studentëve të regjistruar në lëndën e zgjedhur.")
                 : t("Shkruaj një njoftim të përgjithshëm ose cakto një lëndë për audiencën përkatëse.")}</p>

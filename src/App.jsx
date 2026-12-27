@@ -2308,6 +2308,7 @@ export default function App() {
                         <th>{t("Viti akademik")}</th>
                         <th>{t("Programi i studimit")}</th>
                         <th>{t("Viti i studimit")}</th>
+                        <th>{t("Grupi")}</th>
                         <th>{t("Statusi")}</th>
                       </tr></thead>
                       <tbody>
@@ -2325,6 +2326,7 @@ export default function App() {
                             <td><strong>{item.academic_year}</strong>{item.is_current ? <small> · {t("Viti aktual")}</small> : null}</td>
                             <td>{item.program_name || "—"}</td>
                             <td>{item.study_year}</td>
+                            <td>{item.group_name || "—"}</td>
                             <td><span className={"status-pill " + statusTone}>{statusLabel}</span></td>
                           </tr>;
                         })}

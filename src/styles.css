@@ -5149,3 +5149,325 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 :root[data-theme="light"] .exam-row-actions .row-action-button.danger:hover:not(:disabled){
   background:#FFE6E9;border-color:#E9B9C0;color:#A63C4B;
 }
+
+
+/* Security monitoring — unified APAS administrative workspace */
+.security-monitoring-page{
+  display:grid;
+  gap:18px;
+  margin:4px 0 26px;
+}
+.security-monitoring-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:0 2px 3px;
+}
+.security-monitoring-toolbar .eyebrow{
+  display:block;
+  margin-bottom:8px;
+  color:#7EA9E8;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.45px;
+}
+.security-monitoring-toolbar h2{
+  margin:0 0 8px;
+  color:#F1F5FB;
+  font-size:clamp(26px,2.2vw,32px);
+  font-weight:800;
+  letter-spacing:-1px;
+  line-height:1.15;
+}
+.security-monitoring-toolbar p{
+  max-width:760px;
+  margin:0;
+  color:#91A3BA;
+  font-size:12px;
+  line-height:1.65;
+}
+.security-monitoring-toolbar>.secondary-action{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:40px;
+  padding:9px 14px;
+  border:1px solid #304764;
+  border-radius:9px;
+  background:#142238;
+  color:#C7D6E8;
+  font-size:10px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.security-monitoring-toolbar>.secondary-action:hover:not(:disabled){
+  border-color:#4777B7;
+  background:#1A2E4A;
+}
+.security-monitoring-metrics{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+}
+.security-feedback{margin:0}
+.admin-enrollments-panel.security-monitoring-panel{
+  padding:24px;
+  border:1px solid #263750;
+  border-radius:16px;
+  background:linear-gradient(145deg,#121E31 0%,#101B2D 100%);
+  box-shadow:0 14px 34px #050B1626;
+}
+.security-monitoring-panel .security-monitoring-panel-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding-bottom:16px;
+  border-bottom:1px solid #263750;
+  margin-bottom:16px;
+}
+.security-monitoring-panel .security-monitoring-panel-heading h2{
+  margin:0 0 5px;
+  color:#E6EDF7;
+  font-size:16px;
+  font-weight:750;
+  letter-spacing:-.25px;
+}
+.security-monitoring-panel .security-monitoring-panel-heading p{
+  margin:0;
+  color:#91A3BA;
+  font-size:11px;
+  line-height:1.55;
+}
+.security-event-count{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:64px;
+  padding:7px 10px;
+  border:1px solid #30445F;
+  border-radius:8px;
+  background:#17263C;
+  color:#B9C9DC;
+  font-size:10px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.security-monitoring-panel .security-monitoring-filters{
+  display:grid;
+  grid-template-columns:minmax(240px,1.55fr) minmax(180px,1fr) minmax(160px,.85fr);
+  gap:10px;
+  margin:0 0 15px;
+}
+.security-monitoring-panel .security-monitoring-filters input,
+.security-monitoring-panel .security-monitoring-filters select{
+  width:100%;
+  min-width:0;
+  height:40px;
+  border:1px solid #30445F;
+  border-radius:9px;
+  background:#0E192A;
+  color:#DCE7F5;
+  font-family:Manrope,sans-serif;
+  font-size:10px;
+}
+.security-monitoring-panel .security-monitoring-filters input::placeholder{color:#71849D}
+.security-monitoring-panel .security-monitoring-filters input:focus,
+.security-monitoring-panel .security-monitoring-filters select:focus{
+  border-color:#3B82F6;
+  box-shadow:0 0 0 3px #3B82F622;
+  outline:none;
+}
+.security-clear-filters{
+  grid-column:1/-1;
+  justify-self:start;
+  min-height:32px;
+  padding:6px 10px;
+  border:1px solid #34516F;
+  border-radius:8px;
+  background:#172A42;
+  color:#B9D7FA;
+  font-size:9px;
+  font-weight:750;
+}
+.security-clear-filters:hover{
+  border-color:#4D8DD8;
+  background:#203B5D;
+}
+.security-monitoring-panel .security-event-table-wrap{
+  margin-top:0;
+  border:1px solid #263750;
+  border-radius:11px;
+  background:#0E192A;
+}
+.security-monitoring-panel .security-event-table{
+  min-width:1160px;
+  border-collapse:separate;
+  border-spacing:0;
+}
+.security-monitoring-panel .security-event-table th{
+  padding:13px 11px;
+  border-bottom:1px solid #30445F;
+  background:#17263C;
+  color:#AFC2DA;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.45px;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.security-monitoring-panel .security-event-table td{
+  padding:12px 11px;
+  border-bottom:1px solid #22344B;
+  background:transparent;
+  color:#B9C9DC;
+  font-size:10px;
+  vertical-align:middle;
+}
+.security-monitoring-panel .security-event-table tbody tr:last-child td{border-bottom:0}
+.security-monitoring-panel .security-event-table tbody tr:hover td{background:#172840}
+.security-monitoring-panel .security-event-table td strong{
+  color:#E6EDF7;
+  font-size:10px;
+  font-weight:700;
+}
+.security-monitoring-panel .security-event-table td small{
+  color:#8195AF;
+  font-size:9px;
+}
+.security-event-date,.security-event-ip{
+  color:#B9C9DC;
+  font-size:9px;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.security-event-type{
+  padding:5px 8px;
+  border:1px solid #34516F;
+  border-radius:7px;
+  background:#172A42;
+  color:#9CC8FF;
+  font-size:9px;
+  font-weight:750;
+}
+.security-event-type.is-failed{
+  border-color:#65404B;
+  background:#30232E;
+  color:#F0A0AA;
+}
+.security-event-result{
+  padding:5px 9px;
+  border:1px solid transparent;
+  font-size:9px;
+}
+.security-event-result.success{
+  border-color:#285B4B;
+  background:#12352F;
+  color:#79D6B0;
+}
+.security-event-result.failed{
+  border-color:#67404A;
+  background:#38232D;
+  color:#F0A0AA;
+}
+.security-event-agent,.security-event-details{
+  display:block;
+  max-width:230px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#91A3BA;
+  font-size:9px;
+}
+.security-monitoring-note{
+  margin:14px 0 0;
+  padding:11px 13px;
+  border:1px solid #293E58;
+  border-left:3px solid #3B82F6;
+  border-radius:9px;
+  background:#101D30;
+  color:#91A3BA;
+  font-size:10px;
+  line-height:1.65;
+}
+:root[data-theme="light"] .security-monitoring-toolbar h2{color:#203B5B}
+:root[data-theme="light"] .security-monitoring-toolbar p{color:#6D7F95}
+:root[data-theme="light"] .security-monitoring-toolbar .eyebrow{color:#3976B6}
+:root[data-theme="light"] .security-monitoring-toolbar>.secondary-action{
+  border-color:#D7E1EC;background:#FFFFFF;color:#4F6681;
+}
+:root[data-theme="light"] .admin-enrollments-panel.security-monitoring-panel{
+  border-color:#DCE5EF;
+  background:linear-gradient(145deg,#FFFFFF,#F7FAFE);
+  box-shadow:0 8px 24px #24456A0A;
+}
+:root[data-theme="light"] .security-monitoring-panel .security-monitoring-panel-heading{
+  border-color:#DFE7F0;
+}
+:root[data-theme="light"] .security-monitoring-panel .security-monitoring-panel-heading h2{color:#203B5B}
+:root[data-theme="light"] .security-monitoring-panel .security-monitoring-panel-heading p{color:#71839A}
+:root[data-theme="light"] .security-event-count{
+  border-color:#DCE5EF;background:#F2F6FB;color:#60758F;
+}
+:root[data-theme="light"] .security-monitoring-panel .security-monitoring-filters input,
+:root[data-theme="light"] .security-monitoring-panel .security-monitoring-filters select{
+  border-color:#D6E0EC;background:#FFFFFF;color:#243E5C;
+}
+:root[data-theme="light"] .security-monitoring-panel .security-monitoring-filters input::placeholder{color:#8292A6}
+:root[data-theme="light"] .security-clear-filters{
+  border-color:#D5E1EE;background:#EDF4FC;color:#315E90;
+}
+:root[data-theme="light"] .security-monitoring-panel .security-event-table-wrap{
+  border-color:#DFE7F0;background:#FFFFFF;
+}
+:root[data-theme="light"] .security-monitoring-panel .security-event-table th{
+  border-color:#DFE7F0;background:#EFF4FA;color:#5E748F;
+}
+:root[data-theme="light"] .security-monitoring-panel .security-event-table td{
+  border-color:#E6EDF4;color:#516780;
+}
+:root[data-theme="light"] .security-monitoring-panel .security-event-table tbody tr:hover td{background:#F3F7FC}
+:root[data-theme="light"] .security-monitoring-panel .security-event-table td strong{color:#263F5E}
+:root[data-theme="light"] .security-monitoring-panel .security-event-table td small{color:#8292A6}
+:root[data-theme="light"] .security-event-date,
+:root[data-theme="light"] .security-event-ip{color:#516780}
+:root[data-theme="light"] .security-event-type{
+  border-color:#D5E1EE;background:#F2F6FB;color:#315E90;
+}
+:root[data-theme="light"] .security-event-type.is-failed{
+  border-color:#F0D2D6;background:#FFF1F2;color:#B34E59;
+}
+:root[data-theme="light"] .security-event-result.success{border-color:#C7E9D5;background:#E8F7EF;color:#247A58}
+:root[data-theme="light"] .security-event-result.failed{border-color:#F3D0D4;background:#FFF0F1;color:#B34E59}
+:root[data-theme="light"] .security-event-agent,
+:root[data-theme="light"] .security-event-details{color:#71839A}
+:root[data-theme="light"] .security-monitoring-note{
+  border-color:#DCE6F0;border-left-color:#3478D4;background:#F0F5FB;color:#60758F;
+}
+@media(max-width:1050px){
+  .security-monitoring-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .security-monitoring-panel .security-monitoring-filters{
+    grid-template-columns:minmax(0,1fr) minmax(160px,.8fr);
+  }
+  .security-monitoring-panel .security-monitoring-filters input{grid-column:1/-1}
+}
+@media(max-width:760px){
+  .security-monitoring-toolbar{align-items:stretch;flex-direction:column;gap:12px}
+  .security-monitoring-toolbar>.secondary-action{align-self:flex-start}
+  .security-monitoring-metrics{gap:9px}
+  .admin-enrollments-panel.security-monitoring-panel{padding:17px}
+  .security-monitoring-panel .security-monitoring-panel-heading{align-items:flex-start}
+  .security-monitoring-panel .security-monitoring-filters{grid-template-columns:minmax(0,1fr)}
+  .security-monitoring-panel .security-monitoring-filters input{grid-column:auto}
+  .security-clear-filters{grid-column:auto}
+}
+@media(max-width:480px){
+  .security-monitoring-metrics{grid-template-columns:minmax(0,1fr)}
+  .security-monitoring-toolbar h2{font-size:23px}
+  .admin-enrollments-panel.security-monitoring-panel{padding:13px;border-radius:12px}
+  .security-monitoring-panel .security-monitoring-panel-heading h2{font-size:14px}
+  .security-monitoring-panel .security-monitoring-panel-heading{flex-direction:column;align-items:flex-start}
+}

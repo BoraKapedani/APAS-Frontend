@@ -80,7 +80,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
   const canManage = role === "Administrator" || role === "AcademicDirector";
   const canCreateExam = canManage || isProfessor;
 
-  const [options, setOptions] = useState({ professors: [], courses: [], semesters: [] });
+  const [options, setOptions] = useState({ professors: [], courses: [], semesters: [], groups: [] });
   const [assignments, setAssignments] = useState([]);
   const [schedule, setSchedule] = useState([]);
   const [exams, setExams] = useState([]);
@@ -90,7 +90,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
   const [message, setMessage] = useState("");
 
   const [assignmentForm, setAssignmentForm] = useState({
-    professor_id: "", course_id: "", semester_id: ""
+    professor_id: "", course_id: "", semester_id: "", group_id: ""
   });
   const [assignmentModalOpen, setAssignmentModalOpen] = useState(false);
   const [assignmentSearch, setAssignmentSearch] = useState("");
@@ -102,6 +102,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
   const [scheduleSearch, setScheduleSearch] = useState("");
   const [scheduleDayFilter, setScheduleDayFilter] = useState("all");
+  const [scheduleGroupFilter, setScheduleGroupFilter] = useState("all");
   const [examForm, setExamForm] = useState({
     assignment_id: "", exam_type: "FINAL", exam_date: todayISO(),
     start_time: "09:00", end_time: "11:00", room: "", notes: ""
@@ -161,10 +162,10 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
 
       if (canManage) {
         if (resultMap.options?.error) {
-          setOptions({ professors: [], courses: [], semesters: [] });
+          setOptions({ professors: [], courses: [], semesters: [], groups: [] });
           errors.push("Lista e pedagogëve/lëndëve: " + resultMap.options.error);
         } else {
-          setOptions(resultMap.options?.data || { professors: [], courses: [], semesters: [] });
+          setOptions(resultMap.options?.data || { professors: [], courses: [], semesters: [], groups: [] });
         }
       }
 
@@ -195,6 +196,28 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
       : options.semesters;
   }, [options, assignmentForm.course_id]);
 
+  const assignmentGroupOptions = useMemo(() => {
+    const course = options.courses.find(item => String(item.id) === assignmentForm.course_id);
+    const semester = options.semesters.find(item => String(item.id) === assignmentForm.semester_id);
+    if (!course || !semester) return [];
+    return (options.groups || []).filter(group =>
+      Number(group.program_id) === Number(course.program_id) &&
+      Number(group.academic_year_id) === Number(semester.academic_year_id) &&
+      group.is_active !== false
+    );
+  }, [options, assignmentForm.course_id, assignmentForm.semester_id]);
+
+  const scheduleGroupOptions = useMemo(() => {
+    const distinct = new Map();
+    schedule.forEach(item => {
+      if (item.group_id != null) distinct.set(String(item.group_id), {
+        id: item.group_id,
+        name: item.group_name || ("Grupi " + item.group_id)
+      });
+    });
+    return [...distinct.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }, [schedule]);
+
   async function submit(path, payload, successText) {
     setBusy(true);
     setError("");
@@ -221,10 +244,11 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
     const ok = await submit("/planning/assignments", {
       professor_id: Number(assignmentForm.professor_id),
       course_id: Number(assignmentForm.course_id),
-      semester_id: Number(assignmentForm.semester_id)
+      semester_id: Number(assignmentForm.semester_id),
+      group_id: assignmentForm.group_id ? Number(assignmentForm.group_id) : null
     }, t("Caktimi i pedagogut u ruajt me sukses."));
     if (ok) {
-      setAssignmentForm({ professor_id: "", course_id: "", semester_id: "" });
+      setAssignmentForm({ professor_id: "", course_id: "", semester_id: "", group_id: "" });
       setAssignmentModalOpen(false);
     }
   }
@@ -415,6 +439,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
     if (!query) return assignments;
     return assignments.filter(item => [
       item.professor_name,
+      item.group_name,
       item.course_code,
       item.course_name,
       item.semester_number,
@@ -433,14 +458,16 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
     return schedule.filter(item => {
       const matchesDay = scheduleDayFilter === "all"
         || String(item.day_of_week) === scheduleDayFilter;
+      const matchesGroup = scheduleGroupFilter === "all"
+        || String(item.group_id ?? "") === scheduleGroupFilter;
       const searchable = [
-        item.course_code, item.course_name, item.professor_name, item.room,
+        item.course_code, item.course_name, item.professor_name, item.room, item.group_name,
         item.academic_year, item.semester_number, item.session_type,
         DAYS.find(([value]) => value === item.day_of_week)?.[1]
       ].join(" ").toLocaleLowerCase();
-      return matchesDay && (!query || searchable.includes(query));
+      return matchesDay && matchesGroup && (!query || searchable.includes(query));
     });
-  }, [schedule, scheduleSearch, scheduleDayFilter]);
+  }, [schedule, scheduleSearch, scheduleDayFilter, scheduleGroupFilter]);
 
   const examStats = useMemo(() => ({
     total: exams.length,
@@ -453,7 +480,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
     return exams.filter(item => {
       const matchesStatus = examStatusFilter === "all" || item.status === examStatusFilter;
       const searchable = [
-        item.course_code, item.course_name, item.professor_name, item.room,
+        item.course_code, item.course_name, item.professor_name, item.room, item.group_name,
         item.exam_date, item.academic_year, item.semester_number,
         EXAM_TYPES.find(([value]) => value === item.exam_type)?.[1], item.status
       ].join(" ").toLocaleLowerCase();
@@ -527,7 +554,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
               <RefreshCw size={14}/> {t("Rifresko")}
             </button>
             <button type="button" className="primary-action" onClick={() => {
-              setAssignmentForm({ professor_id: "", course_id: "", semester_id: "" });
+              setAssignmentForm({ professor_id: "", course_id: "", semester_id: "", group_id: "" });
               setError("");
               setMessage("");
               setAssignmentModalOpen(true);

@@ -457,7 +457,7 @@ export default function StudentGroups({ token, language = "sq" }) {
             </table>
           </div>}
           {selectedGroup.is_active && Number(selectedGroup.student_count||0)===0 && <div className="student-group-archive-row"><button type="button" className="secondary-action student-group-archive-button" onClick={()=>archiveGroup(selectedGroup)} disabled={busy}><Archive size={13}/>{t("Arkivo grupin")}</button></div>}
-        </> : <div className="student-groups-empty student-groups-empty-detail"><Users size={28}/><strong>{t("Zgjidh një grup")}</strong><span>{t("Përzgjidh një grup nga lista ose krijo një të ri.")}</span></div>}
+        </> : <div className="student-groups-empty student-groups-empty-detail"><Users size={28}/><strong>{t("Zgjidh një grup")}</strong></div>}
       </section>
     </div>
 

@@ -5,7 +5,7 @@ import StudentDocuments from "./components/StudentDocuments";
 import ActionIconButton from "./components/ActionIconButton";
 import { translate } from "./i18n";
 import {
-  Activity, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, CheckCircle2, FileText,
+  Activity, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronDown, Clock3, CheckCircle2, FileText,
   CircleUserRound, Users, ClipboardList, GraduationCap, LayoutDashboard, LogOut, Camera, Download,
   Settings, Menu, X, Star, Target, TrendingUp, LockKeyhole, Mail, RefreshCw,
   Palette, Globe2, Monitor, ShieldCheck, Plus, XCircle
@@ -19,7 +19,7 @@ const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1";
 const nav = [
   ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen],
   ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList],
-  ["Profili Im", CircleUserRound], ["Dokumentet e Mia", FileText], ["Analiza Akademike", ChartNoAxesCombined], ["Njoftimet", Bell]
+  ["Profili Im", CircleUserRound], ["Dokumentet e Mia", FileText], ["Analiza Akademike", ChartNoAxesCombined]
 ];
 const gradeColors = ["#3478d4", "#76a9ed", "#31a879", "#e7a34b", "#9879d5", "#e47777", "#78909c"];
 const profileAvatars = [
@@ -309,14 +309,7 @@ export default function App() {
   const [securityEventFilter, setSecurityEventFilter] = useState("all");
   const [securityResultFilter, setSecurityResultFilter] = useState("all");
   const [securitySearch, setSecuritySearch] = useState("");
-  const [announcements, setAnnouncements] = useState([]);
-  const [announcementCourses, setAnnouncementCourses] = useState([]);
-  const [announcementGroups, setAnnouncementGroups] = useState([]);
-  const [announcementBusy, setAnnouncementBusy] = useState(false);
-  const [announcementError, setAnnouncementError] = useState("");
-  const [announcementMessage, setAnnouncementMessage] = useState("");
-  const [announcementForm, setAnnouncementForm] = useState({ title: "", body: "", course_id: "", group_id: "", priority: "NORMAL" });
-  const [announcementModalOpen, setAnnouncementModalOpen] = useState(false);
+
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -460,12 +453,6 @@ export default function App() {
     setAccountProfile(null);
     setProfessorAssignments([]);
     setDirectorDashboard(null);
-    setAnnouncements([]);
-    setAnnouncementCourses([]);
-    setAnnouncementModalOpen(false);
-    setAnnouncementForm({ title: "", body: "", course_id: "", priority: "NORMAL" });
-    setAnnouncementError("");
-    setAnnouncementMessage("");
     setProfessorCourseFilter("all");
     setGradeForm({ enrollment_id: "", value: "10", grade_id: null });
     setAdminEnrollments([]);
@@ -512,7 +499,7 @@ export default function App() {
       }
       if (roleName === "Administrator") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Regjistrimet", "Përdoruesit", "Grupet Studentore", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
+        setActivePage(["Regjistrimet", "Përdoruesit", "Grupet Studentore", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
         const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           fetchAllPages("/students", activeToken),
@@ -540,7 +527,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Dashboard", "Notat e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Dokumentet e Mia", "Analiza Akademike", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
+        setActivePage(["Dashboard", "Notat e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Dokumentet e Mia", "Analiza Akademike", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
         setStudentAcademicHistoryError("");
         const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData, historyResult] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
@@ -563,7 +550,7 @@ export default function App() {
         setStudentAcademicHistoryError(historyResult.error || "");
       } else if (roleName === "Professor") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Lëndët e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Lëndët e Mia");
+        setActivePage(["Lëndët e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet"].includes(savedPage) ? savedPage : "Lëndët e Mia");
         const assignments = await apiRequest("/grades/professors/me/assignments", activeToken);
         setProfessorAssignments(assignments || []);
         setSummary(null);
@@ -573,7 +560,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "AcademicDirector") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Analiza Departamentale", "Grupet Studentore", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Analiza Departamentale");
+        setActivePage(["Analiza Departamentale", "Grupet Studentore", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet"].includes(savedPage) ? savedPage : "Analiza Departamentale");
         const dashboard = await apiRequest("/academic-director/dashboard", activeToken);
         setDirectorDashboard(dashboard);
         setDirectorFilters({ academic_year_id: "all", semester_id: "all", program_id: "all" });
@@ -605,101 +592,6 @@ export default function App() {
   useEffect(() => {
     if (token && activePage) sessionStorage.setItem("apas_active_page", activePage);
   }, [token, activePage]);
-
-  const loadAnnouncements = useCallback(async () => {
-    setAnnouncementBusy(true);
-    setAnnouncementError("");
-    try {
-      const items = await apiRequest("/announcements", token);
-      setAnnouncements(items || []);
-    } catch (err) {
-      setAnnouncementError(err.message || "Nuk u ngarkuan njoftimet.");
-    } finally {
-      setAnnouncementBusy(false);
-    }
-  }, [token]);
-
-  const loadAnnouncementCourses = useCallback(async () => {
-    try {
-      const items = await apiRequest("/announcements/options/courses", token);
-      const availableCourses = items || [];
-      setAnnouncementCourses(availableCourses);
-
-      const roleName = typeof user?.role === "string" ? user.role : user?.role?.name;
-      if (roleName === "Professor" && availableCourses.length) {
-        setAnnouncementForm(current => ({
-          ...current,
-          course_id: availableCourses.some(item => String(item.id) === current.course_id)
-            ? current.course_id
-            : String(availableCourses[0].id)
-        }));
-      }
-    } catch (err) {
-      setAnnouncementCourses([]);
-      setAnnouncementError(err.message || "Nuk u ngarkuan lëndët për njoftim.");
-    }
-  }, [token, user]);
-
-  useEffect(() => {
-    if (!token || activePage !== "Njoftimet") return;
-
-    loadAnnouncements();
-
-    const roleName = typeof user?.role === "string" ? user.role : user?.role?.name;
-    if (["Professor", "Administrator", "AcademicDirector"].includes(roleName)) {
-      loadAnnouncementCourses();
-    } else {
-      setAnnouncementCourses([]);
-    }
-  }, [token, activePage, user, loadAnnouncements, loadAnnouncementCourses]);
-
-  useEffect(() => {
-    if (!token || !announcementModalOpen || !announcementForm.course_id) {
-      setAnnouncementGroups([]);
-      return;
-    }
-    let cancelled = false;
-    apiRequest("/announcements/options/groups?course_id=" + encodeURIComponent(announcementForm.course_id), token)
-      .then(items => {
-        if (!cancelled) setAnnouncementGroups(items || []);
-      })
-      .catch(err => {
-        if (!cancelled) {
-          setAnnouncementGroups([]);
-          setAnnouncementError(err.message || "Nuk u ngarkuan grupet për këtë lëndë.");
-        }
-      });
-    return () => { cancelled = true; };
-  }, [token, announcementModalOpen, announcementForm.course_id]);
-
-
-  async function publishAnnouncement(event) {
-    event.preventDefault();
-    setAnnouncementBusy(true);
-    setAnnouncementError("");
-    setAnnouncementMessage("");
-    try {
-      await apiRequest("/announcements", token, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: announcementForm.title,
-          body: announcementForm.body,
-          course_id: announcementForm.course_id ? Number(announcementForm.course_id) : null,
-          group_id: announcementForm.group_id ? Number(announcementForm.group_id) : null,
-          priority: announcementForm.priority
-        })
-      });
-      setAnnouncementForm({ title: "", body: "", course_id: "", group_id: "", priority: "NORMAL" });
-      setAnnouncementMessage("Njoftimi u publikua me sukses.");
-      setAnnouncementModalOpen(false);
-      await loadAnnouncements();
-    } catch (err) {
-      setAnnouncementError(err.message || "Njoftimi nuk u publikua.");
-    } finally {
-      setAnnouncementBusy(false);
-    }
-  }
 
   async function saveStudentAvatar(avatarKey) {
     setAvatarBusy(true);
@@ -1448,7 +1340,7 @@ export default function App() {
       </div>
       <div className="nav-caption">{t("MENUJA")}</div>
       <nav aria-label={t("Navigimi kryesor")}>
-        {(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" tabIndex={navigationOpen || desktopNavigation ? 0 : -1} aria-current={activePage===label ? "page" : undefined} onClick={event=>{event.preventDefault();setActivePage(label);setNavigationOpen(false);}}><Icon size={18}/><span>{t(label)}</span></a>)}
+        {(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" tabIndex={navigationOpen || desktopNavigation ? 0 : -1} aria-current={activePage===label ? "page" : undefined} onClick={event=>{event.preventDefault();setActivePage(label);setNavigationOpen(false);}}><Icon size={18}/><span>{t(label)}</span></a>)}
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-user">
@@ -1481,12 +1373,12 @@ export default function App() {
           >{navigationOpen ? <X size={20}/> : <Menu size={20}/>}</button>
           <div><strong>{t(isDirector ? "Paneli i departamentit" : "Paneli akademik")}</strong></div>
         </div>
-        <div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><button type="button" className="profile profile-trigger" onClick={openProfile} aria-label={t("Hap profilin") + ": " + profileName} title={t("Hap profilin")}>
+        <div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button type="button" className="profile profile-trigger" onClick={openProfile} aria-label={t("Hap profilin") + ": " + profileName} title={t("Hap profilin")}>
           {profileAvatarDisplay}
           <span className="profile-trigger-copy"><b>{profileName}</b><small>{t(profileRole)}</small></span>
         </button></div>
       </header>
-      {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë", "Profili Im", "Grupet Studentore"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
+      {!["Caktimet", "Orari Mësimor", "Provimet", "Cilësimet", "Monitorimi i Sigurisë", "Profili Im", "Grupet Studentore"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>{t("Provo përsëri")}</button></div>}
       {["Caktimet", "Orari Mësimor", "Provimet"].includes(activePage) && <AcademicPlanning
         token={token}
@@ -2061,143 +1953,6 @@ export default function App() {
             <button type="button" className="settings-logout-button" onClick={logout}><LogOut size={15}/> {t("Dil nga APAS")}</button>
           </article>
         </div>
-      </section>}
-      {activePage === "Njoftimet" && <section className="panel admin-enrollments-panel announcements-page announcements-admin-panel">
-        <div className="admin-enrollment-heading announcements-toolbar">
-          <div className="announcements-heading-copy">
-            <span className="eyebrow">{t("QENDRA E KOMUNIKIMIT AKADEMIK")}</span>
-            <h2>{t("Njoftimet akademike")}</h2>
-                      </div>
-          <div className="announcements-heading-actions">
-            {(isProfessor || isAdmin || isDirector) && <button type="button" className="primary-action announcements-create-button" onClick={() => {
-              setAnnouncementError("");
-              setAnnouncementMessage("");
-              setAnnouncementModalOpen(true);
-            }}>
-              <Plus size={15}/>{t("Krijo njoftim")}
-            </button>}
-            <button className="secondary-action announcements-refresh" onClick={loadAnnouncements} disabled={announcementBusy}>
-              <RefreshCw size={15} className={announcementBusy ? "spin" : ""}/>
-              {announcementBusy ? t("Duke rifreskuar...") : t("Përditëso njoftimet")}
-            </button>
-          </div>
-        </div>
-
-        <div className="announcements-overview" aria-label={t("Përmbledhje e njoftimeve")}>
-          <article className="announcement-stat-card">
-            <span className="announcement-stat-icon"><Bell size={19}/></span>
-            <div><span>{t("Njoftime të disponueshme")}</span><strong>{announcements.length}</strong><small>{t("Njoftime për llogarinë tënde")}</small></div>
-          </article>
-          <article className="announcement-stat-card">
-            <span className="announcement-stat-icon important"><Activity size={19}/></span>
-            <div><span>{t("Njoftime të rëndësishme")}</span><strong>{announcements.filter(item=>item.priority==="IMPORTANT").length}</strong><small>{t("Informacione me përparësi")}</small></div>
-          </article>
-          <article className="announcement-stat-card">
-            <span className="announcement-stat-icon course"><BookOpen size={19}/></span>
-            <div><span>{t("Njoftime për lëndë")}</span><strong>{announcements.filter(item=>item.course_id != null).length}</strong><small>{t("Komunikime të lidhura me lëndët")}</small></div>
-          </article>
-        </div>
-
-        {(isProfessor || isAdmin || isDirector) && announcementModalOpen && <div className="modal-backdrop announcement-modal-backdrop" role="presentation" onClick={event => {
-          if (event.target === event.currentTarget && !announcementBusy) setAnnouncementModalOpen(false);
-        }}>
-          <form className="enrollment-modal announcement-compose announcement-compose-modal" role="dialog" aria-modal="true" aria-labelledby="announcement-modal-title" onSubmit={publishAnnouncement}>
-          <div className="announcement-compose-heading">
-            <span className="announcement-compose-icon"><Bell size={19}/></span>
-            <div>
-              <span className="eyebrow">{t("KOMUNIKIM I RI")}</span>
-              <h3 id="announcement-modal-title">{t("Krijo njoftim")}</h3>
-                          </div>
-            <button type="button" className="modal-close announcement-modal-close" aria-label={t("Mbyll")} onClick={() => {
-              if (!announcementBusy) setAnnouncementModalOpen(false);
-            }}>×</button>
-          </div>
-          {announcementError && <div className="form-error" role="alert">{announcementError}</div>}
-          <div className="announcement-compose-fields">
-            <label>{t("Titulli i njoftimit")}
-              <input required minLength="4" maxLength="180" value={announcementForm.title} onChange={e=>setAnnouncementForm(v=>({...v,title:e.target.value}))} placeholder={t("p.sh. Njoftim për zhvillimin e leksionit")}/>
-            </label>
-            <label>{t("Përmbajtja")}
-              <textarea required minLength="5" maxLength="4000" rows="4" value={announcementForm.body} onChange={e=>setAnnouncementForm(v=>({...v,body:e.target.value}))} placeholder={t("Shkruaj informacionin që dëshiron të komunikosh...")}/>
-            </label>
-            <div className="announcement-form-row">
-              <label>{t("Audienca / Lënda")}
-                <select required={isProfessor} value={announcementForm.course_id} onChange={e=>setAnnouncementForm(v=>({...v,course_id:e.target.value,group_id:""}))}>
-                  {isProfessor
-                    ? <option value="" disabled>{t("Zgjidh lëndën ku je caktuar")}</option>
-                    : <option value="">{t("Njoftim i përgjithshëm")}</option>}
-                  {announcementCourses.map(item=><option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}
-                </select>
-              </label>
-              <label>{t("Grupi studentor (opsional)")}
-                <select value={announcementForm.group_id} disabled={!announcementForm.course_id} onChange={e=>setAnnouncementForm(v=>({...v,group_id:e.target.value}))}>
-                  <option value="">{t("E gjithë lënda")}</option>
-                  {announcementGroups.map(item=><option key={item.id} value={item.id}>
-                    {item.name} · {item.academic_year} · {t("Viti")} {item.study_year}
-                  </option>)}
-                </select>
-              </label>
-                            <label>{t("Niveli i rëndësisë")}
-                <select value={announcementForm.priority} onChange={e=>setAnnouncementForm(v=>({...v,priority:e.target.value}))}>
-                  <option value="NORMAL">{t("Normal")}</option>
-                  <option value="IMPORTANT">{t("I rëndësishëm")}</option>
-                </select>
-              </label>
-            </div>
-          </div>
-          {isProfessor && !announcementCourses.length && <p className="admin-table-note">{t("Nuk ke ende lëndë të caktuara për publikimin e njoftimeve.")}</p>}
-          <div className="announcement-compose-actions">
-            <span>{t("Fushat me * janë të detyrueshme.")}</span>
-            <div className="announcement-compose-buttons">
-              <button type="button" className="secondary-action" onClick={() => setAnnouncementModalOpen(false)} disabled={announcementBusy}>{t("Anulo")}</button>
-              <button className="primary-action" type="submit" disabled={announcementBusy || (isProfessor && !announcementCourses.length)}>
-                <Bell size={15}/>{announcementBusy ? t("Duke publikuar...") : t("Publiko njoftimin")}
-              </button>
-            </div>
-          </div>
-          </form>
-        </div>}
-
-        {announcementMessage && <div className="success-message announcements-feedback" role="status">{announcementMessage}</div>}
-        {announcementError && !announcementModalOpen && <div className="form-error announcements-feedback" role="alert">{announcementError}</div>}
-
-        <div className="announcement-list-heading">
-          <div>
-            <span className="eyebrow">{t("PËRDITËSIMET E FUNDIT")}</span>
-            <h3>{t("Njoftimet e tua")}</h3>
-                      </div>
-          <span className="announcement-count">{announcements.length} {t("gjithsej")}</span>
-        </div>
-
-        {announcements.length > 0 && <div className="announcement-list">
-          {announcements.map(item=><article className="panel announcement-card" key={item.id}>
-            <div className="announcement-card-top">
-              <span className={item.priority==="IMPORTANT"?"announcement-priority important":"announcement-priority"}>
-                {item.priority==="IMPORTANT" ? <><Activity size={12}/> {t("I RËNDËSISHËM")}</> : <><Bell size={12}/> {t("NJOFTIM AKADEMIK")}</>}
-              </span>
-              <time dateTime={item.published_at}><CalendarDays size={13}/>{new Date(item.published_at).toLocaleString(language === "en" ? "en-GB" : "sq-AL",{dateStyle:"medium",timeStyle:"short"})}</time>
-            </div>
-            <h3>{item.title}</h3>
-            <p>{item.body}</p>
-            <div className="announcement-meta">
-              <span className="announcement-meta-course"><BookOpen size={14}/>{item.group_name ? (item.course_name || "")+" · "+t("Grupi")+" "+item.group_name : item.course_name || t("Njoftim i përgjithshëm")}</span>
-              <span><CircleUserRound size={14}/>{item.author_name}</span>
-            </div>
-          </article>)}
-        </div>}
-
-        {announcementBusy && !announcements.length && <div className="panel announcement-empty announcement-loading">
-          <span className="announcement-empty-icon"><RefreshCw size={25} className="spin"/></span>
-          <h3>{t("Po ngarkohen njoftimet")}</h3>
-          <p>{t("Po marrim përditësimet akademike për llogarinë tënde.")}</p>
-        </div>}
-        {!announcementBusy && !announcementError && !announcements.length && <div className="panel announcement-empty">
-          <span className="announcement-empty-icon"><Bell size={25}/></span>
-          <h3>{t("Nuk ka ende njoftime")}</h3>
-          <p>{isStudent
-            ? t("Nuk ka njoftime të publikuara për lëndët ku je i regjistruar. Kontrollo sërish më vonë për përditësime.")
-            : t("Kur të publikohet një njoftim i ri, ai do të shfaqet automatikisht në këtë hapësirë.")}</p>
-        </div>}
       </section>}
       {avatarPickerOpen && <div className="modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setAvatarPickerOpen(false);}}>
         <section className="modal-card avatar-picker-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title">

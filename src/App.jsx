@@ -1846,7 +1846,10 @@ export default function App() {
         </article>
       </section>}
       {activePage === "Analiza Akademike" && <section className="academic-analysis">
-<button className="primary-action" onClick={openStudentReport}><Download size={16}/> {t("Shkarko raportin PDF")}</button></div>
+        <div className="analysis-report-toolbar">
+          <div><span className="eyebrow">{t("RAPORTIM AKADEMIK")}</span></div>
+          <button className="primary-action" onClick={openStudentReport}><Download size={16}/> {t("Shkarko raportin PDF")}</button>
+        </div>
         <div className="analysis-metrics">
           <Metric icon={TrendingUp} label="Mesatarja e notave" value={analytics.gradeAverage ?? "—"} detail={t("Mesatare aritmetike e notave të regjistruara")} tone="navy"/>
           <Metric icon={Target} label={t("Norma e kalueshmërisë")} value={analytics.passRate === null ? "—" : analytics.passRate + "%"} detail={analytics.passed + " lëndë të kaluara"} tone="green"/>

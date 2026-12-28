@@ -6825,3 +6825,41 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
   .profile-trigger{transition:none}
   .profile-trigger:active{transform:none}
 }
+
+
+/* Student documents */
+.student-documents-page{gap:18px}
+.student-documents-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.student-documents-heading h2{margin:5px 0 0;color:#E7EEF8;font-size:23px}
+.student-documents-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,240px);gap:12px}
+.student-documents-search{display:flex;align-items:center;gap:9px;min-height:42px;padding:0 12px;border:1px solid #30445F;border-radius:10px;background:#101D30;color:#91A3BA}
+.student-documents-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#E7EEF8;font:inherit}
+.student-documents-toolbar>select{min-height:42px;padding:0 12px;border:1px solid #30445F;border-radius:10px;background:#101D30;color:#E7EEF8;font:inherit}
+.student-documents-feedback{display:flex;align-items:center;gap:8px}
+.student-documents-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.student-document-card{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;padding:16px;border:1px solid #2A3E58;border-radius:13px;background:linear-gradient(145deg,#172941,#132238);min-width:0}
+.student-document-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:#24466B;color:#8FC3FF}
+.student-document-main{min-width:0}
+.student-document-main h3{margin:1px 0 6px;color:#E7EEF8;font-size:15px;overflow-wrap:anywhere}
+.student-document-category{display:inline-flex;padding:4px 8px;border-radius:20px;background:#203B59;color:#A9CFFF;font-size:11px;font-weight:700}
+.student-document-main p{margin:9px 0 0;color:#A7B6C9;font-size:12px;line-height:1.5}
+.student-document-meta{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;color:#91A3BA;font-size:11px}
+.student-document-filename{display:block;margin-top:7px;color:#71859D;overflow-wrap:anywhere}
+.student-document-download{grid-column:2;justify-self:start;margin-top:2px}
+.student-documents-empty{display:flex;min-height:150px;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#91A3BA;text-align:center}
+.student-documents-empty strong{color:#C7D4E4}
+:root[data-theme="light"] .student-documents-heading h2{color:#294666}
+:root[data-theme="light"] .student-documents-search,:root[data-theme="light"] .student-documents-toolbar>select{border-color:#DCE5EF;background:#FFFFFF;color:#526A85}
+:root[data-theme="light"] .student-documents-search input{color:#294666}
+:root[data-theme="light"] .student-document-card{border-color:#DCE5EF;background:linear-gradient(145deg,#FFFFFF,#F5F8FC)}
+:root[data-theme="light"] .student-document-main h3{color:#294666}
+:root[data-theme="light"] .student-document-category{background:#EAF2FB;color:#356B9E}
+:root[data-theme="light"] .student-document-main p{color:#526A85}
+:root[data-theme="light"] .student-document-meta,:root[data-theme="light"] .student-document-filename{color:#8292A6}
+:root[data-theme="light"] .student-documents-empty{color:#8292A6}
+:root[data-theme="light"] .student-documents-empty strong{color:#526A85}
+@media(max-width:760px){
+  .student-documents-heading{align-items:flex-start;flex-direction:column}
+  .student-documents-toolbar{grid-template-columns:minmax(0,1fr)}
+  .student-documents-grid{grid-template-columns:minmax(0,1fr)}
+}

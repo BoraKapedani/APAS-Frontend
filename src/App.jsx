@@ -1339,6 +1339,15 @@ export default function App() {
   const profileInitials = profileName.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
   const profileDepartment = isStudent ? studentProfile?.department_name : accountProfile?.department_name;
   const t = value => translate(value, language);
+  const profileAvatarDisplay = isStudent && profilePhotoPreview
+    ? <img className="avatar profile-avatar-image" src={profilePhotoPreview} alt={t("Foto e profilit")}/>
+    : selectedProfileAvatar
+      ? <span className="avatar profile-avatar-emoji" style={{background:selectedProfileAvatar.color}} role="img" aria-label={selectedProfileAvatar.label}>{selectedProfileAvatar.emoji}</span>
+      : <span className="avatar profile-avatar-initials">{profileInitials || initials}</span>;
+  const openProfile = () => {
+    setActivePage("Profili Im");
+    setNavigationOpen(false);
+  };
   const professorStudents = professorAssignments.flatMap(course => course.students.map(student => ({ ...student, course_id: course.course_id, course_name: course.course_name, course_code: course.course_code, semester_number: course.semester_number, academic_year: course.academic_year, credits: course.credits })));
   const filteredProfessorCourses = professorAssignments.filter(course => professorCourseFilter === "all" || String(course.assignment_id) === professorCourseFilter);
   const selectedEnrollmentStudent = adminStudents.find(item => String(item.id) === String(enrollmentForm.student_id));
@@ -1443,8 +1452,8 @@ export default function App() {
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-user">
-          <div className="avatar">{initials}</div>
-          <div><strong>{fullName}</strong><small>{t(user?.role || "Student")}</small></div>
+          {profileAvatarDisplay}
+          <div><strong>{profileName}</strong><small>{t(profileRole)}</small></div>
         </div>
         <button type="button" className={activePage==="Cilësimet"?"nav-item active":"nav-item"} onClick={()=>{setActivePage("Cilësimet");setNavigationOpen(false);}} tabIndex={navigationOpen || desktopNavigation ? 0 : -1}><Settings size={18}/><span>{t("Cilësimet")}</span></button>
         <button type="button" className="nav-item sidebar-logout" onClick={()=>{setNavigationOpen(false);logout();}} tabIndex={navigationOpen || desktopNavigation ? 0 : -1}><LogOut size={18}/><span>{t("Dil")}</span></button>
@@ -1472,7 +1481,10 @@ export default function App() {
           >{navigationOpen ? <X size={20}/> : <Menu size={20}/>}</button>
           <div><span className="eyebrow">{isDirector ? "APAS / DREJTORIA AKADEMIKE" : "APAS / STUDENT"}</span><strong>{t(isDirector ? "Paneli i departamentit" : "Paneli akademik")}</strong></div>
         </div>
-        <div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><div className="profile"><div className="avatar">{initials}</div><div><b>{fullName}</b><small>{user?.role || "Student"}</small></div></div></div>
+        <div className="top-actions"><span className="academic-year"><CalendarDays size={15}/>{t("Viti akademik")} <b>{currentYear}</b><ChevronDown size={14}/></span><button className="bell" aria-label={t("Njoftimet")} onClick={()=>setActivePage("Njoftimet")}><Bell size={19}/></button><button type="button" className="profile profile-trigger" onClick={openProfile} aria-label={t("Hap profilin") + ": " + profileName} title={t("Hap profilin")}>
+          {profileAvatarDisplay}
+          <span className="profile-trigger-copy"><b>{profileName}</b><small>{t(profileRole)}</small></span>
+        </button></div>
       </header>
       {!["Caktimet", "Orari Mësimor", "Provimet", "Njoftimet", "Cilësimet", "Monitorimi i Sigurisë", "Profili Im", "Grupet Studentore"].includes(activePage) && <section className="page-heading"><div><span className="eyebrow">{t(isAdmin ? "ADMINISTRIMI" : isDirector ? "ANALIZA E DEPARTAMENTIT" : "PËRSHËNDETJE")}</span><h1>{t(activePage)}</h1><p>{t(isAdmin ? t("Menaxhimi i regjistrimeve akademike të studentëve.") : isDirector ? t("Treguesit e performancës akademike për departamentin tënd.") : isProfessor ? t("Lëndët e caktuara dhe vlerësimi i studentëve.") : activePage==="Notat e Mia"?t("Të gjitha lëndët e regjistruara dhe rezultatet e tyre."):activePage==="Profili Im"?t("Të dhënat personale dhe programi yt i studimit."):activePage==="Analiza Akademike"?t("Analizë e notave, krediteve dhe ecurisë sipas semestrave."):activePage==="Caktimet"?t("Menaxhimi i caktimeve pedagog–lëndë–semesër."):activePage==="Orari Mësimor"?t("Orari javor i leksioneve, seminareve dhe laboratorëve."):activePage==="Provimet"?t("Kalendari i provimeve dhe afatet e vlerësimit."):activePage==="Njoftimet"?t("Njoftimet akademike për lëndët dhe periudhën tënde."):"")}</p></div><button className="refresh-button" onClick={()=>loadDashboard(token)} disabled={loadingData}><RefreshCw size={14}/>{loadingData?t("Duke rifreskuar"):t("Rifresko të dhënat")}</button></section>}
       {dataError && <div className="data-error" role="alert">{dataError} <button onClick={()=>loadDashboard(token)}>{t("Provo përsëri")}</button></div>}

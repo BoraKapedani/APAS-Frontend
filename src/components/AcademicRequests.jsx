@@ -71,13 +71,12 @@ export default function AcademicRequests({ token, language = "sq", isAdmin = fal
       if (!response.ok) throw new Error(await readError(response, t("Kërkesat nuk u ngarkuan.", "Requests could not be loaded.")));
       const data = await response.json();
       setRequests(Array.isArray(data) ? data : []);
-      setUpdates(current => {
-        const next = { ...current };
-        for (const item of Array.isArray(data) ? data : []) {
-          if (!next[item.id]) next[item.id] = { status: "", admin_note: item.admin_note || "" };
-        }
-        return next;
-      });
+      setUpdates(Object.fromEntries(
+        (Array.isArray(data) ? data : []).map(item => [
+          item.id,
+          { status: "", admin_note: item.admin_note || "" }
+        ])
+      ));
     } catch (err) {
       setError(err.message || t("Gabim gjatë komunikimit me serverin.", "A server communication error occurred."));
     } finally {

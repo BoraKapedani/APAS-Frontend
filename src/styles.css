@@ -6863,3 +6863,29 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
   .student-documents-toolbar{grid-template-columns:minmax(0,1fr)}
   .student-documents-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Administrator document management */
+.student-document-upload{display:grid;gap:15px;padding:19px;border:1px solid #30445F;border-radius:14px;background:linear-gradient(145deg,#172941,#132238)}
+.student-document-upload-heading,.student-document-upload-footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.student-document-upload-heading h3{margin:5px 0 0;color:#E7EEF8;font-size:16px}
+.student-document-upload-heading>svg{color:#8FC3FF}
+.student-document-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.student-document-upload-grid label{display:grid;gap:7px;color:#AFC2DA;font-size:11px;font-weight:700}
+.student-document-upload-grid input,.student-document-upload-grid select,.student-document-upload-grid textarea{width:100%;min-width:0;min-height:40px;padding:9px 11px;border:1px solid #304764;border-radius:9px;background:#0E192A;color:#E6EDF7;font:inherit;font-size:12px}
+.student-document-upload-grid input[type=file]{padding:8px}
+.student-document-upload-grid textarea{resize:vertical;min-height:65px}
+.student-document-description{grid-column:1/-1}
+.student-document-upload-footer>span{color:#8298B4;font-size:11px}
+.student-document-owner{display:block;margin:0 0 8px;color:#9DB8D8;font-size:11px}
+.student-document-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.student-document-actions .student-document-download{margin:0}
+.student-document-deactivate{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 10px;border:1px solid #704B4B;border-radius:8px;background:#3A252A;color:#F0B6B6;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.student-document-deactivate:disabled{opacity:.55;cursor:wait}
+:root[data-theme="light"] .student-document-upload{border-color:#DCE5EF;background:linear-gradient(145deg,#FFFFFF,#F5F8FC)}
+:root[data-theme="light"] .student-document-upload-heading h3{color:#294666}
+:root[data-theme="light"] .student-document-upload-grid label{color:#526A85}
+:root[data-theme="light"] .student-document-upload-grid input,:root[data-theme="light"] .student-document-upload-grid select,:root[data-theme="light"] .student-document-upload-grid textarea{border-color:#D6E0EC;background:#FFFFFF;color:#243E5C}
+:root[data-theme="light"] .student-document-upload-footer>span{color:#8292A6}
+:root[data-theme="light"] .student-document-owner{color:#456B96}
+:root[data-theme="light"] .student-document-deactivate{border-color:#F0D4D4;background:#FFF2F2;color:#A94D4D}
+@media(max-width:620px){.student-document-upload-grid{grid-template-columns:minmax(0,1fr)}.student-document-description{grid-column:auto}.student-document-upload-footer{align-items:stretch;flex-direction:column}.student-document-upload-footer .primary-action{width:100%}.student-document-actions{grid-column:1}}

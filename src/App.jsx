@@ -3,6 +3,7 @@ import AcademicPlanning from "./components/AcademicPlanning";
 import StudentGroups from "./components/StudentGroups";
 import StudentDocuments from "./components/StudentDocuments";
 import AcademicRequests from "./components/AcademicRequests";
+import AcademicRequests from "./components/AcademicRequests";
 import ActionIconButton from "./components/ActionIconButton";
 import { translate } from "./i18n";
 import {
@@ -2127,6 +2128,7 @@ export default function App() {
           {enrollments.length===0&&<tr><td colSpan="7" className="empty-cell">{t("Nuk ka regjistrime për t'u shfaqur.")}</td></tr>}</tbody></table></div>
       </section>}
       {activePage === "Dokumentet Akademike" && isAdmin && <StudentDocuments token={token} language={language} isAdmin students={adminStudents} />}
+      {activePage === "Kërkesat Akademike" && (isStudent || isAdmin) && <AcademicRequests token={token} language={language} isAdmin={isAdmin} />}
       {activePage === "Kërkesat Akademike" && (isStudent || isAdmin) && <AcademicRequests token={token} language={language} isAdmin={isAdmin} />}
       {activePage === "Dokumentet e Mia" && isStudent && <StudentDocuments token={token} language={language} />}
       {activePage === "Dashboard" && <>

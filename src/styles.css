@@ -6677,3 +6677,56 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 @media(max-width:1050px){.student-groups-workspace{grid-template-columns:minmax(0,1fr)}.student-groups-directory{min-height:170px}.student-groups-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.student-groups-panel{padding:15px;gap:13px}.student-groups-heading{align-items:flex-start;flex-direction:column}.student-groups-actions{width:100%}.student-groups-actions>*{flex:1}.student-groups-metrics{grid-template-columns:1fr}.student-groups-filters{grid-template-columns:minmax(0,1fr)}.student-groups-list{grid-template-columns:minmax(0,1fr)}.student-groups-detail-heading{align-items:flex-start;flex-direction:column}.student-groups-detail-actions{justify-content:flex-start}.student-groups-detail-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.student-group-assign-footer{align-items:stretch;flex-direction:column}.student-group-assign-footer .modal-actions{width:100%}.student-group-assign-footer .modal-actions>*{flex:1}}
 @media(max-width:520px){.student-groups-directory,.student-groups-detail{padding:12px}.student-groups-detail-summary{grid-template-columns:1fr}.student-group-current-label{max-width:95px;white-space:normal}.student-group-modal,.student-group-assign-modal{padding:17px 14px}}
+
+/* APAS desktop layout — persistent navigation with an independent content scroll */
+@media(min-width:901px){
+  .app-shell > .sidebar{
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    z-index:10010!important;
+    display:flex!important;
+    flex-direction:column!important;
+    width:270px!important;
+    max-width:270px!important;
+    height:100vh!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    padding:22px 15px 16px!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    border-radius:0!important;
+    transform:translateX(0)!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+  .app-shell > .sidebar.is-open{
+    transform:translateX(0)!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+  .app-shell > .sidebar .sidebar-close,
+  .app-shell > .sidebar-backdrop,
+  .app-shell > .main-content .menu-toggle{
+    display:none!important;
+  }
+  .app-shell > .main-content{
+    width:calc(100% - 270px)!important;
+    max-width:none!important;
+    height:100vh!important;
+    height:100dvh!important;
+    min-height:100vh!important;
+    margin:0 0 0 270px!important;
+    padding-left:clamp(20px,2.5vw,38px)!important;
+    padding-right:clamp(20px,2.5vw,38px)!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+  }
+}
+
+/* Tablet and mobile keep the existing slide-in navigation drawer. */

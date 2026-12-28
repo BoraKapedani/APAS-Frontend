@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AcademicPlanning from "./components/AcademicPlanning";
 import StudentGroups from "./components/StudentGroups";
+import StudentDocuments from "./components/StudentDocuments";
 import ActionIconButton from "./components/ActionIconButton";
 import { translate } from "./i18n";
 import {
@@ -18,7 +19,7 @@ const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1";
 const nav = [
   ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen],
   ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList],
-  ["Profili Im", CircleUserRound], ["Analiza Akademike", ChartNoAxesCombined], ["Njoftimet", Bell]
+  ["Profili Im", CircleUserRound], ["Dokumentet e Mia", FileText], ["Analiza Akademike", ChartNoAxesCombined], ["Njoftimet", Bell]
 ];
 const gradeColors = ["#3478d4", "#76a9ed", "#31a879", "#e7a34b", "#9879d5", "#e47777", "#78909c"];
 const profileAvatars = [
@@ -539,7 +540,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Dashboard", "Notat e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Analiza Akademike", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
+        setActivePage(["Dashboard", "Notat e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Dokumentet e Mia", "Analiza Akademike", "Njoftimet", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
         setStudentAcademicHistoryError("");
         const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData, historyResult] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
@@ -2369,6 +2370,7 @@ export default function App() {
           </tr>)}
           {enrollments.length===0&&<tr><td colSpan="7" className="empty-cell">{t("Nuk ka regjistrime për t'u shfaqur.")}</td></tr>}</tbody></table></div>
       </section>}
+      {activePage === "Dokumentet e Mia" && isStudent && <StudentDocuments token={token} language={language} />}
       {activePage === "Dashboard" && <>
       <section className="metrics">
         <Metric icon={GraduationCap} label="Mesatarja e ponderuar" value={summary?.weighted_average ?? "—"} detail="Llogaritur sipas krediteve ECTS" tone="navy"/>

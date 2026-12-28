@@ -349,7 +349,6 @@ export default function StudentGroups({ token, language = "sq" }) {
       <div>
         <span className="eyebrow">{t("ORGANIZIMI AKADEMIK")}</span>
         <h2>{t("Grupet Studentore")}</h2>
-        <p>{t("Organizo studentët sipas programit, vitit të studimit dhe vitit akademik.")}</p>
       </div>
       <div className="student-groups-actions">
         <button type="button" className="secondary-action" onClick={refreshAll} disabled={loadingGroups || loadingOptions}>

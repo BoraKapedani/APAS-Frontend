@@ -6730,3 +6730,98 @@ footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 }
 
 /* Tablet and mobile keep the existing slide-in navigation drawer. */
+
+/* Clickable profile identity in the APAS top navigation */
+.profile-trigger{
+  appearance:none;
+  -webkit-appearance:none;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  max-width:min(260px,32vw);
+  min-width:0;
+  font:inherit;
+  color:inherit;
+  text-align:left;
+  cursor:pointer;
+  transition:border-color .16s ease,background .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.profile-trigger:hover{
+  border-color:#42658D;
+  background:linear-gradient(145deg,#1B304B,#14243A);
+  box-shadow:0 5px 16px #0003;
+}
+.profile-trigger:active{transform:translateY(1px)}
+.profile-trigger:focus-visible{
+  outline:2px solid #79B7FF;
+  outline-offset:3px;
+}
+.profile-trigger-copy{
+  display:grid;
+  gap:3px;
+  min-width:0;
+}
+.profile-trigger-copy b{
+  display:block;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.profile-trigger-copy small{
+  display:block;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.profile .profile-avatar-image,
+.sidebar-user .profile-avatar-image{
+  display:block;
+  object-fit:cover;
+  object-position:center;
+  padding:0;
+}
+.profile .profile-avatar-emoji,
+.sidebar-user .profile-avatar-emoji{
+  display:grid;
+  place-items:center;
+  line-height:1;
+  font-size:17px;
+}
+.profile .profile-avatar-initials,
+.sidebar-user .profile-avatar-initials{
+  display:grid;
+  place-items:center;
+}
+:root[data-theme="light"] .profile-trigger:hover{
+  border-color:#A9C5E2;
+  background:linear-gradient(145deg,#F3F8FE,#EAF2FB);
+  box-shadow:0 4px 13px #24456A18;
+}
+:root[data-theme="light"] .profile-trigger:focus-visible{
+  outline-color:#397CB9;
+}
+@media(max-width:900px){
+  .profile-trigger{max-width:min(220px,30vw)}
+}
+@media(max-width:600px){
+  .profile-trigger{
+    max-width:none;
+    min-width:40px;
+    min-height:40px;
+    justify-content:center;
+    padding:2px;
+  }
+  .profile-trigger-copy{display:none}
+  .profile .profile-avatar-image,
+  .profile .profile-avatar-emoji,
+  .profile .profile-avatar-initials{
+    width:34px;
+    height:34px;
+    flex:0 0 34px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .profile-trigger{transition:none}
+  .profile-trigger:active{transform:none}
+}

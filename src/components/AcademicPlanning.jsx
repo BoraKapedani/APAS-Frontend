@@ -496,19 +496,7 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
     {view !== "Caktimet" && <>
       <div className="planning-toolbar">
         <div className="planning-heading-copy">
-          <span className="eyebrow">{isStudent ? t("PANELI STUDENTOR") : isProfessor ? t("PANELI I PEDAGOGUT") : t("ADMINISTRIMI AKADEMIK")}</span>
           <h2>{view === "Orari Mësimor" ? t("Orari mësimor") : t("Kalendari i provimeve")}</h2>
-          <p>
-            {view === "Orari Mësimor"
-              ? isStudent
-                ? t("Shiko oraret e leksioneve, seminareve dhe laboratorëve për lëndët ku je i regjistruar.")
-                : isProfessor
-                  ? t("Shiko orarin javor të lëndëve që të janë caktuar.")
-                  : t("Organizo dhe konsulto seancat mësimore sipas ditës, orës dhe auditorit.")
-              : isStudent
-                ? t("Konsulto datat, oraret dhe ambientet e provimeve të publikuara për lëndët e tua.")
-                : t("Planifiko, shqyrto dhe publiko afatet e provimeve.")}
-          </p>
         </div>
         <div className="planning-toolbar-actions">
           {view === "Orari Mësimor" && canManage && <button

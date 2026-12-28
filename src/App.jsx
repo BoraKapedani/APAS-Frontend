@@ -1975,7 +1975,7 @@ export default function App() {
           <article className="panel settings-account-card">
             <div className="settings-section-heading">
               <span className="settings-heading-icon"><CircleUserRound size={19}/></span>
-              <div><span className="eyebrow">{t("PROFILI")}</span><h3>{t("Informacioni i llogarisë")}</h3><p>{t("Të dhënat bazë të përdoruesit të identifikuar.")}</p></div>
+              <div><span className="eyebrow">{t("PROFILI")}</span><h3>{t("Informacioni i llogarisë")}</h3></div>
             </div>
             <div className="settings-identity">
               <div className="settings-avatar">
@@ -2000,7 +2000,7 @@ export default function App() {
           <article className="panel settings-preferences-card">
             <div className="settings-section-heading">
               <span className="settings-heading-icon"><Monitor size={19}/></span>
-              <div><span className="eyebrow">{t("PREFERENCAT")}</span><h3>{t("Pamja dhe përdorimi")}</h3><p>{t("Konfigurimi aktual i ndërfaqes së sistemit.")}</p></div>
+              <div><span className="eyebrow">{t("PREFERENCAT")}</span><h3>{t("Pamja dhe përdorimi")}</h3></div>
             </div>
             <div className="settings-preference-row">
               <span className="settings-preference-icon"><Palette size={17}/></span>
@@ -2028,7 +2028,7 @@ export default function App() {
           <article className="panel settings-security-card">
             <div className="settings-section-heading">
               <span className="settings-heading-icon security"><ShieldCheck size={19}/></span>
-              <div><span className="eyebrow">{t("SIGURIA")}</span><h3>{t("Sesioni dhe qasja")}</h3><p>{t("Kontrollo llogarinë aktive në këtë pajisje.")}</p></div>
+              <div><span className="eyebrow">{t("SIGURIA")}</span><h3>{t("Sesioni dhe qasja")}</h3></div>
             </div>
             <div className="settings-security-info">
               <div><strong>{t("Sesioni aktual")}</strong><span><i/> {t("I identifikuar")}</span></div>
@@ -2063,12 +2063,7 @@ export default function App() {
           <div className="announcements-heading-copy">
             <span className="eyebrow">{t("QENDRA E KOMUNIKIMIT AKADEMIK")}</span>
             <h2>{t("Njoftimet akademike")}</h2>
-            <p>{isStudent
-              ? t("Ndiq njoftimet dhe informacionet e rëndësishme për studimet e tua.")
-              : isProfessor
-                ? t("Komuniko me studentët e regjistruar në lëndët që të janë caktuar.")
-                : t("Publiko dhe menaxho komunikimet akademike për studentët dhe stafin.")}</p>
-          </div>
+                      </div>
           <div className="announcements-heading-actions">
             {(isProfessor || isAdmin || isDirector) && <button type="button" className="primary-action announcements-create-button" onClick={() => {
               setAnnouncementError("");
@@ -2108,10 +2103,7 @@ export default function App() {
             <div>
               <span className="eyebrow">{t("KOMUNIKIM I RI")}</span>
               <h3 id="announcement-modal-title">{t("Krijo njoftim")}</h3>
-              <p>{isProfessor
-                ? t("Zgjidh lëndën dhe, kur nevojitet, një grup të caktuar studentor.")
-                : t("Publiko njoftim të përgjithshëm, për një lëndë ose për një grup të caktuar.")}</p>
-            </div>
+                          </div>
             <button type="button" className="modal-close announcement-modal-close" aria-label={t("Mbyll")} onClick={() => {
               if (!announcementBusy) setAnnouncementModalOpen(false);
             }}>×</button>
@@ -2169,10 +2161,7 @@ export default function App() {
           <div>
             <span className="eyebrow">{t("PËRDITËSIMET E FUNDIT")}</span>
             <h3>{t("Njoftimet e tua")}</h3>
-            <p>{announcements.length
-              ? t("Informacionet më të fundit të publikuara për llogarinë tënde.")
-              : t("Njoftimet do të shfaqen këtu pasi të publikohen.")}</p>
-          </div>
+                      </div>
           <span className="announcement-count">{announcements.length} {t("gjithsej")}</span>
         </div>
 
@@ -2222,10 +2211,7 @@ export default function App() {
           <div>
             <span className="eyebrow">{t("MENAXHIMI I PROFILIT")}</span>
             <h2>{t("Profili im")}</h2>
-            <p>{isStudent
-              ? t("Shiko të dhënat personale, identifikimin dhe historikun tënd akademik.")
-              : t("Shiko informacionin e llogarisë dhe përkatësinë tënde në sistemin APAS.")}</p>
-          </div>
+                      </div>
           <button type="button" className="primary-action" onClick={() => setAvatarPickerOpen(true)}>
             <Star size={15}/>{t("Personalizo avatarin")}
           </button>

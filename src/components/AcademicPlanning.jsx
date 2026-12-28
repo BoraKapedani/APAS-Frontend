@@ -621,9 +621,6 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             </tbody>
           </table>
         </div>
-        <p className="admin-table-note">
-          {t("Caktimet me regjistrime ose të dhëna historike nuk mund të fshihen.")}
-        </p>
       </section>
 
       {assignmentModalOpen && <div
@@ -638,7 +635,6 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             <div>
               <span className="eyebrow">{t("ADMINISTRIMI")}</span>
               <h2 id="assignment-modal-title">{t("Cakto pedagog në lëndë")}</h2>
-              <p className="modal-hint">{t("Zgjidh pedagogun, lëndën dhe semestrin përkatës.")}</p>
             </div>
             <button type="button" className="modal-close" onClick={() => setAssignmentModalOpen(false)} disabled={busy} aria-label={t("Mbyll")}>×</button>
           </div>
@@ -704,7 +700,6 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             <div>
               <span className="eyebrow">{t("ADMINISTRIMI AKADEMIK")}</span>
               <h2 id="schedule-modal-title">{editingScheduleId ? t("Ndrysho orarin") : t("Shto orar mësimor")}</h2>
-              <p className="modal-hint">{t("Orari lidhet me një caktim ekzistues pedagog–lëndë–semesër.")}</p>
             </div>
             <button type="button" className="modal-close" onClick={cancelScheduleEdit} disabled={busy} aria-label={t("Mbyll")}>×</button>
           </div>
@@ -815,11 +810,6 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             </tbody>
           </table>
         </div>
-        <p className="admin-table-note">
-          {canManage
-            ? t("Orari lidhet me caktimin pedagog–lëndë–semesër dhe grupin e zgjedhur. Ndryshimet përditësohen në listën e orarit.")
-            : t("Shfaqen vetëm seancat për lëndët përkatëse të rolit tënd.")}
-        </p>
       </section>
     </>}
 
@@ -851,9 +841,6 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             <div>
               <span className="eyebrow">{t("ADMINISTRIMI AKADEMIK")}</span>
               <h2 id="exam-modal-title">{editingExamId ? t("Përditëso provim") : t("Regjistro provim")}</h2>
-              <p className="modal-hint">{isProfessor
-                ? t("Provimi ruhet si draft dhe dërgohet për publikim.")
-                : t("Krijo një provim si draft; publikoje pasi të jetë verifikuar.")}</p>
             </div>
             <button type="button" className="modal-close" onClick={cancelExamEdit} disabled={busy} aria-label={t("Mbyll")}>×</button>
           </div>
@@ -948,28 +935,8 @@ export default function AcademicPlanning({ token, role, view, language = "sq" })
             </tbody>
           </table>
         </div>
-        <p className="admin-table-note">
-          {isStudent
-            ? t("Shfaqen vetëm provimet e publikuara për lëndët në të cilat je i regjistruar.")
-            : isProfessor
-              ? t("Provimet e krijuara ruhen si draft. Administratori ose Drejtoria Akademike i publikon pasi të verifikohen.")
-              : t("Publikimi i bën provimet të dukshme për studentët e regjistruar. Provimet e anuluara ruhen në sistem.")}
-        </p>
       </section>
     </>}
 
-    <p className="planning-footnote">
-      {view === "Orari Mësimor"
-        ? isStudent
-          ? t("Ky orar përfshin vetëm seancat e publikuara për lëndët në të cilat je i regjistruar.")
-          : isProfessor
-            ? t("Orari përfshin vetëm lëndët e caktuara për ty.")
-            : t("Seancat e orarit kufizohen sipas rolit dhe departamentit. Konfliktet e orarit kontrollohen para ruajtjes.")
-        : isStudent
-          ? t("Shfaqen vetëm provimet e publikuara për lëndët në të cilat je i regjistruar.")
-          : isProfessor
-            ? t("Mund të shohësh vetëm lëndët e caktuara për ty. Provimet që krijon ruhen si draft.")
-            : t("Të dhënat kufizohen sipas departamentit dhe rolit të përdoruesit.")}
-    </p>
   </section>;
 }

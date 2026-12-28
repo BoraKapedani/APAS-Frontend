@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import AcademicPlanning from "./components/AcademicPlanning";
 import StudentGroups from "./components/StudentGroups";
 import StudentDocuments from "./components/StudentDocuments";
+import AcademicRequests from "./components/AcademicRequests";
 import ActionIconButton from "./components/ActionIconButton";
 import { translate } from "./i18n";
 import {
@@ -19,7 +20,7 @@ const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1";
 const nav = [
   ["Dashboard", LayoutDashboard], ["Notat e Mia", BookOpen],
   ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList],
-  ["Profili Im", CircleUserRound], ["Dokumentet e Mia", FileText], ["Analiza Akademike", ChartNoAxesCombined]
+  ["Profili Im", CircleUserRound], ["Dokumentet e Mia", FileText], ["Kërkesat Akademike", ClipboardList], ["Analiza Akademike", ChartNoAxesCombined]
 ];
 const gradeColors = ["#3478d4", "#76a9ed", "#31a879", "#e7a34b", "#9879d5", "#e47777", "#78909c"];
 const profileAvatars = [
@@ -499,7 +500,7 @@ export default function App() {
       }
       if (roleName === "Administrator") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Regjistrimet", "Dokumentet Akademike", "Përdoruesit", "Grupet Studentore", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
+        setActivePage(["Regjistrimet", "Dokumentet Akademike", "Kërkesat Akademike", "Përdoruesit", "Grupet Studentore", "Caktimet", "Orari Mësimor", "Provimet", "Profili Im", "Cilësimet", "Monitorimi i Sigurisë"].includes(savedPage) ? savedPage : "Regjistrimet");
         const [allEnrollments, students, courses, semesters, users, programs, departments, professors, directors] = await Promise.all([
           apiRequest("/enrollments?limit=100", activeToken),
           fetchAllPages("/students", activeToken),
@@ -527,7 +528,7 @@ export default function App() {
         setStudentProfile(null);
       } else if (roleName === "Student") {
         const savedPage = sessionStorage.getItem("apas_active_page");
-        setActivePage(["Dashboard", "Notat e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Dokumentet e Mia", "Analiza Akademike", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
+        setActivePage(["Dashboard", "Notat e Mia", "Orari Mësimor", "Provimet", "Profili Im", "Dokumentet e Mia", "Kërkesat Akademike", "Analiza Akademike", "Cilësimet"].includes(savedPage) ? savedPage : "Dashboard");
         setStudentAcademicHistoryError("");
         const [academicSummary, progressData, semesterData, gradeData, enrollmentData, profileData, historyResult] = await Promise.all([
           apiRequest("/students/me/academic-summary", activeToken),
@@ -1340,7 +1341,7 @@ export default function App() {
       </div>
       <div className="nav-caption">{t("MENUJA")}</div>
       <nav aria-label={t("Navigimi kryesor")}>
-        {(isAdmin ? [["Regjistrimet", ClipboardList], ["Dokumentet Akademike", FileText], ["Përdoruesit", CircleUserRound], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" tabIndex={navigationOpen || desktopNavigation ? 0 : -1} aria-current={activePage===label ? "page" : undefined} onClick={event=>{event.preventDefault();setActivePage(label);setNavigationOpen(false);}}><Icon size={18}/><span>{t(label)}</span></a>)}
+        {(isAdmin ? [["Regjistrimet", ClipboardList], ["Dokumentet Akademike", FileText], ["Kërkesat Akademike", ClipboardList], ["Përdoruesit", CircleUserRound], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" tabIndex={navigationOpen || desktopNavigation ? 0 : -1} aria-current={activePage===label ? "page" : undefined} onClick={event=>{event.preventDefault();setActivePage(label);setNavigationOpen(false);}}><Icon size={18}/><span>{t(label)}</span></a>)}
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-user">
@@ -2126,6 +2127,7 @@ export default function App() {
           {enrollments.length===0&&<tr><td colSpan="7" className="empty-cell">{t("Nuk ka regjistrime për t'u shfaqur.")}</td></tr>}</tbody></table></div>
       </section>}
       {activePage === "Dokumentet Akademike" && isAdmin && <StudentDocuments token={token} language={language} isAdmin students={adminStudents} />}
+      {activePage === "Kërkesat Akademike" && (isStudent || isAdmin) && <AcademicRequests token={token} language={language} isAdmin={isAdmin} />}
       {activePage === "Dokumentet e Mia" && isStudent && <StudentDocuments token={token} language={language} />}
       {activePage === "Dashboard" && <>
       <section className="metrics">

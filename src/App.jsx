@@ -3,6 +3,7 @@ import AcademicPlanning from "./components/AcademicPlanning";
 import StudentGroups from "./components/StudentGroups";
 import StudentDocuments from "./components/StudentDocuments";
 import AcademicRequests from "./components/AcademicRequests";
+import StudentDashboardOverview from "./components/StudentDashboardOverview";
 import ActionIconButton from "./components/ActionIconButton";
 import { translate } from "./i18n";
 import {
@@ -2130,6 +2131,7 @@ export default function App() {
       {activePage === "Kërkesat Akademike" && (isStudent || isAdmin) && <AcademicRequests token={token} language={language} isAdmin={isAdmin} />}
       {activePage === "Dokumentet e Mia" && isStudent && <StudentDocuments token={token} language={language} />}
       {activePage === "Dashboard" && <>
+      {isStudent && <StudentDashboardOverview token={token} language={language} />}
       <section className="metrics">
         <Metric icon={GraduationCap} label="Mesatarja e ponderuar" value={summary?.weighted_average ?? "—"} detail="Llogaritur sipas krediteve ECTS" tone="navy"/>
         <Metric icon={Star} label={t("ECTS të fituara")} value={summary?.earned_credits ?? "—"} detail={t("Kredite nga lëndët e kaluara")} tone="purple"/>

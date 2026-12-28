@@ -290,7 +290,7 @@ export default function App() {
   const [historicalEnrollmentImportResult, setHistoricalEnrollmentImportResult] = useState(null);
   const [activePage, setActivePage] = useState(() => sessionStorage.getItem("apas_active_page") || "Dashboard");
   const [navigationOpen, setNavigationOpen] = useState(false);
-  const [desktopNavigation, setDesktopNavigation] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 901px)").matches);
+  const [desktopNavigation, setDesktopNavigation] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 1101px)").matches);
   const navigationTriggerRef = useRef(null);
   const navigationCloseRef = useRef(null);
   const navigationDrawerRef = useRef(null);
@@ -329,7 +329,7 @@ export default function App() {
   }, [language]);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 901px)");
+    const mediaQuery = window.matchMedia("(min-width: 1101px)");
     const handleNavigationBreakpoint = event => {
       setDesktopNavigation(event.matches);
       if (event.matches) setNavigationOpen(false);

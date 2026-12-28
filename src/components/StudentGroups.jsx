@@ -456,7 +456,7 @@ export default function StudentGroups({ token, language = "sq" }) {
               </tbody>
             </table>
           </div>}
-          {selectedGroup.is_active && Number(selectedGroup.student_count||0)===0 && <div className="student-group-archive-row"><span>{t("Grupet bosh mund të arkivohen pa humbur historikun.")}</span><button type="button" className="secondary-action student-group-archive-button" onClick={()=>archiveGroup(selectedGroup)} disabled={busy}><Archive size={13}/>{t("Arkivo grupin")}</button></div>}
+          {selectedGroup.is_active && Number(selectedGroup.student_count||0)===0 && <div className="student-group-archive-row"><button type="button" className="secondary-action student-group-archive-button" onClick={()=>archiveGroup(selectedGroup)} disabled={busy}><Archive size={13}/>{t("Arkivo grupin")}</button></div>}
         </> : <div className="student-groups-empty student-groups-empty-detail"><Users size={28}/><strong>{t("Zgjidh një grup")}</strong><span>{t("Përzgjidh një grup nga lista ose krijo një të ri.")}</span></div>}
       </section>
     </div>
@@ -473,7 +473,6 @@ export default function StudentGroups({ token, language = "sq" }) {
           </div>}
           <label>{t("Emri i grupit")}<input required maxLength="40" value={groupForm.name} onChange={event=>setGroupForm(current=>({...current,name:event.target.value}))} placeholder="p.sh. Grupi A"/></label>
           <label>{t("Kapaciteti maksimal (opsional)")}<input type="number" min="1" step="1" value={groupForm.capacity} onChange={event=>setGroupForm(current=>({...current,capacity:event.target.value}))} placeholder={t("Pa kufi të përcaktuar")}/></label>
-          <p className="modal-hint">{t("Studentët transferohen pa humbur historikun e caktimeve të mëparshme.")}</p>
           {error && <div className="form-error" role="alert">{error}</div>}
           <div className="modal-actions"><button type="button" className="secondary-action" onClick={()=>setShowGroupModal(false)} disabled={busy}>{t("Anulo")}</button><button type="submit" className="primary-action" disabled={busy}>{busy?t("Duke ruajtur..."):t("Ruaj grupin")}</button></div>
         </form>
@@ -482,7 +481,7 @@ export default function StudentGroups({ token, language = "sq" }) {
 
     {showAssignModal && selectedGroup && <div className="modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&!busy)setShowAssignModal(false);}}>
       <section className="enrollment-modal student-group-assign-modal" role="dialog" aria-modal="true" aria-labelledby="student-group-assign-title">
-        <div className="modal-heading"><div><span className="eyebrow">{selectedGroup.program_name}</span><h2 id="student-group-assign-title">{t("Cakto studentë në")+" "+selectedGroup.name}</h2><p>{t("Zgjedhja e studentëve që janë në grup tjetër do të regjistrohet si transferim.")}</p></div><button type="button" className="modal-close" aria-label={t("Mbyll")} onClick={()=>setShowAssignModal(false)} disabled={busy}><X size={17}/></button></div>
+        <div className="modal-heading"><div><span className="eyebrow">{selectedGroup.program_name}</span><h2 id="student-group-assign-title">{t("Cakto studentë në")+" "+selectedGroup.name}</h2></div><button type="button" className="modal-close" aria-label={t("Mbyll")} onClick={()=>setShowAssignModal(false)} disabled={busy}><X size={17}/></button></div>
         <input className="student-group-assign-search" value={eligibleSearch} onChange={event=>setEligibleSearch(event.target.value)} placeholder={t("Kërko emër, numër studenti ose grup...")} aria-label={t("Kërko studentë")}/>
         <div className="student-group-eligible-list">
           {loadingEligible ? <div className="student-groups-empty">{t("Duke ngarkuar studentët...")}</div>

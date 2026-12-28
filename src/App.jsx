@@ -290,6 +290,7 @@ export default function App() {
   const [historicalEnrollmentImportResult, setHistoricalEnrollmentImportResult] = useState(null);
   const [activePage, setActivePage] = useState(() => sessionStorage.getItem("apas_active_page") || "Dashboard");
   const [navigationOpen, setNavigationOpen] = useState(false);
+  const [desktopNavigation, setDesktopNavigation] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 901px)").matches);
   const navigationTriggerRef = useRef(null);
   const navigationCloseRef = useRef(null);
   const navigationDrawerRef = useRef(null);
@@ -326,6 +327,22 @@ export default function App() {
     document.documentElement.lang = language === "en" ? "en" : "sq";
     localStorage.setItem("apas_language", language);
   }, [language]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 901px)");
+    const handleNavigationBreakpoint = event => {
+      setDesktopNavigation(event.matches);
+      if (event.matches) setNavigationOpen(false);
+    };
+
+    setDesktopNavigation(mediaQuery.matches);
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener("change", handleNavigationBreakpoint);
+      return () => mediaQuery.removeEventListener("change", handleNavigationBreakpoint);
+    }
+    mediaQuery.addListener(handleNavigationBreakpoint);
+    return () => mediaQuery.removeListener(handleNavigationBreakpoint);
+  }, []);
 
   useEffect(() => {
     if (!navigationOpen) return undefined;
@@ -1404,7 +1421,7 @@ export default function App() {
       id="apas-navigation-drawer"
       ref={navigationDrawerRef}
       className={navigationOpen ? "sidebar is-open" : "sidebar"}
-      aria-hidden={!navigationOpen}
+      aria-hidden={!navigationOpen && !desktopNavigation}
     >
       <div className="sidebar-brand-row">
         <div className="brand">
@@ -1417,20 +1434,20 @@ export default function App() {
           className="sidebar-close"
           onClick={() => setNavigationOpen(false)}
           aria-label={t("Mbyll menunë")}
-          tabIndex={navigationOpen ? 0 : -1}
+          tabIndex={navigationOpen || desktopNavigation ? 0 : -1}
         ><X size={18}/></button>
       </div>
       <div className="nav-caption">{t("MENUJA")}</div>
       <nav aria-label={t("Navigimi kryesor")}>
-        {(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" tabIndex={navigationOpen ? 0 : -1} aria-current={activePage===label ? "page" : undefined} onClick={event=>{event.preventDefault();setActivePage(label);setNavigationOpen(false);}}><Icon size={18}/><span>{t(label)}</span></a>)}
+        {(isAdmin ? [["Regjistrimet", ClipboardList], ["Përdoruesit", CircleUserRound], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Monitorimi i Sigurisë", ShieldCheck], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isProfessor ? [["Lëndët e Mia", BookOpen], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : isDirector ? [["Analiza Departamentale", ChartNoAxesCombined], ["Grupet Studentore", Users], ["Caktimet", GraduationCap], ["Orari Mësimor", CalendarDays], ["Provimet", ClipboardList], ["Profili Im", CircleUserRound], ["Njoftimet", Bell]] : nav).map(([label, Icon])=><a key={label} className={activePage===label?"nav-item active":"nav-item"} href="#" tabIndex={navigationOpen || desktopNavigation ? 0 : -1} aria-current={activePage===label ? "page" : undefined} onClick={event=>{event.preventDefault();setActivePage(label);setNavigationOpen(false);}}><Icon size={18}/><span>{t(label)}</span></a>)}
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-user">
           <div className="avatar">{initials}</div>
           <div><strong>{fullName}</strong><small>{t(user?.role || "Student")}</small></div>
         </div>
-        <button type="button" className={activePage==="Cilësimet"?"nav-item active":"nav-item"} onClick={()=>{setActivePage("Cilësimet");setNavigationOpen(false);}} tabIndex={navigationOpen ? 0 : -1}><Settings size={18}/><span>{t("Cilësimet")}</span></button>
-        <button type="button" className="nav-item sidebar-logout" onClick={()=>{setNavigationOpen(false);logout();}} tabIndex={navigationOpen ? 0 : -1}><LogOut size={18}/><span>{t("Dil")}</span></button>
+        <button type="button" className={activePage==="Cilësimet"?"nav-item active":"nav-item"} onClick={()=>{setActivePage("Cilësimet");setNavigationOpen(false);}} tabIndex={navigationOpen || desktopNavigation ? 0 : -1}><Settings size={18}/><span>{t("Cilësimet")}</span></button>
+        <button type="button" className="nav-item sidebar-logout" onClick={()=>{setNavigationOpen(false);logout();}} tabIndex={navigationOpen || desktopNavigation ? 0 : -1}><LogOut size={18}/><span>{t("Dil")}</span></button>
       </div>
     </aside>
     <button

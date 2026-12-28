@@ -2219,7 +2219,7 @@ export default function App() {
       </section>}
       {avatarPickerOpen && <div className="modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setAvatarPickerOpen(false);}}>
         <section className="modal-card avatar-picker-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title">
-          <div className="modal-header"><div><span className="eyebrow">{t("PERSONALIZO PROFILIN")}</span><h2 id="avatar-picker-title">{t("Zgjidh avatarin tënd")}</h2><p>{t("Avatarët e APAS ruhen në profilin tënd.")}</p></div><button type="button" className="modal-close" onClick={()=>setAvatarPickerOpen(false)}>×</button></div>
+          <div className="modal-header"><div><span className="eyebrow">{t("PERSONALIZO PROFILIN")}</span><h2 id="avatar-picker-title">{t("Zgjidh avatarin tënd")}</h2></div><button type="button" className="modal-close" onClick={()=>setAvatarPickerOpen(false)}>×</button></div>
           <div className="avatar-gallery">
             {profileAvatars.map(avatar=><button type="button" key={avatar.key} className={"avatar-choice "+(profileAvatarKey===avatar.key?"selected":"")} onClick={()=>saveStudentAvatar(avatar.key)} disabled={avatarBusy}>
               <span className="avatar-choice-image" style={{background:avatar.color}}>{avatar.emoji}</span><span>{avatar.label}</span>

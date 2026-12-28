@@ -125,6 +125,7 @@ export default function StudentDocuments({ token, language = "sq", isAdmin = fal
 
   async function uploadDocument(event) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     if (!uploadForm.student_id) {
       setError(t("Zgjidh studentin.", "Select a student."));
       return;
@@ -164,7 +165,7 @@ export default function StudentDocuments({ token, language = "sq", isAdmin = fal
       if (!response.ok) throw new Error(await readError(response, t("Dokumenti nuk u ngarkua.", "The document could not be uploaded.")));
       setUploadForm({ student_id: "", title: "", category: "OTHER", description: "" });
       setFile(null);
-      event.currentTarget.reset();
+      formElement.reset();
       setMessage(t("Dokumenti u ngarkua me sukses.", "Document uploaded successfully."));
       await loadDocuments();
     } catch (err) {
